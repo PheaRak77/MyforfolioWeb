@@ -33,12 +33,14 @@ const Login = () => {
     }
   };
 
-  // Relative in production so Google starts on the current deployment. This
-  // avoids the old localhost/legacy API URL being opened from the new domain.
-  const apiUrl = import.meta.env.VITE_API_URL ||
-    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-      ? "http://localhost:5000/api"
-      : "/api");
+  // Always use the same-origin /api proxy in production so Google OAuth never
+  // points to a stale legacy VITE_API_URL (e.g. an old Render host).
+  const isLocalHost =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+  const apiUrl = isLocalHost
+    ? import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+    : "/api";
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden selection:bg-blue-600 selection:text-white">
