@@ -181,22 +181,29 @@ app.use(
 configurePassport();
 app.use(passport.initialize());
 
-// Auto-migrate DB schema on startup, then pre-warm public portfolio RAM cache
-// so even the very first visitor gets an instant <2ms server cache hit.
-ensureDatabaseSchema()
-  .then(() => buildPublicPortfolioPayload())
-  .then((payload) => {
-    setPublicCacheEntry("/api/portfolio", payload, 300);
-    console.log("⚡ Public portfolio cache pre-warmed");
-  })
-  .catch((err) => console.warn("Startup / cache-warm notice:", err.message));
+const isVercel = Boolean(process.env.VERCEL);
 
-// Expose clearPublicCache (with background re-warm) so admin writes stay instant
+// On traditional long-lived hosts (local dev / VPS), auto-migrate DB schema on
+// startup and pre-warm RAM cache. On Vercel serverless, skip startup DDL to keep
+// cold starts fast (schema is already migrated; upload controller ensures tables).
+if (!isVercel) {
+  ensureDatabaseSchema()
+    .then(() => buildPublicPortfolioPayload())
+    .then((payload) => {
+      setPublicCacheEntry("/api/portfolio", payload, 300);
+      console.log("⚡ Public portfolio cache pre-warmed");
+    })
+    .catch((err) => console.warn("Startup / cache-warm notice:", err.message));
+}
+
+// Expose clearPublicCache (with background re-warm on long-lived hosts)
 app.locals.clearPublicCache = () => {
   clearPublicCache();
-  buildPublicPortfolioPayload()
-    .then((payload) => setPublicCacheEntry("/api/portfolio", payload, 300))
-    .catch(() => {});
+  if (!isVercel) {
+    buildPublicPortfolioPayload()
+      .then((payload) => setPublicCacheEntry("/api/portfolio", payload, 300))
+      .catch(() => {});
+  }
 };
 
 // Health check route
@@ -242,6 +249,10 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`🚀 Secure portfolio server running on port ${PORT}`);
-});
+if (!isVercel) {
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`🚀 Secure portfolio server running on port ${PORT}`);
+  });
+}
+
+module.exports = app;

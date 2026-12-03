@@ -29,7 +29,7 @@ const normalizeSingleImage = (value) => {
   const apiBase = (
     process.env.API_PUBLIC_URL ||
     process.env.SERVER_URL ||
-    "https://myportfolio-api-8b84.onrender.com"
+    "https://myportfolio-api-six.vercel.app"
   ).replace(/\/api\/?$/, "");
 
   if (trimmed.startsWith("/uploads/")) {
