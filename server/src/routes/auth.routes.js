@@ -1,5 +1,6 @@
 const router = require("express").Router();
 const passport = require("passport");
+const rateLimit = require("express-rate-limit");
 
 const {
   register,
@@ -15,12 +16,24 @@ const { requireAuth } = require("../middleware/auth.middleware");
 
 const CANONICAL_CLIENT_URL = "https://www.ypheareak.site";
 
+// Strict limiter for OTP & password reset routes (counts ALL attempts to protect Brevo quota & stop OTP guessing)
+const otpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 6,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many password reset attempts. Please wait 15 minutes and try again.",
+  },
+});
+
 router.post("/register", register);
 router.post("/login", login);
 router.get("/me", requireAuth, getMe);
-router.post("/forgot-password", forgotPassword);
-router.post("/verify-otp", verifyResetOtp);
-router.post("/reset-password", resetPassword);
+router.post("/forgot-password", otpLimiter, forgotPassword);
+router.post("/verify-otp", otpLimiter, verifyResetOtp);
+router.post("/reset-password", otpLimiter, resetPassword);
 
 router.get("/google", (req, res, next) => {
   passport.authenticate("google", {

@@ -33,6 +33,14 @@ const errorHandler = (err, req, res, next) => {
     message = err.message;
   }
 
+  // Never leak raw internal DB/infrastructure errors to clients in production
+  if (statusCode >= 500) {
+    console.error(`[Error ${statusCode}] ${req.method} ${req.originalUrl}:`, err.message);
+    if (process.env.NODE_ENV === "production" && !(err instanceof ApiError)) {
+      message = "Internal server error";
+    }
+  }
+
   res.status(statusCode).json({
     success: false,
     message,

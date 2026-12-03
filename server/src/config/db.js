@@ -20,6 +20,8 @@ const pool = new Pool({
   max: Number(process.env.DB_POOL_MAX || (isServerless ? 3 : 10)),
   idleTimeoutMillis: isServerless ? 10_000 : 30_000,
   connectionTimeoutMillis: 8_000,
+  statement_timeout: 8_000,
+  query_timeout: 8_000,
   keepAlive: !isServerless,
   keepAliveInitialDelayMillis: 10_000,
   allowExitOnIdle: !isProduction || isServerless,

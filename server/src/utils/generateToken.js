@@ -9,7 +9,8 @@ const generateToken = (user) => {
     },
     process.env.JWT_SECRET,
     {
-      expiresIn: process.env.JWY_EXPIRES_IN || "1d",
+      algorithm: "HS256",
+      expiresIn: process.env.JWT_EXPIRES_IN || process.env.JWT_WXPIRES || "1d",
     },
   );
 };

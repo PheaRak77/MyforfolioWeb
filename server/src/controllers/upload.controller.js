@@ -149,13 +149,21 @@ const getStoredImage = asyncHandler(async (req, res) => {
   }
 
   const { mime_type: mimeType, data } = rows[0];
-  res.setHeader("Content-Type", mimeType);
-  res.setHeader("Content-Length", data.length);
+  const etag = `W/"img-${imageId}-${data.length}"`;
+
+  res.setHeader("ETag", etag);
   res.setHeader(
     "Cache-Control",
     "public, max-age=31536000, s-maxage=31536000, immutable",
   );
   res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+
+  if (req.headers["if-none-match"] === etag) {
+    return res.status(304).end();
+  }
+
+  res.setHeader("Content-Type", mimeType);
+  res.setHeader("Content-Length", data.length);
   res.status(200).send(data);
 });
 

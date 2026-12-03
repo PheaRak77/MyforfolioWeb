@@ -11,7 +11,9 @@ const requireAuth = asyncHandler(async (req, res, next) => {
   }
 
   const token = authHeader.split(" ")[1];
-  const decoded = jwt.verify(token, process.env.JWT_SECRET);
+  const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+    algorithms: ["HS256"],
+  });
 
   const result = await pool.query(
     `
@@ -30,7 +32,7 @@ const requireAuth = asyncHandler(async (req, res, next) => {
 });
 
 const requireAdmin = (req, res, next) => {
-  if (!req.user || req.user.role != "admin") {
+  if (!req.user || req.user.role !== "admin") {
     return next(new ApiError(403, "Admin access required"));
   }
   next();

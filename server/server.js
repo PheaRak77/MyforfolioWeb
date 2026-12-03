@@ -69,11 +69,16 @@ app.use(
   }),
 );
 
+const isVercel = Boolean(process.env.VERCEL);
+
 // Hide server fingerprint
 app.disable("x-powered-by");
 
-// Payload Compression for high-performance response times
-app.use(compression());
+// Vercel Edge handles Brotli/Gzip compression natively at the edge; only run
+// Node-level compression on self-hosted/local servers to save serverless CPU.
+if (!isVercel) {
+  app.use(compression());
+}
 
 // CORS configuration — strict whitelist, only allow known production/dev origins
 const CANONICAL_WEB_ORIGINS = new Set([
@@ -83,21 +88,23 @@ const CANONICAL_WEB_ORIGINS = new Set([
 
 const allowedOrigins = [
   process.env.CLIENT_URL,
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
   "https://myportfolio-web-xi.vercel.app",
   "https://ypheareak.site",
   "https://www.ypheareak.site",
-  "http://ypheareak.site",
-  "http://www.ypheareak.site",
+  ...(process.env.NODE_ENV !== "production"
+    ? ["http://localhost:5173", "http://127.0.0.1:5173"]
+    : []),
 ].filter(Boolean);
 
 const isAllowedOrigin = (origin) => {
   if (!origin) return true;
   if (CANONICAL_WEB_ORIGINS.has(origin)) return true;
   if (allowedOrigins.includes(origin)) return true;
-  if (/^https?:\/\/([a-z0-9-]+\.)*ypheareak\.site$/i.test(origin)) return true;
-  if (/^https?:\/\/([a-z0-9-]+\.)*vercel\.app$/i.test(origin)) return true;
+  if (/^https:\/\/([a-z0-9-]+\.)*ypheareak\.site$/i.test(origin)) return true;
+  // Allow only this owner's Vercel preview deployments (never arbitrary *.vercel.app sites)
+  if (/^https:\/\/myportfolio-[a-z0-9-]+-phearak77s-projects\.vercel\.app$/i.test(origin)) {
+    return true;
+  }
   return false;
 };
 
@@ -117,9 +124,16 @@ app.use(
   }),
 );
 
-// Body Parser with reduced payload limit for security
-app.use(express.json({ limit: "2mb" }));
-app.use(express.urlencoded({ extended: true, limit: "2mb" }));
+// Body Parser with tight payload limit for security (multipart image uploads use Multer)
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+
+// Never cache auth or private admin responses in shared proxies/browsers
+const noStorePrivate = (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  res.setHeader("Pragma", "no-cache");
+  next();
+};
 
 // Rate Limiter for Auth endpoints — strict brute-force protection
 const authLimiter = rateLimit({
@@ -181,8 +195,6 @@ app.use(
 configurePassport();
 app.use(passport.initialize());
 
-const isVercel = Boolean(process.env.VERCEL);
-
 // On traditional long-lived hosts (local dev / VPS), auto-migrate DB schema on
 // startup and pre-warm RAM cache. On Vercel serverless, skip startup DDL to keep
 // cold starts fast (schema is already migrated; upload controller ensures tables).
@@ -234,14 +246,14 @@ app.get("/api/health", async (req, res) => {
 app.get("/api/portfolio", apiLimiter, cacheMiddleware(120, 15, 86400), getPublicPortfolio);
 
 // Mount Routes — public GET routes get 60-second in-memory cache for speed
-app.use("/api/auth", authLimiter, authRoutes);
+app.use("/api/auth", noStorePrivate, authLimiter, authRoutes);
 app.use("/api/users", apiLimiter, cacheMiddleware(90), userRoutes);
 app.use("/api/projects", apiLimiter, cacheMiddleware(60), projectRoutes);
 app.use("/api/certificates", apiLimiter, cacheMiddleware(60), certificateRoutes);
 app.use("/api/skills", apiLimiter, cacheMiddleware(60), skillRoutes);
-app.use("/api/uploads", apiLimiter, uploadRoutes);
+app.use("/api/uploads", noStorePrivate, apiLimiter, uploadRoutes);
 app.use("/api/images", apiLimiter, imageRoutes);
-app.use("/api/contact", contactLimiter, contactRoutes);
+app.use("/api/contact", noStorePrivate, contactLimiter, contactRoutes);
 
 // Error Handling
 app.use(notFound);

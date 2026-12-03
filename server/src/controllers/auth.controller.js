@@ -20,8 +20,11 @@ const register = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Name, email, and password are required");
   }
 
-  if (password.length < 6) {
+  if (typeof password !== "string" || password.length < 6) {
     throw new ApiError(400, "Password must be at least 6 characters");
+  }
+  if (password.length > 128) {
+    throw new ApiError(400, "Password is too long");
   }
 
   // Check email existence specifically
@@ -86,9 +89,13 @@ const register = asyncHandler(async (req, res) => {
 
 const login = asyncHandler(async (req, res) => {
   const { identifier, password } = req.body;
+  const trimmedIdentifier = typeof identifier === "string" ? identifier.trim() : "";
 
-  if (!identifier || !password) {
+  if (!trimmedIdentifier || typeof password !== "string" || !password) {
     throw new ApiError(400, "Identifier and password are required");
+  }
+  if (password.length > 128) {
+    throw new ApiError(401, "Invalid credentials");
   }
 
   const result = await pool.query(
@@ -99,7 +106,7 @@ const login = asyncHandler(async (req, res) => {
        OR phone = $1
     LIMIT 1
     `,
-    [identifier],
+    [trimmedIdentifier],
   );
 
   const user = result.rows[0];
