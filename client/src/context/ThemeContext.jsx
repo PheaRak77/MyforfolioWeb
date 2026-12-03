@@ -1,9 +1,17 @@
-import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { flushSync } from "react-dom";
 
 const ThemeContext = createContext();
 const STORAGE_KEY = "portfolio_theme";
-const DESKTOP_THEME_FADE_MS = 380;
-const COMPACT_THEME_FADE_MS = 260;
+const VIEW_TRANSITION_MS = 540;
+const FALLBACK_FADE_MS = 440;
 
 function readStoredTheme() {
   try {
@@ -34,121 +42,174 @@ function applyThemeToDocument(theme) {
   }
 }
 
+function getTransitionOrigin(event) {
+  const fallbackX = window.innerWidth / 2;
+  const fallbackY = window.innerHeight / 2;
+  if (!event) return { x: fallbackX, y: fallbackY };
+
+  // Prefer the exact center of the toggle button so clicks and keyboard taps
+  // always bloom symmetrically from the sun/moon orb.
+  if (
+    event.currentTarget &&
+    typeof event.currentTarget.getBoundingClientRect === "function"
+  ) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      return {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      };
+    }
+  }
+
+  if (
+    typeof event.clientX === "number" &&
+    (event.clientX !== 0 || event.clientY !== 0)
+  ) {
+    return { x: event.clientX, y: event.clientY };
+  }
+
+  return { x: fallbackX, y: fallbackY };
+}
+
 export const ThemeProvider = ({ children }) => {
   const [theme, setThemeState] = useState(readStoredTheme);
-  const cleanupTimer = useRef();
+  const cleanupTimer = useRef(null);
+  const activeTransitionRef = useRef(null);
   const lastSwitchTimeRef = useRef(0);
 
   useLayoutEffect(() => {
     applyThemeToDocument(theme);
   }, [theme]);
 
-  const commitTheme = (nextTheme) => {
+  const commitThemeSync = useCallback((nextTheme) => {
+    applyThemeToDocument(nextTheme);
+    flushSync(() => {
+      setThemeState(nextTheme);
+    });
+  }, []);
+
+  const runFallbackCrossfade = useCallback((nextTheme) => {
+    const root = document.documentElement;
+    window.clearTimeout(cleanupTimer.current);
+    root.classList.remove("theme-vt-active");
+    root.classList.add("theme-transitioning");
+
     applyThemeToDocument(nextTheme);
     setThemeState(nextTheme);
-  };
-
-  const changeTheme = useCallback((nextTheme, event) => {
-    if (nextTheme === theme) return;
-
-    // Rate-limit fast spamming to prevent rapid click state collisions during scrolling
-    const now = Date.now();
-    if (now - lastSwitchTimeRef.current < 200) return;
-    lastSwitchTimeRef.current = now;
-
-    const root = document.documentElement;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isMobile =
-      window.innerWidth < 768 ||
-      window.matchMedia("(pointer: coarse)").matches ||
-      /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-
-    if (reduceMotion) {
-      commitTheme(nextTheme);
-      return;
-    }
-
-    // On mobile smartphones / touch devices: Use lightweight, 100% glitch-free CSS color transition.
-    // This avoids mobile WebKit snapshot tile artifacts (black box glitch) during fast scrolling.
-    if (isMobile) {
-      window.clearTimeout(cleanupTimer.current);
-      root.classList.add("theme-transitioning");
-      commitTheme(nextTheme);
-
-      cleanupTimer.current = window.setTimeout(() => {
-        root.classList.remove("theme-transitioning");
-      }, COMPACT_THEME_FADE_MS);
-      return;
-    }
-
-    // On Desktop: Use modern View Transition API with circular ripple bloom from cursor
-    if (typeof document.startViewTransition === "function") {
-      let x = window.innerWidth / 2;
-      let y = window.innerHeight / 2;
-
-      if (event) {
-        if (typeof event.clientX === "number" && (event.clientX !== 0 || event.clientY !== 0)) {
-          x = event.clientX;
-          y = event.clientY;
-        } else if (event.currentTarget && typeof event.currentTarget.getBoundingClientRect === "function") {
-          const rect = event.currentTarget.getBoundingClientRect();
-          x = rect.left + rect.width / 2;
-          y = rect.top + rect.height / 2;
-        }
-      }
-
-      const endRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y),
-      );
-
-      const transition = document.startViewTransition(() => {
-        commitTheme(nextTheme);
-      });
-
-      transition.ready.then(() => {
-        const clipPath = [
-          `circle(0px at ${x}px ${y}px)`,
-          `circle(${endRadius}px at ${x}px ${y}px)`,
-        ];
-
-        document.documentElement.animate(
-          {
-            clipPath: clipPath,
-          },
-          {
-            duration: 420,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-            pseudoElement: "::view-transition-new(root)",
-          },
-        );
-      }).catch(() => {
-        commitTheme(nextTheme);
-      });
-      return;
-    }
-
-    // Hardware-accelerated fallback for older desktop browsers
-    const transitionDuration = DESKTOP_THEME_FADE_MS;
-
-    window.clearTimeout(cleanupTimer.current);
-    root.classList.add("theme-transitioning");
-    commitTheme(nextTheme);
 
     cleanupTimer.current = window.setTimeout(() => {
       root.classList.remove("theme-transitioning");
-    }, transitionDuration);
-  }, [theme]);
+    }, FALLBACK_FADE_MS + 40);
+  }, []);
+
+  const changeTheme = useCallback(
+    (nextTheme, event) => {
+      if (nextTheme === theme) return;
+
+      const now = Date.now();
+      if (now - lastSwitchTimeRef.current < 160) return;
+      lastSwitchTimeRef.current = now;
+
+      const root = document.documentElement;
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      if (reduceMotion) {
+        applyThemeToDocument(nextTheme);
+        setThemeState(nextTheme);
+        return;
+      }
+
+      // iOS WebKit can flash snapshot tiles if a full-page View Transition fires
+      // mid-momentum scroll; give iOS our full-surface silky CSS crossfade.
+      const isIOSWebKit =
+        /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+      const canUseViewTransition =
+        typeof document.startViewTransition === "function" && !isIOSWebKit;
+
+      if (canUseViewTransition) {
+        // Cleanly skip any previous in-flight transition so rapid toggles stay crisp
+        try {
+          activeTransitionRef.current?.skipTransition?.();
+        } catch {
+          // ignore
+        }
+
+        window.clearTimeout(cleanupTimer.current);
+        root.classList.remove("theme-transitioning");
+        root.classList.add("theme-vt-active");
+
+        const { x, y } = getTransitionOrigin(event);
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y),
+        );
+
+        let transition;
+        try {
+          transition = document.startViewTransition(() => {
+            commitThemeSync(nextTheme);
+          });
+        } catch {
+          root.classList.remove("theme-vt-active");
+          runFallbackCrossfade(nextTheme);
+          return;
+        }
+
+        activeTransitionRef.current = transition;
+
+        transition.ready
+          .then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${endRadius}px at ${x}px ${y}px)`,
+                ],
+              },
+              {
+                duration: VIEW_TRANSITION_MS,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                pseudoElement: "::view-transition-new(root)",
+              },
+            );
+          })
+          .catch(() => {
+            // Transition was skipped or aborted — DOM already updated cleanly
+          });
+
+        transition.finished
+          .catch(() => {})
+          .finally(() => {
+            if (activeTransitionRef.current === transition) {
+              activeTransitionRef.current = null;
+            }
+            root.classList.remove("theme-vt-active");
+          });
+        return;
+      }
+
+      runFallbackCrossfade(nextTheme);
+    },
+    [commitThemeSync, runFallbackCrossfade, theme],
+  );
 
   const toggleTheme = useCallback(
     (event) => changeTheme(theme === "dark" ? "light" : "dark", event),
-    [changeTheme, theme]
+    [changeTheme, theme],
   );
 
-  const setTheme = (newTheme, event) => {
-    if (newTheme !== "dark" && newTheme !== "light") return;
-    changeTheme(newTheme, event);
-  };
+  const setTheme = useCallback(
+    (newTheme, event) => {
+      if (newTheme !== "dark" && newTheme !== "light") return;
+      changeTheme(newTheme, event);
+    },
+    [changeTheme],
+  );
 
   return (
     <ThemeContext.Provider

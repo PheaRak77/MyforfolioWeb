@@ -274,6 +274,16 @@ const Home = () => {
     return () => observer.disconnect();
   }, []);
 
+  // Close mobile drawer on Escape key
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
+
   // Lock background page scroll & allow Escape key when certificate modal is open
   useEffect(() => {
     if (!selectedCertificate) return;
@@ -347,13 +357,13 @@ const Home = () => {
   );
 
   return (
-    <div className="portfolio-page relative min-h-screen bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 selection:bg-amber-400 selection:text-black font-sans antialiased overflow-x-clip pt-16 sm:pt-[4.5rem]">
+    <div className="portfolio-page relative min-h-[100dvh] bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 selection:bg-amber-400 selection:text-black font-sans antialiased overflow-x-clip pt-16 sm:pt-[4.5rem]">
       {/* Motion-style Parametric Matrix Wave & Ambient Aurora Glow */}
       <MotionBackground />
 
       {/* Top Apple-Style Liquid Glass Navigation Bar */}
       <header className="fixed inset-x-0 top-0 z-40 w-full liquid-glass-nav pt-safe-top transition-all duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[4.5rem] flex items-center justify-between gap-3 sm:gap-4">
           <a
             href="#hero"
             className="flex items-center gap-3 group transition-transform hover:scale-105 flex-shrink-0"
@@ -510,7 +520,13 @@ const Home = () => {
 
         {/* Apple-Style Liquid Glass Animated Mobile Drawer Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden liquid-glass-modal mx-3 mt-2 rounded-3xl px-5 pt-4 pb-6 space-y-4 animate-mobile-drawer origin-top">
+          <>
+            <div
+              aria-hidden="true"
+              onClick={() => setMobileMenuOpen(false)}
+              className="lg:hidden fixed inset-0 top-16 sm:top-[4.5rem] bg-slate-950/35 dark:bg-black/50 -z-10"
+            />
+            <div className="lg:hidden liquid-glass-modal mx-3 mt-2 rounded-3xl px-4 sm:px-5 pt-4 pb-6 space-y-4 animate-mobile-drawer origin-top max-h-[calc(100dvh-5.5rem)] overflow-y-auto">
             <nav className="flex flex-col space-y-2 text-sm font-semibold">
               <a
                 href="#about"
@@ -630,6 +646,7 @@ const Home = () => {
               )}
             </div>
           </div>
+          </>
         )}
       </header>
 
@@ -826,11 +843,11 @@ const Home = () => {
           </div>
 
           {/* Timeline Container */}
-          <div className="relative border-l-2 border-amber-400/40 dark:border-amber-400/30 ml-4 sm:ml-6 pl-6 sm:pl-8 space-y-12">
+          <div className="relative border-l-2 border-amber-400/40 dark:border-amber-400/30 ml-3 sm:ml-6 pl-5 sm:pl-8 space-y-8 sm:space-y-12">
             {/* 1. WORK EXPERIENCE */}
             <div className="relative group">
               {/* Timeline Icon Badge */}
-              <div className="absolute -left-[43px] sm:-left-[51px] top-0 w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-400 text-neutral-950 font-bold flex items-center justify-center shadow-lg shadow-amber-400/25 ring-4 ring-white dark:ring-[#070b14] group-hover:scale-110 transition-transform">
+              <div className="absolute -left-[39px] sm:-left-[51px] top-0 w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-amber-400 text-neutral-950 font-bold flex items-center justify-center shadow-lg shadow-amber-400/25 ring-4 ring-white dark:ring-[#070b14] group-hover:scale-110 transition-transform">
                 <svg
                   className="w-5 h-5"
                   fill="none"
@@ -846,7 +863,7 @@ const Home = () => {
                 </svg>
               </div>
 
-              <div className="liquid-glass-card p-6 sm:p-7 rounded-3xl hover:border-amber-400/60 transition-all duration-300">
+              <div className="liquid-glass-card p-4 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-amber-400/60 transition-all duration-300">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-4 mb-4">
                   <div>
                     <span className="text-xs uppercase font-extrabold tracking-wider text-amber-500 dark:text-amber-300">
@@ -888,7 +905,7 @@ const Home = () => {
             {/* 2. TECHNICAL SKILLS & PROFICIENCY */}
             <div className="relative group">
               {/* Timeline Icon Badge */}
-              <div className="absolute -left-[43px] sm:-left-[51px] top-0 w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-400 text-neutral-950 font-bold flex items-center justify-center shadow-lg shadow-amber-400/25 ring-4 ring-white dark:ring-[#070b14] group-hover:scale-110 transition-transform">
+              <div className="absolute -left-[39px] sm:-left-[51px] top-0 w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-amber-400 text-neutral-950 font-bold flex items-center justify-center shadow-lg shadow-amber-400/25 ring-4 ring-white dark:ring-[#070b14] group-hover:scale-110 transition-transform">
                 <svg
                   className="w-5 h-5"
                   fill="none"
@@ -904,7 +921,7 @@ const Home = () => {
                 </svg>
               </div>
 
-              <div className="liquid-glass-card p-6 sm:p-7 rounded-3xl hover:border-amber-400/60 transition-all duration-300 space-y-6">
+              <div className="liquid-glass-card p-4 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-amber-400/60 transition-all duration-300 space-y-5 sm:space-y-6">
                 <div className="border-b border-black/5 dark:border-white/10 pb-4">
                   <span className="text-xs uppercase font-extrabold tracking-wider text-amber-500 dark:text-amber-300">
                     Core Competencies
@@ -1010,7 +1027,7 @@ const Home = () => {
             {/* 3. EDUCATION */}
             <div className="relative group">
               {/* Timeline Icon Badge */}
-              <div className="absolute -left-[43px] sm:-left-[51px] top-0 w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-400 text-neutral-950 font-bold flex items-center justify-center shadow-lg shadow-amber-400/25 ring-4 ring-white dark:ring-[#070b14] group-hover:scale-110 transition-transform">
+              <div className="absolute -left-[39px] sm:-left-[51px] top-0 w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-amber-400 text-neutral-950 font-bold flex items-center justify-center shadow-lg shadow-amber-400/25 ring-4 ring-white dark:ring-[#070b14] group-hover:scale-110 transition-transform">
                 <svg
                   className="w-5 h-5"
                   fill="none"
@@ -1032,7 +1049,7 @@ const Home = () => {
                 </svg>
               </div>
 
-              <div className="liquid-glass-card p-6 sm:p-7 rounded-3xl hover:border-amber-400/60 transition-all duration-300">
+              <div className="liquid-glass-card p-4 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-amber-400/60 transition-all duration-300">
                 <div className="border-b border-black/5 dark:border-white/10 pb-4 mb-4">
                   <span className="text-xs uppercase font-extrabold tracking-wider text-amber-500 dark:text-amber-300">
                     Education
@@ -1078,9 +1095,9 @@ const Home = () => {
             </div>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-4 sm:gap-6">
             <div
-              className="liquid-glass-card relative p-6 sm:p-7 rounded-3xl hover:border-blue-400/70 dark:hover:border-blue-400/50 hover:shadow-xl hover:shadow-blue-500/15 transition-all duration-300 group hover:-translate-y-1 reveal reveal-scale reveal-delay-1"
+              className="portfolio-reveal-item liquid-glass-card relative p-5 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-blue-400/70 dark:hover:border-blue-400/50 hover:shadow-xl hover:shadow-blue-500/15 transition-all duration-300 group hover:-translate-y-1 reveal reveal-scale reveal-delay-1"
               style={{
                 opacity: isAboutVisible ? 1 : 0,
                 transform: isAboutVisible ? "none" : "scale(0.88)",
@@ -1117,7 +1134,7 @@ const Home = () => {
             </div>
 
             <div
-              className="liquid-glass-card relative p-6 sm:p-7 rounded-3xl hover:border-indigo-400/70 dark:hover:border-indigo-400/50 hover:shadow-xl hover:shadow-indigo-500/15 transition-all duration-300 group hover:-translate-y-1"
+              className="portfolio-reveal-item liquid-glass-card relative p-5 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-indigo-400/70 dark:hover:border-indigo-400/50 hover:shadow-xl hover:shadow-indigo-500/15 transition-all duration-300 group hover:-translate-y-1"
               style={{
                 opacity: isAboutVisible ? 1 : 0,
                 transform: isAboutVisible
@@ -1155,7 +1172,7 @@ const Home = () => {
             </div>
 
             <div
-              className="liquid-glass-card relative p-6 sm:p-7 rounded-3xl hover:border-purple-400/70 dark:hover:border-purple-400/50 hover:shadow-xl hover:shadow-purple-500/15 transition-all duration-300 group hover:-translate-y-1"
+              className="portfolio-reveal-item liquid-glass-card relative p-5 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-purple-400/70 dark:hover:border-purple-400/50 hover:shadow-xl hover:shadow-purple-500/15 transition-all duration-300 group hover:-translate-y-1"
               style={{
                 opacity: isAboutVisible ? 1 : 0,
                 transform: isAboutVisible
@@ -1194,8 +1211,8 @@ const Home = () => {
           </div>
 
           {/* Quick CV Highlight Card */}
-          <div className="liquid-glass-card p-6 sm:p-8 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-5 text-center md:text-left">
+          <div className="liquid-glass-card p-5 sm:p-8 rounded-2xl sm:rounded-3xl flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6">
+            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 text-center sm:text-left">
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 flex-shrink-0">
                 <svg
                   className="w-7 h-7"
@@ -1221,7 +1238,7 @@ const Home = () => {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-3 flex-shrink-0">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 flex-shrink-0 w-full md:w-auto">
               <button
                 type="button"
                 onClick={() => setCvModalOpen(true)}
@@ -1292,11 +1309,11 @@ const Home = () => {
               </p>
             </div>
 
-            {/* Category Filter Pills (Apple-Grade Rounded Pills) */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Category Filter Pills (Apple-Grade Rounded Pills — swipeable on mobile) */}
+            <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1 sm:pb-0">
               <button
                 onClick={() => setSelectedSkillCategory("all")}
-                className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
+                className={`flex-shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all ${
                   selectedSkillCategory === "all"
                     ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 shadow-md"
                     : "liquid-glass-pill text-neutral-700 dark:text-neutral-200 hover:scale-[1.03]"
@@ -1308,7 +1325,7 @@ const Home = () => {
               {skills.some((s) => s.is_featured) && (
                 <button
                   onClick={() => setSelectedSkillCategory("featured")}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
+                  className={`flex-shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all ${
                     selectedSkillCategory === "featured"
                       ? "bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-neutral-950 font-bold shadow-md shadow-amber-500/25"
                       : "liquid-glass-pill text-neutral-700 dark:text-neutral-200 hover:scale-[1.03]"
@@ -1322,7 +1339,7 @@ const Home = () => {
                 <button
                   key={cat}
                   onClick={() => setSelectedSkillCategory(cat)}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
+                  className={`flex-shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all ${
                     selectedSkillCategory === cat
                       ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 shadow-md"
                       : "liquid-glass-pill text-neutral-700 dark:text-neutral-200 hover:scale-[1.03]"
@@ -1346,7 +1363,7 @@ const Home = () => {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
               {filteredSkills.map((skill, index) => (
                 <SkillBar
                   key={skill.id}
@@ -1379,11 +1396,11 @@ const Home = () => {
               </p>
             </div>
 
-            {/* Tech Stack Filter Pills */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Tech Stack Filter Pills (swipeable on mobile) */}
+            <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1 sm:pb-0">
               <button
                 onClick={() => setSelectedTech("all")}
-                className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
+                className={`flex-shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all ${
                   selectedTech === "all"
                     ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 shadow-md"
                     : "liquid-glass-pill text-neutral-700 dark:text-neutral-200 hover:scale-[1.03]"
@@ -1395,7 +1412,7 @@ const Home = () => {
               {projects.some((p) => p.is_featured) && (
                 <button
                   onClick={() => setSelectedTech("featured")}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
+                  className={`flex-shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all ${
                     selectedTech === "featured"
                       ? "bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-neutral-950 font-bold shadow-md shadow-amber-500/25"
                       : "liquid-glass-pill text-neutral-700 dark:text-neutral-200 hover:scale-[1.03]"
@@ -1409,7 +1426,7 @@ const Home = () => {
                 <button
                   key={tech}
                   onClick={() => setSelectedTech(tech)}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
+                  className={`flex-shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all ${
                     selectedTech === tech
                       ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 shadow-md"
                       : "liquid-glass-pill text-neutral-700 dark:text-neutral-200 hover:scale-[1.03]"
@@ -1510,7 +1527,7 @@ const Home = () => {
               </p>
             </div>
           ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 lg:gap-6">
               {certificates.map((cert, index) => (
                 <CertificateCard
                   key={cert.id}
@@ -1707,7 +1724,7 @@ const Home = () => {
                               setContactErrors({ ...contactErrors, name: "" });
                           }}
                           placeholder="John Doe"
-                          className={`w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl sm:rounded-2xl liquid-glass-input text-neutral-900 dark:text-white focus:outline-none ${
+                          className={`w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl sm:rounded-2xl liquid-glass-input text-neutral-900 dark:text-white focus:outline-none ${
                             contactErrors.name
                               ? "border-red-500 focus:ring-red-500 bg-red-500/5"
                               : ""
@@ -1737,7 +1754,7 @@ const Home = () => {
                               setContactErrors({ ...contactErrors, email: "" });
                           }}
                           placeholder="john@example.com"
-                          className={`w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl sm:rounded-2xl liquid-glass-input text-neutral-900 dark:text-white focus:outline-none ${
+                          className={`w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl sm:rounded-2xl liquid-glass-input text-neutral-900 dark:text-white focus:outline-none ${
                             contactErrors.email
                               ? "border-red-500 focus:ring-red-500 bg-red-500/5"
                               : ""
@@ -1768,7 +1785,7 @@ const Home = () => {
                             setContactErrors({ ...contactErrors, subject: "" });
                         }}
                         placeholder="Project Discussion / Collaboration"
-                        className={`w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl sm:rounded-2xl liquid-glass-input text-neutral-900 dark:text-white focus:outline-none ${
+                        className={`w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl sm:rounded-2xl liquid-glass-input text-neutral-900 dark:text-white focus:outline-none ${
                           contactErrors.subject
                             ? "border-red-500 focus:ring-red-500 bg-red-500/5"
                             : ""
@@ -1798,7 +1815,7 @@ const Home = () => {
                             setContactErrors({ ...contactErrors, message: "" });
                         }}
                         placeholder="Hi, I would like to discuss a project..."
-                        className={`w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl sm:rounded-2xl liquid-glass-input text-neutral-900 dark:text-white focus:outline-none ${
+                        className={`w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl sm:rounded-2xl liquid-glass-input text-neutral-900 dark:text-white focus:outline-none ${
                           contactErrors.message
                             ? "border-red-500 focus:ring-red-500 bg-red-500/5"
                             : ""
@@ -1892,15 +1909,19 @@ const Home = () => {
       {selectedCertificate && (
         <div
           onClick={() => setSelectedCertificate(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-black/80 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 dark:bg-black/80 backdrop-blur-md"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="liquid-glass-modal rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6 relative"
+            className="liquid-glass-modal rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-8 space-y-4 sm:space-y-6 relative"
           >
             <button
+              type="button"
               onClick={() => setSelectedCertificate(null)}
-              className="liquid-glass-pill absolute top-5 right-5 p-2 rounded-full text-slate-600 dark:text-slate-300 hover:text-black dark:hover:text-white hover:scale-105 transition-all"
+              aria-label="Close certificate preview"
+              className="liquid-glass-pill absolute top-3.5 right-3.5 sm:top-5 sm:right-5 z-10 w-10 h-10 flex items-center justify-center rounded-full text-slate-600 dark:text-slate-300 hover:text-black dark:hover:text-white hover:scale-105 transition-all"
             >
               <svg
                 className="w-5 h-5"
@@ -1923,13 +1944,13 @@ const Home = () => {
                   src={selectedCertificate.image}
                   alt={selectedCertificate.course}
                   variant="certificate"
-                  className="w-full max-h-96 object-contain"
+                  className="w-full max-h-[58dvh] sm:max-h-96 object-contain"
                 />
               </div>
             )}
 
             <div>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
+              <h3 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white pr-8">
                 {selectedCertificate.course}
               </h3>
               {selectedCertificate.instructor && (

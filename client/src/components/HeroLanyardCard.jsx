@@ -178,7 +178,7 @@ const HeroLanyardCard = memo(function HeroLanyardCard({
   return (
     <div
       ref={stageRef}
-      className="relative flex flex-col items-center select-none w-[320px] sm:w-[380px] mx-auto pt-[110px]"
+      className="relative flex flex-col items-center select-none w-full max-w-[300px] sm:max-w-[380px] mx-auto pt-[110px]"
     >
       {/* Subtle ambient glow behind badge */}
       <div
@@ -224,8 +224,8 @@ const HeroLanyardCard = memo(function HeroLanyardCard({
               setIsFlipped((prev) => !prev);
             }
           }}
-          style={{ transformOrigin: "50% -6px", touchAction: "none" }}
-          className={`lanyard-pivot relative w-[290px] sm:w-[335px] lg:w-[360px] h-[395px] sm:h-[455px] lg:h-[490px] ${
+          style={{ transformOrigin: "50% -6px", touchAction: "pan-y" }}
+          className={`lanyard-pivot relative w-[min(265px,82vw)] sm:w-[335px] lg:w-[360px] h-[360px] sm:h-[455px] lg:h-[490px] ${
             isDragging ? "cursor-grabbing" : "cursor-grab"
           } focus:outline-none`}
         >

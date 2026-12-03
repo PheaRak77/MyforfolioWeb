@@ -103,7 +103,7 @@ export default function HeroName3D({ name = "Yorn Pheareak" }) {
   }, []);
 
   const textSizeClass =
-    "font-black text-[1.95rem] min-[400px]:text-[2.25rem] sm:text-5xl lg:text-[3.45rem] xl:text-[4.2rem] tracking-tight leading-[1.08] whitespace-nowrap";
+    "font-black text-[clamp(1.6rem,7.2vw,2.35rem)] sm:text-5xl lg:text-[3.45rem] xl:text-[4.2rem] tracking-tight leading-[1.08] whitespace-nowrap";
 
   return (
     <span

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import PortfolioImage from "./PortfolioImage";
 import { getProjectValidImages } from "../utils/projectImages";
 
@@ -11,6 +11,7 @@ export default function ProjectDetailsModal({ project, onClose }) {
   const images = project ? getProjectValidImages(project) : [];
   const [activeIndex, setActiveIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const touchStartXRef = useRef(null);
 
   const total = images.length;
   const safeIndex = total > 0 ? Math.min(activeIndex, total - 1) : 0;
@@ -62,24 +63,44 @@ export default function ProjectDetailsModal({ project, onClose }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [project, isFullscreen, goPrev, goNext, onClose]);
 
+  const handleGalleryTouchStart = (e) => {
+    if (total <= 1) return;
+    touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+  };
+
+  const handleGalleryTouchEnd = (e) => {
+    if (total <= 1 || touchStartXRef.current === null) return;
+    const endX = e.changedTouches?.[0]?.clientX;
+    if (typeof endX === "number") {
+      const delta = endX - touchStartXRef.current;
+      if (Math.abs(delta) > 42) {
+        if (delta > 0) goPrev();
+        else goNext();
+      }
+    }
+    touchStartXRef.current = null;
+  };
+
   if (!project) return null;
 
   return (
     <>
       <div
         onClick={onClose}
+        role="dialog"
+        aria-modal="true"
         className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 dark:bg-black/75 backdrop-blur-md"
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="liquid-glass-modal rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-8 space-y-6 relative"
+          className="liquid-glass-modal rounded-2xl sm:rounded-3xl max-w-3xl w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-8 space-y-5 sm:space-y-6 relative"
         >
           {/* Close Button */}
           <button
             type="button"
             onClick={onClose}
             aria-label="Close project details"
-            className="liquid-glass-pill absolute top-4 right-4 z-20 p-2 rounded-full text-slate-600 dark:text-slate-300 hover:text-black dark:hover:text-white hover:scale-105 transition-all"
+            className="liquid-glass-pill absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-20 w-10 h-10 flex items-center justify-center rounded-full text-slate-600 dark:text-slate-300 hover:text-black dark:hover:text-white hover:scale-105 transition-all"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -89,8 +110,12 @@ export default function ProjectDetailsModal({ project, onClose }) {
           {/* Interactive Image Gallery */}
           {total > 0 && (
             <div className="space-y-3 pt-1">
-              {/* Main Full-Fit Stage */}
-              <div className="relative group rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 flex items-center justify-center h-64 sm:h-96">
+              {/* Main Full-Fit Stage (supports mobile horizontal swipe) */}
+              <div
+                onTouchStart={handleGalleryTouchStart}
+                onTouchEnd={handleGalleryTouchEnd}
+                className="relative group rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 flex items-center justify-center h-56 sm:h-96"
+              >
                 <PortfolioImage
                   src={currentImage}
                   alt={`${project.title} - photo ${safeIndex + 1}`}
@@ -287,9 +312,11 @@ export default function ProjectDetailsModal({ project, onClose }) {
             </button>
           </div>
 
-          {/* Full-Fit Image Container */}
+          {/* Full-Fit Image Container (supports mobile swipe) */}
           <div
             onClick={(e) => e.stopPropagation()}
+            onTouchStart={handleGalleryTouchStart}
+            onTouchEnd={handleGalleryTouchEnd}
             className="relative flex-1 w-full max-w-6xl flex items-center justify-center min-h-0"
           >
             <PortfolioImage
@@ -297,7 +324,7 @@ export default function ProjectDetailsModal({ project, onClose }) {
               alt={`${project.title} - full view ${safeIndex + 1}`}
               variant="certificate-modal"
               priority
-              className="max-w-full max-h-[80vh] w-auto h-auto object-contain rounded-lg shadow-2xl select-none"
+              className="max-w-full max-h-[78dvh] w-auto h-auto object-contain rounded-lg shadow-2xl select-none"
             />
 
             {total > 1 && (

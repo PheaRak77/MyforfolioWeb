@@ -9,7 +9,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#070b14" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="dns-prefetch" href="https://res.cloudinary.com" />
     <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
@@ -63,6 +63,10 @@
           document.documentElement.classList.toggle("dark", !isLight);
           document.documentElement.classList.toggle("light", isLight);
           document.documentElement.style.colorScheme = isLight ? "light" : "dark";
+          var metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) {
+            metaTheme.setAttribute("content", isLight ? "#fafafa" : "#070b14");
+          }
         } catch (e) {
           document.documentElement.classList.add("dark");
         }

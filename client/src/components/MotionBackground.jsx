@@ -39,8 +39,8 @@ export default function MotionBackground() {
   // Tile binary strings horizontally to fill any ultra-wide or 4K screen
   const tiledRows = useMemo(() => {
     const rows = [];
-    // Repeat vertically 4 times (108 lines) to cover entire viewport height
-    for (let loop = 0; loop < 4; loop++) {
+    // Repeat vertically 3 times (81 lines) to cover full desktop/4K height with 25% less DOM weight
+    for (let loop = 0; loop < 3; loop++) {
       for (let i = 0; i < BINARY_CHUNKS.length; i++) {
         const single = BINARY_CHUNKS[i];
         // Repeat horizontally 4 times so line fills full screen width
@@ -57,7 +57,7 @@ export default function MotionBackground() {
     >
       {/* 1. Full-Screen Monospace Binary Code Matrix Grid */}
       <div className="binary-matrix-layer absolute inset-0 flex flex-col justify-start items-center overflow-hidden opacity-90">
-        <div className="font-mono text-[11px] sm:text-[13px] md:text-[14px] lg:text-[15px] leading-[1.7] sm:leading-[1.8] tracking-[0.32em] sm:tracking-[0.42em] whitespace-nowrap text-slate-800/[0.18] dark:text-slate-400/[0.32] w-[140vw] text-center font-medium select-none">
+        <div className="font-mono text-[11px] sm:text-[13px] md:text-[14px] lg:text-[15px] leading-[1.7] sm:leading-[1.8] tracking-[0.32em] sm:tracking-[0.42em] whitespace-nowrap text-slate-800/[0.18] dark:text-slate-400/[0.32] w-[115vw] text-center font-medium select-none">
           {tiledRows.map((row, idx) => (
             <div
               key={idx}
