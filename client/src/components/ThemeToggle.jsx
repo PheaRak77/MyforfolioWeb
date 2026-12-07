@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../context/ThemeContext";
 
 function ThemeIcons({ isDark }) {
@@ -7,8 +8,8 @@ function ThemeIcons({ isDark }) {
       <svg
         className={`absolute inset-0 m-auto w-[18px] h-[18px] text-amber-300 transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
           isDark
-            ? "rotate-0 scale-100 opacity-100 drop-shadow-[0_0_10px_rgba(252,211,77,0.8)]"
-            : "rotate-[110deg] scale-0 opacity-0"
+            ? "rotate-0 scale-100 opacity-100 drop-shadow-[0_0_10px_rgba(252,211,77,0.85)]"
+            : "rotate-[140deg] scale-0 opacity-0"
         }`}
         viewBox="0 0 24 24"
         fill="none"
@@ -38,23 +39,23 @@ function ThemeIcons({ isDark }) {
         className={`absolute inset-0 m-auto w-[18px] h-[18px] text-indigo-900 transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
           !isDark
             ? "rotate-0 scale-100 opacity-100 drop-shadow-[0_2px_6px_rgba(49,46,129,0.28)]"
-            : "-rotate-[95deg] -translate-x-1 scale-0 opacity-0"
+            : "-rotate-[120deg] -translate-x-1 scale-0 opacity-0"
         }`}
         viewBox="0 0 24 24"
         fill="currentColor"
         aria-hidden="true"
       >
         <path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-        <circle cx="17.5" cy="6.2" r="1.1" className="opacity-75" />
-        <circle cx="20.2" cy="9.4" r="0.7" className="opacity-60" />
+        <circle cx="17.5" cy="6.2" r="1.15" className="opacity-80" />
+        <circle cx="20.2" cy="9.4" r="0.75" className="opacity-65" />
       </svg>
     </div>
   );
 }
 
 /**
- * Smooth dark/light theme toggle button with spring-morphed sun/moon icon
- * and origin-anchored circular View Transition / full-surface CSS crossfade.
+ * Smooth dark/light theme toggle button with spring click animation,
+ * solar/lunar shockwave burst, and directional circular theme reveal.
  */
 export default function ThemeToggle({
   className = "",
@@ -62,6 +63,25 @@ export default function ThemeToggle({
   variant = "icon",
 }) {
   const { isDark, toggleTheme } = useTheme();
+  const [burst, setBurst] = useState(null);
+  const burstTimerRef = useRef(null);
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(burstTimerRef.current);
+    },
+    [],
+  );
+
+  const handleClick = (e) => {
+    const switchingToLight = isDark;
+    window.clearTimeout(burstTimerRef.current);
+    setBurst({ id: Date.now(), toLight: switchingToLight });
+    toggleTheme(e);
+    burstTimerRef.current = window.setTimeout(() => {
+      setBurst(null);
+    }, 650);
+  };
 
   const sizeClasses = {
     sm: "w-9 h-9",
@@ -73,9 +93,9 @@ export default function ThemeToggle({
     return (
       <button
         type="button"
-        onClick={(e) => toggleTheme(e)}
+        onClick={handleClick}
         aria-pressed={isDark}
-        className={`w-full min-h-[46px] py-2.5 px-4 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-neutral-800 dark:text-neutral-200 text-xs font-semibold flex items-center justify-between border border-black/[0.06] dark:border-white/[0.08] active:scale-[0.98] transition-all duration-300 shadow-sm group select-none touch-manipulation cursor-pointer ${className}`}
+        className={`relative overflow-hidden w-full min-h-[46px] py-2.5 px-4 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-neutral-800 dark:text-neutral-200 text-xs font-semibold flex items-center justify-between border border-black/[0.06] dark:border-white/[0.08] active:scale-[0.97] transition-all duration-300 shadow-sm group select-none touch-manipulation cursor-pointer ${className}`}
         aria-label="Toggle Dark and Light Mode"
       >
         <div className="flex items-center gap-2.5">
@@ -84,13 +104,28 @@ export default function ThemeToggle({
             {isDark ? "Dark Mode" : "Light Mode"}
           </span>
         </div>
-        <div className="relative w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center overflow-hidden">
+        <div
+          className={`relative w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center ${
+            burst ? "animate-theme-click-pop" : ""
+          }`}
+        >
           <span
             aria-hidden="true"
             className={`absolute inset-0 rounded-full transition-colors duration-500 ${
               isDark ? "bg-amber-400/20" : "bg-indigo-500/15"
             }`}
           />
+          {burst && (
+            <span
+              key={burst.id}
+              aria-hidden="true"
+              className={`absolute inset-0 rounded-full pointer-events-none ${
+                burst.toLight
+                  ? "animate-theme-ring-burst"
+                  : "animate-theme-ring-burst-cool"
+              }`}
+            />
+          )}
           <ThemeIcons isDark={isDark} />
         </div>
       </button>
@@ -100,30 +135,48 @@ export default function ThemeToggle({
   return (
     <button
       type="button"
-      onClick={(e) => toggleTheme(e)}
+      onClick={handleClick}
       aria-pressed={isDark}
-      className={`relative group rounded-full liquid-glass-pill transition-transform duration-300 flex items-center justify-center active:scale-90 hover:scale-105 overflow-hidden select-none touch-manipulation cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 ${
-        sizeClasses[size] || sizeClasses.md
-      } ${className}`}
+      className={`relative group rounded-full liquid-glass-pill transition-transform duration-300 flex items-center justify-center active:scale-90 hover:scale-105 select-none touch-manipulation cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 ${
+        burst ? "animate-theme-click-pop" : ""
+      } ${sizeClasses[size] || sizeClasses.md} ${className}`}
       title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
       aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
     >
+      {/* Soft ambient aura inside orb */}
       <span
         aria-hidden="true"
         className={`absolute inset-0 rounded-full transition-opacity duration-500 ${
           isDark
-            ? "bg-amber-400/20 opacity-60 group-hover:opacity-100 blur-[4px]"
+            ? "bg-amber-400/25 opacity-65 group-hover:opacity-100 blur-[4px]"
             : "bg-indigo-500/15 opacity-50 group-hover:opacity-100 blur-[4px]"
         }`}
       />
-      <span
-        aria-hidden="true"
-        className={`absolute inset-0 rounded-full border border-transparent pointer-events-none ${
-          isDark
-            ? "group-active:animate-theme-ring-burst"
-            : "group-active:animate-theme-ring-burst-cool"
-        }`}
-      />
+
+      {/* Click shockwave rings (visible on every click/tap) */}
+      {burst && (
+        <span
+          key={burst.id}
+          aria-hidden="true"
+          className={`absolute inset-0 rounded-full pointer-events-none ${
+            burst.toLight
+              ? "animate-theme-ring-burst"
+              : "animate-theme-ring-burst-cool"
+          }`}
+        />
+      )}
+      {burst && (
+        <span
+          key={`${burst.id}-inner`}
+          aria-hidden="true"
+          className={`absolute inset-0 rounded-full pointer-events-none ${
+            burst.toLight
+              ? "animate-theme-flash-warm"
+              : "animate-theme-flash-cool"
+          }`}
+        />
+      )}
+
       <ThemeIcons isDark={isDark} />
     </button>
   );

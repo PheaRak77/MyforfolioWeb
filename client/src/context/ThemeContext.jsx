@@ -10,8 +10,8 @@ import { flushSync } from "react-dom";
 
 const ThemeContext = createContext();
 const STORAGE_KEY = "portfolio_theme";
-const VIEW_TRANSITION_MS = 540;
-const FALLBACK_FADE_MS = 440;
+const VIEW_TRANSITION_MS = 650;
+const FALLBACK_FADE_MS = 480;
 
 function readStoredTheme() {
   try {
@@ -72,6 +72,29 @@ function getTransitionOrigin(event) {
   return { x: fallbackX, y: fallbackY };
 }
 
+function spawnFallbackClickWave(x, y, toDark) {
+  try {
+    const maxDim = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+    const wave = document.createElement("span");
+    wave.className = `theme-click-wave ${
+      toDark ? "theme-click-wave-dark" : "theme-click-wave-light"
+    }`;
+    wave.style.left = `${x}px`;
+    wave.style.top = `${y}px`;
+    wave.style.width = `${maxDim * 2}px`;
+    wave.style.height = `${maxDim * 2}px`;
+    document.body.appendChild(wave);
+    const remove = () => wave.remove();
+    wave.addEventListener("animationend", remove, { once: true });
+    window.setTimeout(remove, 720);
+  } catch {
+    // ignore
+  }
+}
+
 export const ThemeProvider = ({ children }) => {
   const [theme, setThemeState] = useState(readStoredTheme);
   const cleanupTimer = useRef(null);
@@ -89,11 +112,15 @@ export const ThemeProvider = ({ children }) => {
     });
   }, []);
 
-  const runFallbackCrossfade = useCallback((nextTheme) => {
+  const runFallbackCrossfade = useCallback((nextTheme, origin) => {
     const root = document.documentElement;
     window.clearTimeout(cleanupTimer.current);
-    root.classList.remove("theme-vt-active");
+    root.classList.remove("theme-vt-active", "theme-vt-to-dark");
     root.classList.add("theme-transitioning");
+
+    if (origin) {
+      spawnFallbackClickWave(origin.x, origin.y, nextTheme === "dark");
+    }
 
     applyThemeToDocument(nextTheme);
     setThemeState(nextTheme);
@@ -122,8 +149,12 @@ export const ThemeProvider = ({ children }) => {
         return;
       }
 
+      const origin = getTransitionOrigin(event);
+      const { x, y } = origin;
+      const toDark = nextTheme === "dark";
+
       // iOS WebKit can flash snapshot tiles if a full-page View Transition fires
-      // mid-momentum scroll; give iOS our full-surface silky CSS crossfade.
+      // mid-momentum scroll; give iOS our full-surface crossfade + radial wave.
       const isIOSWebKit =
         /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -142,8 +173,8 @@ export const ThemeProvider = ({ children }) => {
         window.clearTimeout(cleanupTimer.current);
         root.classList.remove("theme-transitioning");
         root.classList.add("theme-vt-active");
+        root.classList.toggle("theme-vt-to-dark", toDark);
 
-        const { x, y } = getTransitionOrigin(event);
         const endRadius = Math.hypot(
           Math.max(x, window.innerWidth - x),
           Math.max(y, window.innerHeight - y),
@@ -155,8 +186,8 @@ export const ThemeProvider = ({ children }) => {
             commitThemeSync(nextTheme);
           });
         } catch {
-          root.classList.remove("theme-vt-active");
-          runFallbackCrossfade(nextTheme);
+          root.classList.remove("theme-vt-active", "theme-vt-to-dark");
+          runFallbackCrossfade(nextTheme, origin);
           return;
         }
 
@@ -164,17 +195,23 @@ export const ThemeProvider = ({ children }) => {
 
         transition.ready
           .then(() => {
+            const clipPath = [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ];
+
+            // Dark -> Light: sunrise circle blooms outward from the click point.
+            // Light -> Dark: daylight smoothly collapses back into the moon button.
             document.documentElement.animate(
               {
-                clipPath: [
-                  `circle(0px at ${x}px ${y}px)`,
-                  `circle(${endRadius}px at ${x}px ${y}px)`,
-                ],
+                clipPath: toDark ? [...clipPath].reverse() : clipPath,
               },
               {
                 duration: VIEW_TRANSITION_MS,
                 easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-                pseudoElement: "::view-transition-new(root)",
+                pseudoElement: toDark
+                  ? "::view-transition-old(root)"
+                  : "::view-transition-new(root)",
               },
             );
           })
@@ -188,12 +225,12 @@ export const ThemeProvider = ({ children }) => {
             if (activeTransitionRef.current === transition) {
               activeTransitionRef.current = null;
             }
-            root.classList.remove("theme-vt-active");
+            root.classList.remove("theme-vt-active", "theme-vt-to-dark");
           });
         return;
       }
 
-      runFallbackCrossfade(nextTheme);
+      runFallbackCrossfade(nextTheme, origin);
     },
     [commitThemeSync, runFallbackCrossfade, theme],
   );
