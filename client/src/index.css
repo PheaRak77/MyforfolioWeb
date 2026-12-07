@@ -52,28 +52,10 @@ textarea,
 }
 
 /* =====================================================
-   VIEW TRANSITION API (Zero-Flash Radial Theme Bloom)
-   Uses pure CSS @keyframes + --vt-x/--vt-y/--vt-r so Frame 0
-   starts already clipped with zero blank white flash.
+   VIEW TRANSITION API (Cross-Device Zero-Flash Bloom)
+   Exact keyframes + coordinates are injected into
+   #portfolio-theme-vt-style right before startViewTransition.
    ===================================================== */
-@keyframes vt-reveal-light {
-  from {
-    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
-  }
-  to {
-    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
-  }
-}
-
-@keyframes vt-collapse-light {
-  from {
-    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
-  }
-  to {
-    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
-  }
-}
-
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -81,36 +63,14 @@ textarea,
   display: block;
 }
 
-/* Dark -> Light: new light snapshot blooms outward from click point on Frame 0 */
-:root.theme-vt-to-light::view-transition-old(root) {
-  z-index: 1;
-  animation: none;
-}
-
-:root.theme-vt-to-light::view-transition-new(root) {
-  z-index: 99999;
-  animation: vt-reveal-light 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Light -> Dark: old light snapshot smoothly collapses back into moon button */
-:root.theme-vt-to-dark::view-transition-old(root) {
-  z-index: 99999;
-  animation: vt-collapse-light 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-:root.theme-vt-to-dark::view-transition-new(root) {
-  z-index: 1;
-  animation: none;
-}
-
-/* Radial click wave overlay for iOS WebKit / Firefox fallback crossfade */
+/* Radial click wave overlay for older iOS (< 18) & Firefox Mobile fallback */
 @keyframes theme-click-wave-expand {
   0% {
     transform: translate(-50%, -50%) scale(0);
-    opacity: 0.6;
+    opacity: 0.9;
   }
-  55% {
-    opacity: 0.24;
+  45% {
+    opacity: 0.55;
   }
   100% {
     transform: translate(-50%, -50%) scale(1);
@@ -124,24 +84,26 @@ textarea,
   pointer-events: none;
   z-index: 99998;
   will-change: transform, opacity;
-  animation: theme-click-wave-expand 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: theme-click-wave-expand 580ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .theme-click-wave-light {
   background: radial-gradient(
     circle,
-    rgba(255, 251, 235, 0.72) 0%,
-    rgba(251, 191, 36, 0.28) 48%,
-    rgba(251, 191, 36, 0) 74%
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(254, 243, 199, 0.72) 45%,
+    rgba(251, 191, 36, 0.25) 72%,
+    rgba(251, 191, 36, 0) 100%
   );
 }
 
 .theme-click-wave-dark {
   background: radial-gradient(
     circle,
-    rgba(15, 23, 42, 0.7) 0%,
-    rgba(99, 102, 241, 0.28) 48%,
-    rgba(7, 11, 20, 0) 74%
+    rgba(7, 11, 20, 0.92) 0%,
+    rgba(30, 27, 75, 0.72) 45%,
+    rgba(99, 102, 241, 0.25) 72%,
+    rgba(7, 11, 20, 0) 100%
   );
 }
 
@@ -153,7 +115,7 @@ html.theme-vt-active *::after {
   transition-duration: 0ms !important;
 }
 
-/* Silky full-surface CSS crossfade (Used on iOS WebKit, Firefox, & fallback) */
+/* Silky full-surface CSS crossfade (Used on iOS < 18, Firefox, & fallback) */
 .theme-transitioning,
 .theme-transitioning body,
 .theme-transitioning .portfolio-page,
@@ -190,14 +152,7 @@ html.theme-vt-active *::after {
 
 @media (max-width: 768px), (pointer: coarse) {
   html {
-    --theme-transition-duration: 380ms;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .theme-transitioning,
-  .theme-transitioning * {
-    transition: none !important;
+    --theme-transition-duration: 420ms;
   }
 }
 
