@@ -103,12 +103,12 @@ export default function HeroName3D({ name = "Yorn Pheareak" }) {
   }, []);
 
   const textSizeClass =
-    "font-black text-[clamp(1.6rem,7.2vw,2.35rem)] sm:text-5xl lg:text-[3.45rem] xl:text-[4.2rem] tracking-tight leading-[1.08] whitespace-nowrap";
+    "font-black text-[clamp(1.85rem,8.8vw,3rem)] sm:text-[3.625rem] md:text-[3.9rem] lg:text-[clamp(3.65rem,5.2vw,4.15rem)] xl:text-[4.85rem] tracking-tight leading-[1.06] whitespace-nowrap";
 
   return (
     <span
       ref={stageRef}
-      className="relative inline-flex items-center gap-3 sm:gap-4 mt-2 sm:mt-3 flex-wrap sm:flex-nowrap justify-center lg:justify-start select-none cursor-default"
+      className="relative inline-flex items-center gap-2 sm:gap-3.5 xl:gap-4 mt-2 sm:mt-3 flex-nowrap max-w-full justify-center lg:justify-start select-none cursor-default"
     >
       {/* Soft ambient violet/indigo halo beneath elevated text */}
       <span
@@ -152,7 +152,7 @@ export default function HeroName3D({ name = "Yorn Pheareak" }) {
       <span className="inline-flex flex-shrink-0 relative z-20">
         <VerifiedBadge
           size="2xl"
-          className="inline-block flex-shrink-0 drop-shadow-[0_0_14px_rgba(56,189,248,0.65)]"
+          className="inline-block flex-shrink-0 !w-7 !h-7 !min-w-[28px] sm:!w-10 sm:!h-10 sm:!min-w-[40px] lg:!w-11 lg:!h-11 lg:!min-w-[44px] xl:!w-12 xl:!h-12 xl:!min-w-[48px] drop-shadow-[0_0_14px_rgba(56,189,248,0.65)]"
         />
       </span>
     </span>

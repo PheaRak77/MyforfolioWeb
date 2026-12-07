@@ -658,7 +658,7 @@ const Home = () => {
           className="relative pt-6 pb-12 flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-10 xl:gap-12 rounded-3xl"
         >
           {/* Left Text Column */}
-          <div className="flex-1 space-y-6 text-center lg:text-left z-10 w-full">
+          <div className="flex-1 min-w-0 space-y-6 text-center lg:text-left z-10 w-full">
             {/* Modern Availability Badge */}
             <div className="liquid-glass-pill inline-flex items-center gap-2.5 px-4 py-2 rounded-full border-emerald-500/35 text-emerald-600 dark:text-emerald-300 shadow-lg shadow-emerald-500/10 animate-role-pill">
               <span className="relative flex h-2.5 w-2.5">
