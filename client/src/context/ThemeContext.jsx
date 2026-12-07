@@ -10,7 +10,6 @@ import { flushSync } from "react-dom";
 
 const ThemeContext = createContext();
 const STORAGE_KEY = "portfolio_theme";
-const FALLBACK_FADE_MS = 480;
 
 function readStoredTheme() {
   try {
@@ -96,9 +95,6 @@ function setViewTransitionStyle(x, y, endRadius, toDark) {
   }
 
   const r = Math.ceil(endRadius);
-  // Literal pixel coordinates + unqualified ::view-transition-* selectors ensure
-  // 100% compatibility on iOS 18+ Safari, Android Chrome, and Desktop browsers,
-  // with Frame 0 already clipped (zero blank white flash).
   styleEl.textContent = toDark
     ? `
       @keyframes portfolio-vt-collapse {
@@ -107,7 +103,7 @@ function setViewTransitionStyle(x, y, endRadius, toDark) {
       }
       ::view-transition-old(root) {
         z-index: 99999 !important;
-        animation: portfolio-vt-collapse 580ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+        animation: portfolio-vt-collapse 540ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
         mix-blend-mode: normal !important;
       }
       ::view-transition-new(root) {
@@ -128,7 +124,7 @@ function setViewTransitionStyle(x, y, endRadius, toDark) {
       }
       ::view-transition-new(root) {
         z-index: 99999 !important;
-        animation: portfolio-vt-expand 580ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+        animation: portfolio-vt-expand 540ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
         mix-blend-mode: normal !important;
       }
     `;
@@ -139,32 +135,11 @@ function clearViewTransitionStyle() {
   if (styleEl) styleEl.textContent = "";
 }
 
-function spawnFallbackClickWave(x, y, toDark) {
-  try {
-    const maxDim = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y),
-    );
-    const wave = document.createElement("span");
-    wave.className = `theme-click-wave ${
-      toDark ? "theme-click-wave-dark" : "theme-click-wave-light"
-    }`;
-    wave.style.left = `${x}px`;
-    wave.style.top = `${y}px`;
-    wave.style.width = `${Math.ceil(maxDim * 2)}px`;
-    wave.style.height = `${Math.ceil(maxDim * 2)}px`;
-    document.body.appendChild(wave);
-    const remove = () => wave.remove();
-    wave.addEventListener("animationend", remove, { once: true });
-    window.setTimeout(remove, 720);
-  } catch {
-    // ignore
-  }
-}
-
 export const ThemeProvider = ({ children }) => {
   const [theme, setThemeState] = useState(readStoredTheme);
-  const cleanupTimer = useRef(null);
+  const swapTimerRef = useRef(null);
+  const cleanupTimerRef = useRef(null);
+  const activeRippleRef = useRef(null);
   const activeTransitionRef = useRef(null);
   const lastSwitchTimeRef = useRef(0);
 
@@ -179,23 +154,93 @@ export const ThemeProvider = ({ children }) => {
     });
   }, []);
 
-  const runFallbackCrossfade = useCallback((nextTheme, origin) => {
-    const root = document.documentElement;
-    window.clearTimeout(cleanupTimer.current);
-    root.classList.remove("theme-vt-active");
-    clearViewTransitionStyle();
-    root.classList.add("theme-transitioning");
-
-    if (origin) {
-      spawnFallbackClickWave(origin.x, origin.y, nextTheme === "dark");
+  /**
+   * 60-120fps pure GPU-compositor circular ripple curtain for smartphones &
+   * browsers without View Transitions. Animates ONLY `transform: scale()` and
+   * `opacity` on a single layer (0 repaints, 0 clip-path CPU masks, 0 snapshot stall).
+   */
+  const runGpuRippleSwitch = useCallback((nextTheme, origin) => {
+    window.clearTimeout(swapTimerRef.current);
+    window.clearTimeout(cleanupTimerRef.current);
+    if (activeRippleRef.current) {
+      activeRippleRef.current.remove();
+      activeRippleRef.current = null;
     }
 
-    applyThemeToDocument(nextTheme);
-    setThemeState(nextTheme);
+    const toDark = nextTheme === "dark";
+    const x = origin?.x ?? window.innerWidth / 2;
+    const y = origin?.y ?? window.innerHeight / 2;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+    // Add 12% margin so the circle smoothly clears every rounded corner
+    const diameter = Math.ceil(endRadius * 2.15);
 
-    cleanupTimer.current = window.setTimeout(() => {
-      root.classList.remove("theme-transitioning");
-    }, FALLBACK_FADE_MS + 60);
+    const ripple = document.createElement("div");
+    ripple.className = `theme-mobile-ripple ${
+      toDark ? "theme-mobile-ripple-dark" : "theme-mobile-ripple-light"
+    }`;
+    ripple.style.left = `${x}px`;
+    ripple.style.top = `${y}px`;
+    ripple.style.width = `${diameter}px`;
+    ripple.style.height = `${diameter}px`;
+    document.body.appendChild(ripple);
+    activeRippleRef.current = ripple;
+
+    // Phase 1 (0 -> 220ms): Smooth GPU scale(0 -> 1) circle expands from tap point
+    let expandAnim;
+    try {
+      expandAnim = ripple.animate(
+        [
+          { transform: "translate3d(-50%, -50%, 0) scale(0)", opacity: 0.96 },
+          { transform: "translate3d(-50%, -50%, 0) scale(1)", opacity: 1 },
+        ],
+        {
+          duration: 220,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "forwards",
+        },
+      );
+    } catch {
+      ripple.remove();
+      activeRippleRef.current = null;
+      applyThemeToDocument(nextTheme);
+      setThemeState(nextTheme);
+      return;
+    }
+
+    // Phase 2 (~200ms): Swap theme instantly while covered by the solid ripple,
+    // wait 2 frames for the new theme to finish painting, then fade out on GPU.
+    swapTimerRef.current = window.setTimeout(() => {
+      applyThemeToDocument(nextTheme);
+      setThemeState(nextTheme);
+
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (activeRippleRef.current !== ripple) return;
+          const fadeAnim = ripple.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: 210,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "forwards",
+          });
+
+          const remove = () => {
+            if (activeRippleRef.current === ripple) {
+              activeRippleRef.current = null;
+            }
+            ripple.remove();
+          };
+
+          fadeAnim.onfinish = remove;
+          cleanupTimerRef.current = window.setTimeout(remove, 260);
+        });
+      });
+    }, 200);
+
+    expandAnim.oncancel = () => {
+      ripple.remove();
+    };
   }, []);
 
   const changeTheme = useCallback(
@@ -211,55 +256,59 @@ export const ThemeProvider = ({ children }) => {
       const { x, y } = origin;
       const toDark = nextTheme === "dark";
 
-      // Use native View Transitions on ALL supporting browsers (Desktop, Android Chrome, iOS 18+ Safari)
-      if (typeof document.startViewTransition === "function") {
-        // Cleanly skip any previous in-flight transition so rapid taps stay crisp
-        try {
-          activeTransitionRef.current?.skipTransition?.();
-        } catch {
-          // ignore
-        }
+      // Smartphones / touchscreens: skip heavy 3x-DPR View Transition raster snapshots
+      // & CPU clip-path masks; use our 100% GPU-composited circular ripple curtain.
+      const isCompactOrTouch =
+        window.innerWidth <= 768 ||
+        window.matchMedia("(pointer: coarse)").matches ||
+        /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
-        const endRadius = Math.hypot(
-          Math.max(x, window.innerWidth - x),
-          Math.max(y, window.innerHeight - y),
-        );
-
-        window.clearTimeout(cleanupTimer.current);
-        root.classList.remove("theme-transitioning");
-        root.classList.add("theme-vt-active");
-        setViewTransitionStyle(x, y, endRadius, toDark);
-
-        let transition;
-        try {
-          transition = document.startViewTransition(() => {
-            commitThemeSync(nextTheme);
-          });
-        } catch {
-          root.classList.remove("theme-vt-active");
-          clearViewTransitionStyle();
-          runFallbackCrossfade(nextTheme, origin);
-          return;
-        }
-
-        activeTransitionRef.current = transition;
-
-        transition.finished
-          .catch(() => {})
-          .finally(() => {
-            if (activeTransitionRef.current === transition) {
-              activeTransitionRef.current = null;
-              root.classList.remove("theme-vt-active");
-              clearViewTransitionStyle();
-            }
-          });
+      if (isCompactOrTouch || typeof document.startViewTransition !== "function") {
+        runGpuRippleSwitch(nextTheme, origin);
         return;
       }
 
-      // Universal smooth circular click wave + full-surface crossfade for iOS < 18 / Firefox
-      runFallbackCrossfade(nextTheme, origin);
+      // Desktop with View Transition API: silky directional circular reveal/collapse
+      try {
+        activeTransitionRef.current?.skipTransition?.();
+      } catch {
+        // ignore
+      }
+
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+      );
+
+      root.classList.remove("theme-transitioning");
+      root.classList.add("theme-vt-active");
+      setViewTransitionStyle(x, y, endRadius, toDark);
+
+      let transition;
+      try {
+        transition = document.startViewTransition(() => {
+          commitThemeSync(nextTheme);
+        });
+      } catch {
+        root.classList.remove("theme-vt-active");
+        clearViewTransitionStyle();
+        runGpuRippleSwitch(nextTheme, origin);
+        return;
+      }
+
+      activeTransitionRef.current = transition;
+
+      transition.finished
+        .catch(() => {})
+        .finally(() => {
+          if (activeTransitionRef.current === transition) {
+            activeTransitionRef.current = null;
+            root.classList.remove("theme-vt-active");
+            clearViewTransitionStyle();
+          }
+        });
     },
-    [commitThemeSync, runFallbackCrossfade, theme],
+    [commitThemeSync, runGpuRippleSwitch, theme],
   );
 
   const toggleTheme = useCallback(

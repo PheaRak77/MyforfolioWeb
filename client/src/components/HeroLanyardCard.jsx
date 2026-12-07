@@ -106,9 +106,9 @@ const HeroLanyardCard = memo(function HeroLanyardCard({
       }
 
       if (glareRef.current) {
-        const gx = Math.max(10, Math.min(90, 50 + p.x * 0.25 + p.rotY * 1.1));
-        const gy = Math.max(10, Math.min(90, 35 - p.y * 0.25 - p.rotX * 1.1));
-        glareRef.current.style.background = `radial-gradient(circle at ${gx.toFixed(1)}% ${gy.toFixed(1)}%, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.06) 38%, transparent 72%)`;
+        const tx = Math.max(-35, Math.min(35, p.x * 0.22 + p.rotY * 1.0));
+        const ty = Math.max(-35, Math.min(35, -p.y * 0.22 - p.rotX * 1.0));
+        glareRef.current.style.transform = `translate3d(${tx.toFixed(1)}%, ${ty.toFixed(1)}%, 0)`;
       }
     });
   }, []);
@@ -247,11 +247,16 @@ const HeroLanyardCard = memo(function HeroLanyardCard({
           >
             {/* FRONT FACE — Pure Large Edge-to-Edge Portrait */}
             <div className="lanyard-face lanyard-front absolute inset-0 rounded-[28px] overflow-hidden border border-black/15 dark:border-white/25 bg-slate-100 dark:bg-slate-900 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.5)] dark:shadow-[0_30px_80px_-15px_rgba(0,0,0,0.88)]">
-              {/* Dynamic Specular Sheen */}
+              {/* Dynamic Specular Sheen (GPU translate3d only — zero per-frame repaints) */}
               <div
                 ref={glareRef}
                 aria-hidden="true"
-                className="absolute inset-0 pointer-events-none z-20 rounded-[28px]"
+                style={{
+                  background:
+                    "radial-gradient(circle at 50% 42%, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0.06) 36%, transparent 68%)",
+                  willChange: "transform",
+                }}
+                className="absolute -inset-1/3 pointer-events-none z-20 rounded-[28px]"
               />
 
               {/* Punched Lanyard Slot at Top Center */}

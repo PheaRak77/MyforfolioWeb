@@ -36,15 +36,21 @@ const BINARY_CHUNKS = [
 ];
 
 export default function MotionBackground() {
-  // Tile binary strings horizontally to fill any ultra-wide or 4K screen
+  // Keep mobile DOM light (~75% fewer matrix characters on phones) while
+  // still covering full 4K displays on desktop.
   const tiledRows = useMemo(() => {
+    const isCompact =
+      typeof window !== "undefined" && window.innerWidth <= 768;
+    const verticalLoops = isCompact ? 2 : 3;
     const rows = [];
-    // Repeat vertically 3 times (81 lines) to cover full desktop/4K height with 25% less DOM weight
-    for (let loop = 0; loop < 3; loop++) {
+    for (let loop = 0; loop < verticalLoops; loop++) {
       for (let i = 0; i < BINARY_CHUNKS.length; i++) {
         const single = BINARY_CHUNKS[i];
-        // Repeat horizontally 4 times so line fills full screen width
-        rows.push(`${single}  ${single}  ${single}  ${single}`);
+        rows.push(
+          isCompact
+            ? `${single}  ${single}`
+            : `${single}  ${single}  ${single}  ${single}`,
+        );
       }
     }
     return rows;

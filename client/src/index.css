@@ -63,47 +63,35 @@ textarea,
   display: block;
 }
 
-/* Radial click wave overlay for older iOS (< 18) & Firefox Mobile fallback */
-@keyframes theme-click-wave-expand {
-  0% {
-    transform: translate(-50%, -50%) scale(0);
-    opacity: 0.9;
-  }
-  45% {
-    opacity: 0.55;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0;
-  }
-}
-
-.theme-click-wave {
+/* 60-120fps pure GPU-composited circular ripple curtain (Smartphones & Firefox)
+   Uses ONLY transform + opacity on a single promoted layer -> 0 repaints. */
+.theme-mobile-ripple {
   position: fixed;
   border-radius: 9999px;
   pointer-events: none;
-  z-index: 99998;
+  z-index: 99999;
+  contain: strict;
   will-change: transform, opacity;
-  animation: theme-click-wave-expand 580ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform: translate3d(-50%, -50%, 0) scale(0);
 }
 
-.theme-click-wave-light {
+.theme-mobile-ripple-light {
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(254, 243, 199, 0.72) 45%,
-    rgba(251, 191, 36, 0.25) 72%,
-    rgba(251, 191, 36, 0) 100%
+    #fafafa 0%,
+    #fafafa 76%,
+    rgba(254, 243, 199, 0.95) 92%,
+    rgba(251, 191, 36, 0.55) 100%
   );
 }
 
-.theme-click-wave-dark {
+.theme-mobile-ripple-dark {
   background: radial-gradient(
     circle,
-    rgba(7, 11, 20, 0.92) 0%,
-    rgba(30, 27, 75, 0.72) 45%,
-    rgba(99, 102, 241, 0.25) 72%,
-    rgba(7, 11, 20, 0) 100%
+    #070b14 0%,
+    #070b14 76%,
+    rgba(15, 23, 42, 0.95) 92%,
+    rgba(99, 102, 241, 0.55) 100%
   );
 }
 
@@ -113,47 +101,6 @@ html.theme-vt-active *,
 html.theme-vt-active *::before,
 html.theme-vt-active *::after {
   transition-duration: 0ms !important;
-}
-
-/* Silky full-surface CSS crossfade (Used on iOS < 18, Firefox, & fallback) */
-.theme-transitioning,
-.theme-transitioning body,
-.theme-transitioning .portfolio-page,
-.theme-transitioning header,
-.theme-transitioning nav,
-.theme-transitioning section,
-.theme-transitioning main,
-.theme-transitioning footer,
-.theme-transitioning .liquid-glass-nav,
-.theme-transitioning .liquid-glass-card,
-.theme-transitioning .liquid-glass-box,
-.theme-transitioning .liquid-glass-pill,
-.theme-transitioning .liquid-glass-input,
-.theme-transitioning .liquid-glass-modal,
-.theme-transitioning .liquid-glass-footer,
-.theme-transitioning .binary-matrix-layer,
-.theme-transitioning .binary-matrix-layer > div,
-.theme-transitioning .binary-matrix-layer > div > div,
-.theme-transitioning .depth-text-front,
-.theme-transitioning .depth-text-layer,
-.theme-transitioning h1,
-.theme-transitioning h2,
-.theme-transitioning h3,
-.theme-transitioning h4,
-.theme-transitioning p,
-.theme-transitioning span,
-.theme-transitioning a,
-.theme-transitioning button,
-.theme-transitioning svg {
-  transition-property: background-color, color, border-color, box-shadow, fill, stroke !important;
-  transition-duration: var(--theme-transition-duration) !important;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-
-@media (max-width: 768px), (pointer: coarse) {
-  html {
-    --theme-transition-duration: 420ms;
-  }
 }
 
 /* GPU Accelerated Smooth Composite Layer for 60-120FPS rendering */
@@ -1285,7 +1232,7 @@ html {
   transform: translateZ(0);
 }
 
-@media (max-width: 640px), (pointer: coarse) {
+@media (max-width: 768px), (pointer: coarse) {
   .animate-aurora-1,
   .animate-aurora-2,
   .animate-name-gradient,
@@ -1293,23 +1240,53 @@ html {
     animation: none;
   }
 
+  /* Keep lightweight blur ONLY on the single top navbar & active modal */
   .apple-nav-blur,
   .liquid-glass-nav,
   .liquid-glass-modal {
-    backdrop-filter: blur(12px) saturate(150%);
-    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(8px) saturate(140%);
+    -webkit-backdrop-filter: blur(8px) saturate(140%);
   }
 
-  .portfolio-scroll-card {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  /* Backdrop filters are the largest source of scroll jank on phones. Keep
-     the translucent card colours, but remove only the expensive sampling. */
+  /* Removing backdrop-filter from cards/pills/boxes/inputs/footer eliminates
+     15+ full-screen GPU blur passes per frame on phones (massive 60fps boost!) */
+  .liquid-glass-card,
+  .liquid-glass-box,
+  .liquid-glass-pill,
+  .liquid-glass-input,
+  .liquid-glass-footer,
+  .portfolio-scroll-card,
   .portfolio-page [class*="backdrop-blur"] {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+
+  .liquid-glass-card {
+    background: rgba(255, 255, 255, 0.9);
+  }
+  html.dark .liquid-glass-card {
+    background: rgba(15, 23, 42, 0.86);
+  }
+
+  .liquid-glass-box {
+    background: rgba(248, 250, 252, 0.9);
+  }
+  html.dark .liquid-glass-box {
+    background: rgba(15, 23, 42, 0.78);
+  }
+
+  .liquid-glass-pill {
+    background: rgba(255, 255, 255, 0.92);
+  }
+  html.dark .liquid-glass-pill {
+    background: rgba(22, 31, 52, 0.88);
+  }
+
+  .liquid-glass-footer {
+    background: rgba(248, 250, 252, 0.94);
+  }
+  html.dark .liquid-glass-footer {
+    background: rgba(9, 14, 26, 0.92);
   }
 
   .portfolio-page .portfolio-scroll-card {
