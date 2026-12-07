@@ -76,11 +76,13 @@ export default function ThemeToggle({
   const handleClick = (e) => {
     const switchingToLight = isDark;
     window.clearTimeout(burstTimerRef.current);
-    setBurst({ id: Date.now(), toLight: switchingToLight });
     toggleTheme(e);
-    burstTimerRef.current = window.setTimeout(() => {
-      setBurst(null);
-    }, 650);
+    window.requestAnimationFrame(() => {
+      setBurst({ id: Date.now(), toLight: switchingToLight });
+      burstTimerRef.current = window.setTimeout(() => {
+        setBurst(null);
+      }, 650);
+    });
   };
 
   const sizeClasses = {

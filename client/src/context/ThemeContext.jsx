@@ -10,7 +10,6 @@ import { flushSync } from "react-dom";
 
 const ThemeContext = createContext();
 const STORAGE_KEY = "portfolio_theme";
-const VIEW_TRANSITION_MS = 650;
 const FALLBACK_FADE_MS = 480;
 
 function readStoredTheme() {
@@ -115,7 +114,7 @@ export const ThemeProvider = ({ children }) => {
   const runFallbackCrossfade = useCallback((nextTheme, origin) => {
     const root = document.documentElement;
     window.clearTimeout(cleanupTimer.current);
-    root.classList.remove("theme-vt-active", "theme-vt-to-dark");
+    root.classList.remove("theme-vt-active", "theme-vt-to-dark", "theme-vt-to-light");
     root.classList.add("theme-transitioning");
 
     if (origin) {
@@ -170,15 +169,21 @@ export const ThemeProvider = ({ children }) => {
           // ignore
         }
 
-        window.clearTimeout(cleanupTimer.current);
-        root.classList.remove("theme-transitioning");
-        root.classList.add("theme-vt-active");
-        root.classList.toggle("theme-vt-to-dark", toDark);
-
         const endRadius = Math.hypot(
           Math.max(x, window.innerWidth - x),
           Math.max(y, window.innerHeight - y),
         );
+
+        window.clearTimeout(cleanupTimer.current);
+        root.classList.remove("theme-transitioning");
+        // Set coordinates & direction BEFORE startViewTransition so CSS @keyframes
+        // clip Frame 0 immediately with zero full-screen white flash.
+        root.style.setProperty("--vt-x", `${x}px`);
+        root.style.setProperty("--vt-y", `${y}px`);
+        root.style.setProperty("--vt-r", `${endRadius}px`);
+        root.classList.add("theme-vt-active");
+        root.classList.toggle("theme-vt-to-dark", toDark);
+        root.classList.toggle("theme-vt-to-light", !toDark);
 
         let transition;
         try {
@@ -186,46 +191,28 @@ export const ThemeProvider = ({ children }) => {
             commitThemeSync(nextTheme);
           });
         } catch {
-          root.classList.remove("theme-vt-active", "theme-vt-to-dark");
+          root.classList.remove(
+            "theme-vt-active",
+            "theme-vt-to-dark",
+            "theme-vt-to-light",
+          );
           runFallbackCrossfade(nextTheme, origin);
           return;
         }
 
         activeTransitionRef.current = transition;
 
-        transition.ready
-          .then(() => {
-            const clipPath = [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${endRadius}px at ${x}px ${y}px)`,
-            ];
-
-            // Dark -> Light: sunrise circle blooms outward from the click point.
-            // Light -> Dark: daylight smoothly collapses back into the moon button.
-            document.documentElement.animate(
-              {
-                clipPath: toDark ? [...clipPath].reverse() : clipPath,
-              },
-              {
-                duration: VIEW_TRANSITION_MS,
-                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-                pseudoElement: toDark
-                  ? "::view-transition-old(root)"
-                  : "::view-transition-new(root)",
-              },
-            );
-          })
-          .catch(() => {
-            // Transition was skipped or aborted — DOM already updated cleanly
-          });
-
         transition.finished
           .catch(() => {})
           .finally(() => {
             if (activeTransitionRef.current === transition) {
               activeTransitionRef.current = null;
+              root.classList.remove(
+                "theme-vt-active",
+                "theme-vt-to-dark",
+                "theme-vt-to-light",
+              );
             }
-            root.classList.remove("theme-vt-active", "theme-vt-to-dark");
           });
         return;
       }
