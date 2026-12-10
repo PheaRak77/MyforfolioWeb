@@ -191,7 +191,7 @@ const AppleCertificateGallery = memo(function AppleCertificateGallery({
                   }
                 }}
                 aria-label={`View certificate: ${cert.course}`}
-                className={`group relative flex-shrink-0 snap-center w-[82vw] max-w-[360px] sm:max-w-none sm:w-[420px] lg:w-[480px] xl:w-[540px] h-[220px] sm:h-[260px] lg:h-[290px] xl:h-[315px] rounded-xl sm:rounded-2xl overflow-hidden cursor-pointer bg-slate-900 shadow-lg shadow-black/10 dark:shadow-black/40 border border-black/[0.06] dark:border-white/[0.1] transition-transform duration-300 active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                className={`group relative flex-shrink-0 snap-center w-[84vw] max-w-[370px] sm:max-w-none sm:w-[430px] lg:w-[490px] xl:w-[550px] h-[230px] sm:h-[270px] lg:h-[300px] xl:h-[325px] rounded-xl sm:rounded-2xl overflow-hidden cursor-pointer bg-slate-900 shadow-lg shadow-black/10 dark:shadow-black/40 border border-black/[0.06] dark:border-white/[0.1] transition-transform duration-300 active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                   isActive ? "ring-1 ring-black/10 dark:ring-white/20" : ""
                 }`}
               >
@@ -203,7 +203,7 @@ const AppleCertificateGallery = memo(function AppleCertificateGallery({
                     variant="certificate"
                     loading="eager"
                     fetchPriority="low"
-                    sizes="(max-width: 639px) 82vw, (max-width: 1023px) 420px, 540px"
+                    sizes="(max-width: 639px) 84vw, (max-width: 1023px) 430px, 550px"
                     className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                     fallback={<CertificateFallback />}
                   />
@@ -377,3 +377,4 @@ const AppleCertificateGallery = memo(function AppleCertificateGallery({
 });
 
 export default AppleCertificateGallery;
+
