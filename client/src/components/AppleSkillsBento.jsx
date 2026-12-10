@@ -12,14 +12,11 @@ const TALL_THEMES = [
       "bg-[#FFE07D] dark:bg-gradient-to-b dark:from-[#3d2e08] dark:to-[#1d1605] border-amber-300/60 dark:border-amber-400/20",
     eyebrow: "text-[#6e4c00] dark:text-amber-300/90",
     title: "text-[#1d1d1f] dark:text-amber-50",
-    sub: "text-[#3a2f12]/80 dark:text-amber-100/70",
+    sub: "text-[#3a2f12]/80 dark:text-amber-100/75",
     track: "bg-black/10 dark:bg-white/15",
     bar: "bg-[#1d1d1f] dark:bg-amber-300",
-    iconPlate: "bg-white/85 dark:bg-amber-950/60 shadow-lg shadow-amber-900/10",
-    halo: "from-amber-400/40 via-orange-300/30 to-yellow-200/40",
-    plusBtn:
-      "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] hover:scale-110",
-    isDarkSurface: false,
+    halo: "from-amber-400/55 via-orange-300/40 to-yellow-200/50",
+    alwaysDark: false,
   },
   {
     surface:
@@ -29,12 +26,8 @@ const TALL_THEMES = [
     sub: "text-[#6e6e73] dark:text-slate-300/80",
     track: "bg-black/[0.07] dark:bg-white/15",
     bar: "bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500",
-    iconPlate:
-      "bg-white dark:bg-slate-900/90 border border-black/[0.06] dark:border-white/10 shadow-xl shadow-indigo-500/10",
-    halo: "from-rose-400/45 via-fuchsia-400/35 to-sky-400/45",
-    plusBtn:
-      "bg-[#e8e8ed] text-[#1d1d1f] dark:bg-white/15 dark:text-white hover:scale-110",
-    isDarkSurface: false,
+    halo: "from-rose-400/50 via-fuchsia-400/40 to-sky-400/50",
+    alwaysDark: false,
   },
   {
     surface:
@@ -44,11 +37,8 @@ const TALL_THEMES = [
     sub: "text-[#0c2942]/80 dark:text-sky-100/75",
     track: "bg-black/10 dark:bg-white/15",
     bar: "bg-[#003b66] dark:bg-sky-300",
-    iconPlate: "bg-white/85 dark:bg-sky-950/60 shadow-lg shadow-sky-900/15",
-    halo: "from-sky-300/50 via-cyan-300/35 to-blue-400/40",
-    plusBtn:
-      "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] hover:scale-110",
-    isDarkSurface: false,
+    halo: "from-sky-300/60 via-cyan-300/45 to-blue-400/50",
+    alwaysDark: false,
   },
   {
     surface:
@@ -58,24 +48,20 @@ const TALL_THEMES = [
     sub: "text-[#4a1829]/80 dark:text-rose-100/75",
     track: "bg-black/10 dark:bg-white/15",
     bar: "bg-[#7a1638] dark:bg-rose-300",
-    iconPlate: "bg-white/85 dark:bg-rose-950/60 shadow-lg shadow-rose-900/15",
-    halo: "from-pink-400/40 via-rose-300/30 to-purple-300/40",
-    plusBtn:
-      "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] hover:scale-110",
-    isDarkSurface: false,
+    halo: "from-pink-400/50 via-rose-300/40 to-purple-300/50",
+    alwaysDark: false,
   },
 ];
 
 const COMPACT_THEMES = [
   {
     surface: "bg-[#3E054F] border-purple-400/20",
-    eyebrow: "text-purple-200/80",
+    eyebrow: "text-purple-200/85",
     title: "text-white",
     sub: "text-purple-100/80",
     track: "bg-white/20",
     bar: "bg-purple-200",
-    iconWrap: "bg-white/15 border-white/15",
-    plusBtn: "bg-white text-[#1d1d1f] hover:scale-110",
+    halo: "bg-fuchsia-400/30",
     alwaysDark: true,
   },
   {
@@ -86,8 +72,7 @@ const COMPACT_THEMES = [
     sub: "text-[#2c1f4a]/80 dark:text-purple-100/75",
     track: "bg-black/10 dark:bg-white/15",
     bar: "bg-[#3b256e] dark:bg-purple-300",
-    iconWrap: "bg-white/75 dark:bg-white/10 border-white/60 dark:border-white/15",
-    plusBtn: "bg-white text-[#1d1d1f] hover:scale-110",
+    halo: "bg-white/55 dark:bg-purple-400/25",
     alwaysDark: false,
   },
   {
@@ -98,8 +83,7 @@ const COMPACT_THEMES = [
     sub: "text-[#173d24]/80 dark:text-emerald-100/75",
     track: "bg-black/10 dark:bg-white/15",
     bar: "bg-[#134224] dark:bg-emerald-300",
-    iconWrap: "bg-white/75 dark:bg-white/10 border-white/60 dark:border-white/15",
-    plusBtn: "bg-white text-[#1d1d1f] hover:scale-110",
+    halo: "bg-white/55 dark:bg-emerald-400/25",
     alwaysDark: false,
   },
   {
@@ -109,8 +93,7 @@ const COMPACT_THEMES = [
     sub: "text-blue-100/80",
     track: "bg-white/20",
     bar: "bg-sky-300",
-    iconWrap: "bg-white/15 border-white/15",
-    plusBtn: "bg-white text-[#1d1d1f] hover:scale-110",
+    halo: "bg-sky-300/30",
     alwaysDark: true,
   },
   {
@@ -121,19 +104,17 @@ const COMPACT_THEMES = [
     sub: "text-[#4a2211]/80 dark:text-orange-100/75",
     track: "bg-black/10 dark:bg-white/15",
     bar: "bg-[#6b2a0e] dark:bg-orange-300",
-    iconWrap: "bg-white/75 dark:bg-white/10 border-white/60 dark:border-white/15",
-    plusBtn: "bg-white text-[#1d1d1f] hover:scale-110",
+    halo: "bg-white/55 dark:bg-orange-400/25",
     alwaysDark: false,
   },
   {
     surface: "bg-[#1d1d1f] dark:bg-[#1e2536] border-white/10",
-    eyebrow: "text-slate-300/80",
+    eyebrow: "text-slate-300/85",
     title: "text-white",
     sub: "text-slate-300/80",
     track: "bg-white/15",
     bar: "bg-amber-400",
-    iconWrap: "bg-white/10 border-white/15",
-    plusBtn: "bg-white text-[#1d1d1f] hover:scale-110",
+    halo: "bg-amber-300/25",
     alwaysDark: true,
   },
 ];
@@ -146,14 +127,18 @@ function getSkillLevelLabel(pct) {
   return "Working Knowledge";
 }
 
-function SkillIconGlyph({ skill, sizeClass = "w-7 h-7", forceWhiteSimple = false }) {
+function SkillIconGlyph({
+  skill,
+  sizeClass = "w-14 h-14",
+  forceWhiteSimple = false,
+}) {
   const [iconError, setIconError] = useState(false);
   const iconUrl = !iconError ? getSkillIconUrl(skill.name, skill.icon) : null;
   const isSimpleIcon = Boolean(iconUrl && iconUrl.includes("simple-icons"));
 
   if (!iconUrl) {
     return (
-      <span className="font-black text-base sm:text-lg select-none">
+      <span className="font-black text-3xl sm:text-4xl select-none">
         {skill.name?.charAt(0)?.toUpperCase()}
       </span>
     );
@@ -163,7 +148,7 @@ function SkillIconGlyph({ skill, sizeClass = "w-7 h-7", forceWhiteSimple = false
     <img
       src={iconUrl}
       alt={skill.name}
-      className={`${sizeClass} object-contain select-none pointer-events-none ${
+      className={`${sizeClass} object-contain select-none pointer-events-none drop-shadow-[0_12px_22px_rgba(0,0,0,0.28)] ${
         isSimpleIcon
           ? forceWhiteSimple
             ? "invert brightness-200"
@@ -178,39 +163,12 @@ function SkillIconGlyph({ skill, sizeClass = "w-7 h-7", forceWhiteSimple = false
   );
 }
 
-const PlusIcon = () => (
-  <svg
-    className="w-4 h-4"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-    aria-hidden="true"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2.4}
-      d="M12 5v14M5 12h14"
-    />
-  </svg>
-);
-
-const TallBentoCard = memo(function TallBentoCard({ skill, theme, onInspect }) {
+const TallBentoCard = memo(function TallBentoCard({ skill, theme }) {
   const pct = skill.percentage || 80;
 
   return (
     <article
-      onClick={() => onInspect(skill, theme)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onInspect(skill, theme);
-        }
-      }}
-      aria-label={`${skill.name} — ${pct}% proficiency`}
-      className={`group relative h-full rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 border shadow-[0_6px_26px_-8px_rgba(0,0,0,0.1)] hover:shadow-[0_16px_38px_-10px_rgba(0,0,0,0.18)] hover:-translate-y-1 active:scale-[0.985] transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${theme.surface}`}
+      className={`group relative h-full rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 border shadow-[0_6px_26px_-8px_rgba(0,0,0,0.1)] hover:shadow-[0_16px_38px_-10px_rgba(0,0,0,0.18)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden select-none ${theme.surface}`}
     >
       {/* Top Editorial Text */}
       <div className="relative z-10 min-w-0">
@@ -231,122 +189,108 @@ const TallBentoCard = memo(function TallBentoCard({ skill, theme, onInspect }) {
         </div>
 
         <h3
-          className={`text-2xl sm:text-[26px] font-bold tracking-[-0.02em] leading-[1.15] mt-1.5 line-clamp-2 ${theme.title}`}
+          className={`text-2xl sm:text-[27px] font-bold tracking-[-0.02em] leading-[1.15] mt-1.5 line-clamp-2 ${theme.title}`}
         >
           {skill.name}
         </h3>
 
-        <p className={`text-xs sm:text-[13px] font-medium mt-1.5 leading-snug ${theme.sub}`}>
-          {getSkillLevelLabel(pct)} · {pct}% mastery
+        <p
+          className={`text-xs sm:text-[13px] font-medium mt-1 leading-snug ${theme.sub}`}
+        >
+          {getSkillLevelLabel(pct)}
         </p>
       </div>
 
-      {/* Centerpiece Product-Style Skill Icon Showcase */}
-      <div className="relative flex-1 flex items-center justify-center my-3">
+      {/* Large Hero Product-Style Floating Skill Image */}
+      <div className="relative flex-1 flex items-center justify-center my-2">
         <div
           aria-hidden="true"
-          className={`absolute w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-gradient-to-tr ${theme.halo} blur-2xl opacity-80 group-hover:scale-110 transition-transform duration-500 pointer-events-none`}
+          className={`absolute w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-tr ${theme.halo} blur-2xl opacity-85 group-hover:scale-110 transition-transform duration-500 pointer-events-none`}
         />
-        <div
-          className={`relative w-24 h-24 sm:w-28 sm:h-28 rounded-[26px] flex items-center justify-center group-hover:scale-105 transition-transform duration-500 ${theme.iconPlate}`}
-        >
-          <SkillIconGlyph skill={skill} sizeClass="w-14 h-14 sm:w-16 sm:h-16" />
+        <div className="relative flex items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 group-hover:-translate-y-1">
+          <SkillIconGlyph
+            skill={skill}
+            sizeClass="w-28 h-28 sm:w-36 sm:h-36"
+            forceWhiteSimple={theme.alwaysDark}
+          />
         </div>
       </div>
 
-      {/* Bottom Proficiency Meter + Iconic Apple '+' Button */}
-      <div className="relative z-10 flex items-end justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between text-[11px] font-bold mb-1.5">
-            <span className={theme.sub}>Proficiency</span>
-            <span className={`font-mono ${theme.title}`}>{pct}%</span>
-          </div>
-          <div className={`w-full h-1.5 rounded-full overflow-hidden ${theme.track}`}>
-            <div
-              className={`h-full rounded-full transition-all duration-700 ease-out ${theme.bar}`}
-              style={{ width: `${pct}%` }}
-            />
-          </div>
+      {/* Full-Width Sleek Proficiency Bar */}
+      <div className="relative z-10 min-w-0">
+        <div className="flex items-center justify-between text-[11px] sm:text-xs font-bold mb-1.5">
+          <span className={theme.sub}>Proficiency</span>
+          <span className={`font-mono ${theme.title}`}>{pct}%</span>
         </div>
-
-        <span
-          aria-hidden="true"
-          className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm transition-transform duration-200 ${theme.plusBtn}`}
+        <div
+          className={`w-full h-1.5 sm:h-2 rounded-full overflow-hidden ${theme.track}`}
         >
-          <PlusIcon />
-        </span>
+          <div
+            className={`h-full rounded-full transition-all duration-700 ease-out ${theme.bar}`}
+            style={{ width: `${pct}%` }}
+          />
+        </div>
       </div>
     </article>
   );
 });
 
-const CompactBentoCard = memo(function CompactBentoCard({
-  skill,
-  theme,
-  onInspect,
-}) {
+const CompactBentoCard = memo(function CompactBentoCard({ skill, theme }) {
   const pct = skill.percentage || 80;
 
   return (
     <article
-      onClick={() => onInspect(skill, theme)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onInspect(skill, theme);
-        }
-      }}
-      aria-label={`${skill.name} — ${pct}% proficiency`}
-      className={`group relative rounded-[24px] sm:rounded-[28px] p-4 sm:p-5 border shadow-[0_6px_24px_-8px_rgba(0,0,0,0.1)] hover:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.18)] hover:-translate-y-0.5 active:scale-[0.985] transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${theme.surface}`}
+      className={`group relative rounded-[24px] sm:rounded-[28px] p-5 sm:p-6 border shadow-[0_6px_24px_-8px_rgba(0,0,0,0.1)] hover:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.18)] hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between overflow-hidden select-none ${theme.surface}`}
     >
-      {/* Top Row: Icon + Category */}
-      <div className="flex items-center justify-between gap-2 min-w-0">
-        <div
-          className={`w-10 h-10 rounded-2xl border flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-300 ${theme.iconWrap}`}
-        >
-          <SkillIconGlyph
-            skill={skill}
-            sizeClass="w-6 h-6"
-            forceWhiteSimple={theme.alwaysDark}
-          />
+      {/* Top Split: Category + Title (Left) & Large Floating Skill Image (Right) */}
+      <div className="relative z-10 flex items-start justify-between gap-3 min-w-0">
+        <div className="min-w-0 flex-1">
+          <span
+            className={`block text-[10px] font-bold uppercase tracking-[0.08em] truncate ${theme.eyebrow}`}
+          >
+            {skill.is_featured
+              ? `★ ${skill.category || "Skill"}`
+              : skill.category || "Skill"}
+          </span>
+
+          <h3
+            className={`text-lg sm:text-[21px] font-bold tracking-[-0.015em] leading-snug mt-1 line-clamp-2 ${theme.title}`}
+          >
+            {skill.name}
+          </h3>
         </div>
-        <span
-          className={`text-[10px] font-bold uppercase tracking-[0.06em] truncate ${theme.eyebrow}`}
-        >
-          {skill.is_featured ? `★ ${skill.category || "Skill"}` : skill.category || "Skill"}
-        </span>
+
+        {/* Big Floating Skill Icon */}
+        <div className="relative flex-shrink-0 flex items-center justify-center w-16 h-16 sm:w-[74px] sm:h-[74px]">
+          <div
+            aria-hidden="true"
+            className={`absolute inset-0 rounded-full blur-xl opacity-80 group-hover:scale-115 transition-transform duration-500 pointer-events-none ${theme.halo}`}
+          />
+          <div className="relative transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110">
+            <SkillIconGlyph
+              skill={skill}
+              sizeClass="w-14 h-14 sm:w-16 sm:h-16"
+              forceWhiteSimple={theme.alwaysDark}
+            />
+          </div>
+        </div>
       </div>
 
-      {/* Middle Title + Bottom Proficiency & '+' Button */}
-      <div className="mt-2 min-w-0">
-        <h3
-          className={`text-lg sm:text-[20px] font-bold tracking-[-0.015em] leading-snug truncate ${theme.title}`}
-        >
-          {skill.name}
-        </h3>
-
-        <div className="flex items-center justify-between gap-3 mt-2">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between text-[11px] font-bold mb-1">
-              <span className={theme.sub}>{getSkillLevelLabel(pct).split(" ")[0]}</span>
-              <span className={`font-mono ${theme.title}`}>{pct}%</span>
-            </div>
-            <div className={`w-full h-1.5 rounded-full overflow-hidden ${theme.track}`}>
-              <div
-                className={`h-full rounded-full transition-all duration-700 ease-out ${theme.bar}`}
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-          </div>
-
-          <span
-            aria-hidden="true"
-            className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm transition-transform duration-200 ${theme.plusBtn}`}
-          >
-            <PlusIcon />
+      {/* Full-Width Bottom Proficiency Meter */}
+      <div className="relative z-10 min-w-0 mt-2">
+        <div className="flex items-center justify-between text-[11px] font-bold mb-1.5">
+          <span className={theme.sub}>
+            {getSkillLevelLabel(pct).split(" ")[0]}
           </span>
+          <span className={`font-mono ${theme.title}`}>{pct}%</span>
+        </div>
+        <div
+          className={`w-full h-1.5 rounded-full overflow-hidden ${theme.track}`}
+        >
+          <div
+            className={`h-full rounded-full transition-all duration-700 ease-out ${theme.bar}`}
+            style={{ width: `${pct}%` }}
+          />
         </div>
       </div>
     </article>
@@ -355,14 +299,13 @@ const CompactBentoCard = memo(function CompactBentoCard({
 
 /**
  * Apple Store "Only at Apple" inspired Bento Horizontal Scroll Shelf for Skills.
- * Alternates Tall Hero Cards with Stacked 2-Card Columns, complete with
- * bottom-right circular ‹ › navigation buttons and tap-to-inspect detail sheet.
+ * Alternates Tall Hero Cards with Stacked 2-Card Columns, large floating skill
+ * imagery, and bottom-right circular ‹ › navigation controls.
  */
 const AppleSkillsBento = memo(function AppleSkillsBento({ skills = [] }) {
   const trackRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
-  const [selectedSkill, setSelectedSkill] = useState(null);
 
   // Pack skills dynamically into Apple's alternating Tall / Stacked-Pair columns
   const columns = useMemo(() => {
@@ -428,21 +371,6 @@ const AppleSkillsBento = memo(function AppleSkillsBento({ skills = [] }) {
     return () => window.removeEventListener("resize", updateScrollState);
   }, [updateScrollState]);
 
-  // Escape key & scroll lock for inspected skill modal
-  useEffect(() => {
-    if (!selectedSkill) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") setSelectedSkill(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [selectedSkill]);
-
   const scrollShelf = useCallback((direction) => {
     const el = trackRef.current;
     if (!el) return;
@@ -451,10 +379,6 @@ const AppleSkillsBento = memo(function AppleSkillsBento({ skills = [] }) {
       left: direction * step,
       behavior: "smooth",
     });
-  }, []);
-
-  const handleInspect = useCallback((skill, theme) => {
-    setSelectedSkill({ skill, theme });
   }, []);
 
   if (columns.length === 0) return null;
@@ -474,26 +398,17 @@ const AppleSkillsBento = memo(function AppleSkillsBento({ skills = [] }) {
               key={col.key}
               className="flex-shrink-0 snap-start w-[262px] sm:w-[300px] lg:w-[320px] h-[360px] sm:h-[420px]"
             >
-              <TallBentoCard
-                skill={col.skill}
-                theme={col.theme}
-                onInspect={handleInspect}
-              />
+              <TallBentoCard skill={col.skill} theme={col.theme} />
             </div>
           ) : (
             <div
               key={col.key}
-              className="flex-shrink-0 snap-start w-[252px] sm:w-[290px] lg:w-[310px] h-[360px] sm:h-[420px] grid grid-rows-2 gap-3.5 sm:gap-4"
+              className="flex-shrink-0 snap-start w-[258px] sm:w-[295px] lg:w-[315px] h-[360px] sm:h-[420px] grid grid-rows-2 gap-3.5 sm:gap-4"
             >
-              <CompactBentoCard
-                skill={col.top.skill}
-                theme={col.top.theme}
-                onInspect={handleInspect}
-              />
+              <CompactBentoCard skill={col.top.skill} theme={col.top.theme} />
               <CompactBentoCard
                 skill={col.bottom.skill}
                 theme={col.bottom.theme}
-                onInspect={handleInspect}
               />
             </div>
           ),
@@ -546,77 +461,6 @@ const AppleSkillsBento = memo(function AppleSkillsBento({ skills = [] }) {
           </svg>
         </button>
       </div>
-
-      {/* Minimal Apple Skill Inspection Modal (opens when clicking '+' or card) */}
-      {selectedSkill && (
-        <div
-          onClick={() => setSelectedSkill(null)}
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-md"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md rounded-[28px] bg-white dark:bg-[#141926] border border-black/[0.08] dark:border-white/[0.12] p-6 sm:p-8 shadow-2xl space-y-5"
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedSkill(null)}
-              aria-label="Close skill details"
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/[0.06] dark:bg-white/[0.1] hover:bg-black/[0.12] dark:hover:bg-white/[0.18] text-[#1d1d1f] dark:text-white flex items-center justify-center transition-colors"
-            >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-white/10 border border-black/[0.06] dark:border-white/10 flex items-center justify-center flex-shrink-0">
-                <SkillIconGlyph
-                  skill={selectedSkill.skill}
-                  sizeClass="w-10 h-10"
-                />
-              </div>
-              <div className="min-w-0 pr-6">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                  {selectedSkill.skill.category || "Technical Skill"}
-                  {selectedSkill.skill.is_featured ? " · ★ Featured" : ""}
-                </span>
-                <h3 className="text-2xl font-bold text-[#1d1d1f] dark:text-white tracking-tight truncate">
-                  {selectedSkill.skill.name}
-                </h3>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.05] border border-black/[0.05] dark:border-white/[0.08] space-y-2.5">
-              <div className="flex items-center justify-between text-sm font-semibold">
-                <span className="text-slate-600 dark:text-slate-300">
-                  {getSkillLevelLabel(selectedSkill.skill.percentage)}
-                </span>
-                <span className="font-mono font-extrabold text-[#1d1d1f] dark:text-amber-300">
-                  {selectedSkill.skill.percentage || 80}%
-                </span>
-              </div>
-              <div className="w-full h-2.5 rounded-full bg-black/[0.08] dark:bg-white/15 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 transition-all duration-700"
-                  style={{ width: `${selectedSkill.skill.percentage || 80}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 });
