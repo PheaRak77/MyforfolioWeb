@@ -16,7 +16,7 @@ import MotionBackground from "../components/MotionBackground";
 import ThemeToggle from "../components/ThemeToggle";
 import ProjectCard from "../components/ProjectCard";
 import ProjectDetailsModal from "../components/ProjectDetailsModal";
-import CertificateCard from "../components/CertificateCard";
+import AppleCertificateGallery from "../components/AppleCertificateGallery";
 import HeroName3D from "../components/HeroName3D";
 import HeroLanyardCard from "../components/HeroLanyardCard";
 import TechMarquee from "../components/TechMarquee";
@@ -1611,17 +1611,10 @@ const Home = () => {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 lg:gap-6">
-              {certificates.map((cert, index) => (
-                <CertificateCard
-                  key={cert.id}
-                  cert={cert}
-                  index={index}
-                  isRevealed={isCertsVisible}
-                  onSelect={handleSelectCertificate}
-                />
-              ))}
-            </div>
+            <AppleCertificateGallery
+              certificates={certificates}
+              onSelect={handleSelectCertificate}
+            />
           )}
         </section>
 
