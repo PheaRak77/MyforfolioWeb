@@ -558,6 +558,22 @@ html.dark .liquid-glass-footer {
   animation: apple-check-draw 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes apple-modal-sheet-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.apple-modal-enter {
+  will-change: transform, opacity;
+  animation: apple-modal-sheet-in 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
 /* =====================================================
    SCROLL REVEAL ANIMATION SYSTEM
    ===================================================== */

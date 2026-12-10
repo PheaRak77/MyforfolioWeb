@@ -1968,68 +1968,85 @@ const Home = () => {
         onClose={() => setSelectedProject(null)}
       />
 
-      {/* CERTIFICATE LIGHTBOX / ZOOM MODAL (READ-ONLY) */}
+      {/* APPLE-STYLE CERTIFICATE SHEET MODAL (READ-ONLY) */}
       {selectedCertificate && (
         <div
           onClick={() => setSelectedCertificate(null)}
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 dark:bg-black/80 backdrop-blur-md"
+          aria-label={selectedCertificate.course}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6 bg-black/55 dark:bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="liquid-glass-modal rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-8 space-y-4 sm:space-y-6 relative"
+            className="apple-modal-enter relative w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[90dvh] rounded-t-[28px] sm:rounded-[32px] bg-white dark:bg-[#111520] border border-black/[0.06] dark:border-white/[0.1] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col"
           >
-            <button
-              type="button"
-              onClick={() => setSelectedCertificate(null)}
-              aria-label="Close certificate preview"
-              className="liquid-glass-pill absolute top-3.5 right-3.5 sm:top-5 sm:right-5 z-10 w-10 h-10 flex items-center justify-center rounded-full text-slate-600 dark:text-slate-300 hover:text-black dark:hover:text-white hover:scale-105 transition-all"
-            >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+            {/* Sticky Minimal Apple Top Bar */}
+            <div className="flex items-center justify-between gap-3 px-5 sm:px-8 pt-4 pb-3 bg-white/95 dark:bg-[#111520]/95 border-b border-black/[0.05] dark:border-white/[0.07] flex-shrink-0">
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#0066cc] dark:text-sky-400 truncate">
+                Verified Certificate
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedCertificate(null)}
+                aria-label="Close certificate preview"
+                className="w-9 h-9 rounded-full bg-[#e8e8ed] hover:bg-[#dcdce2] dark:bg-white/[0.12] dark:hover:bg-white/[0.2] text-[#1d1d1f] dark:text-white flex items-center justify-center flex-shrink-0 transition-all active:scale-90"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2.2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
 
-            {selectedCertificate.image && (
-              <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-black">
-                <PortfolioImage
-                  src={selectedCertificate.image}
-                  alt={selectedCertificate.course}
-                  variant="certificate"
-                  className="w-full max-h-[58dvh] sm:max-h-96 object-contain"
-                />
+            {/* Scrollable Body (Hidden Scrollbar) */}
+            <div className="flex-1 overflow-y-auto no-scrollbar px-5 sm:px-8 py-5 sm:py-7 space-y-5 sm:space-y-6 pb-safe-bottom">
+              {selectedCertificate.image && (
+                <div className="rounded-[20px] overflow-hidden bg-[#f5f5f7] dark:bg-[#0a0d16] border border-black/[0.06] dark:border-white/[0.08] p-2 sm:p-3 flex items-center justify-center">
+                  <PortfolioImage
+                    src={selectedCertificate.image}
+                    alt={selectedCertificate.course}
+                    variant="certificate"
+                    className="w-full max-h-[54dvh] sm:max-h-[420px] object-contain rounded-xl"
+                  />
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <h3 className="text-xl sm:text-[26px] font-bold tracking-[-0.02em] leading-snug text-[#1d1d1f] dark:text-white">
+                  {selectedCertificate.course}
+                </h3>
+
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm font-medium text-[#6e6e73] dark:text-slate-400">
+                  {selectedCertificate.instructor && (
+                    <span className="font-semibold text-[#1d1d1f] dark:text-slate-200">
+                      {selectedCertificate.instructor}
+                    </span>
+                  )}
+                  {selectedCertificate.instructor && selectedCertificate.issued_on && (
+                    <span aria-hidden="true">·</span>
+                  )}
+                  {selectedCertificate.issued_on && (
+                    <span>
+                      Issued {formatDisplayDate(selectedCertificate.issued_on)}
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-sm sm:text-[15px] text-[#6e6e73] dark:text-slate-300/90 pt-2 whitespace-pre-line leading-relaxed">
+                  {selectedCertificate.description ||
+                    "Certificate of completion."}
+                </p>
               </div>
-            )}
-
-            <div>
-              <h3 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white pr-8">
-                {selectedCertificate.course}
-              </h3>
-              {selectedCertificate.instructor && (
-                <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 mt-1">
-                  Issued by / Instructor: {selectedCertificate.instructor}
-                </p>
-              )}
-              {selectedCertificate.issued_on && (
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Date: {formatDisplayDate(selectedCertificate.issued_on)}
-                </p>
-              )}
-              <p className="text-slate-600 dark:text-slate-300 text-sm mt-4 whitespace-pre-line leading-relaxed">
-                {selectedCertificate.description ||
-                  "Certificate of completion."}
-              </p>
             </div>
           </div>
         </div>
