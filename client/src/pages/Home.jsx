@@ -26,7 +26,7 @@ import {
   hydrateFromCache,
 } from "../utils/publicDataCache";
 import { formatDisplayDate } from "../utils/formatDate";
-import SkillBar from "../components/SkillBar";
+import AppleSkillsBento from "../components/AppleSkillsBento";
 import { prefetchRoute } from "../utils/prefetchRoute";
 
 // The CV modal statically imports a full-page CV render. Nobody sees it until
@@ -1384,13 +1384,14 @@ const Home = () => {
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-semibold mb-2">
                 Technical Expertise
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
-                Skills & Technologies
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                <span className="text-[#1d1d1f] dark:text-white">
+                  Skills & Technologies.
+                </span>{" "}
+                <span className="text-slate-500 dark:text-slate-400">
+                  The full stack.
+                </span>
               </h2>
-              <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                Languages, frameworks, databases, and development tools with
-                proficiency levels.
-              </p>
             </div>
 
             {/* Category Filter Pills (Apple-Grade Rounded Pills — swipeable on mobile) */}
@@ -1447,16 +1448,7 @@ const Home = () => {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-              {filteredSkills.map((skill, index) => (
-                <SkillBar
-                  key={skill.id}
-                  skill={skill}
-                  index={index}
-                  isRevealed={isSkillsVisible}
-                />
-              ))}
-            </div>
+            <AppleSkillsBento skills={filteredSkills} />
           )}
         </section>
 
