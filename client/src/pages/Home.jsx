@@ -274,14 +274,19 @@ const Home = () => {
     return () => observer.disconnect();
   }, []);
 
-  // Close mobile drawer on Escape key
+  // Close mobile drawer on Escape key & lock body scroll while Apple mobile menu is open
   useEffect(() => {
     if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e) => {
       if (e.key === "Escape") setMobileMenuOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [mobileMenuOpen]);
 
   // Lock background page scroll & allow Escape key when certificate modal is open
@@ -492,163 +497,242 @@ const Home = () => {
               )}
             </div>
 
-            {/* Apple-Grade Morphing Hamburger Button for Smartphone */}
+            {/* Apple-Style Minimal 2-Line Hamburger Button */}
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden liquid-glass-pill w-10 h-10 rounded-full flex flex-col items-center justify-center gap-1.5 focus:outline-none transition-all active:scale-90"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="lg:hidden w-10 h-10 rounded-full flex flex-col items-center justify-center gap-[5px] text-neutral-900 dark:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus:outline-none transition-colors active:scale-90"
               aria-label="Toggle Navigation Menu"
+              aria-expanded={mobileMenuOpen}
             >
               <span
-                className={`w-5 h-0.5 bg-neutral-800 dark:bg-neutral-200 rounded-full transform transition-all duration-300 origin-center ${
-                  mobileMenuOpen ? "rotate-45 translate-y-2" : ""
+                className={`w-[18px] h-[1.5px] bg-current rounded-full transform transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] origin-center ${
+                  mobileMenuOpen ? "rotate-45 translate-y-[3.25px]" : ""
                 }`}
               />
               <span
-                className={`w-5 h-0.5 bg-neutral-800 dark:bg-neutral-200 rounded-full transition-all duration-200 ${
-                  mobileMenuOpen ? "opacity-0 scale-0" : "opacity-100"
-                }`}
-              />
-              <span
-                className={`w-5 h-0.5 bg-neutral-800 dark:bg-neutral-200 rounded-full transform transition-all duration-300 origin-center ${
-                  mobileMenuOpen ? "-rotate-45 -translate-y-2" : ""
+                className={`w-[18px] h-[1.5px] bg-current rounded-full transform transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] origin-center ${
+                  mobileMenuOpen ? "-rotate-45 -translate-y-[3.25px]" : ""
                 }`}
               />
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Apple-Style Liquid Glass Animated Mobile Drawer Menu */}
-        {mobileMenuOpen && (
-          <>
-            <div
-              aria-hidden="true"
-              onClick={() => setMobileMenuOpen(false)}
-              className="lg:hidden fixed inset-0 top-16 sm:top-[4.5rem] bg-slate-950/35 dark:bg-black/50 -z-10"
-            />
-            <div className="lg:hidden liquid-glass-modal mx-3 mt-2 rounded-3xl px-4 sm:px-5 pt-4 pb-6 space-y-4 animate-mobile-drawer origin-top max-h-[calc(100dvh-5.5rem)] overflow-y-auto">
-            <nav className="flex flex-col space-y-2 text-sm font-semibold">
-              <a
-                href="#about"
-                onClick={(e) => handleNavClick(e, "#about")}
-                className="animate-menu-item-1 px-4 py-3 rounded-2xl text-neutral-800 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center justify-between"
-              >
-                <span>About & Overview</span>
-                <span className="text-xs text-neutral-400 font-bold">
-                  &rarr;
-                </span>
-              </a>
-              <a
-                href="#skills"
-                onClick={(e) => handleNavClick(e, "#skills")}
-                className="animate-menu-item-2 px-4 py-3 rounded-2xl text-neutral-800 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center justify-between"
-              >
-                <span>Skills & Technologies</span>
-                <span className="text-xs text-neutral-400 font-bold">
-                  &rarr;
-                </span>
-              </a>
-              <a
-                href="#projects"
-                onClick={(e) => handleNavClick(e, "#projects")}
-                className="animate-menu-item-3 px-4 py-3 rounded-2xl text-neutral-800 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center justify-between"
-              >
-                <span>Featured Projects</span>
-                <span className="text-xs text-neutral-400 font-bold">
-                  &rarr;
-                </span>
-              </a>
-              <a
-                href="#certificates"
-                onClick={(e) => handleNavClick(e, "#certificates")}
-                className="animate-menu-item-4 px-4 py-3 rounded-2xl text-neutral-800 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center justify-between"
-              >
-                <span>Certificates</span>
-                <span className="text-xs text-neutral-400 font-bold">
-                  &rarr;
-                </span>
-              </a>
-              <a
-                href="#contact"
-                onClick={(e) => handleNavClick(e, "#contact")}
-                className="animate-menu-item-5 px-4 py-3 rounded-2xl text-neutral-800 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center justify-between"
-              >
-                <span>Contact Me</span>
-                <span className="text-xs text-neutral-400 font-bold">
-                  &rarr;
-                </span>
-              </a>
+      {/* Apple.com-Inspired Full-Screen Clean Mobile Dropdown Menu */}
+      <div
+        role="dialog"
+        aria-modal={mobileMenuOpen ? "true" : undefined}
+        aria-label="Mobile Navigation"
+        aria-hidden={!mobileMenuOpen}
+        className={`lg:hidden fixed inset-0 z-50 bg-white dark:bg-[#0b0d12] apple-menu-sheet ${
+          mobileMenuOpen ? "apple-menu-open" : "apple-menu-closed"
+        }`}
+      >
+        {/* Minimal Top Bar with Theme Toggle & Crisp Apple '×' Close */}
+        <div className="pt-safe-top px-5 sm:px-8 h-16 flex items-center justify-end gap-3">
+          <ThemeToggle size="sm" />
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            tabIndex={mobileMenuOpen ? 0 : -1}
+            aria-label="Close Navigation Menu"
+            className="w-10 h-10 -mr-2 rounded-full flex items-center justify-center text-[#1d1d1f] dark:text-[#f5f5f7] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors active:scale-90"
+          >
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.6}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
 
-              {/* Look CV Action in Menu */}
+        {/* Clean Spacious Vertical Menu List (Apple Typography Rhythm) */}
+        <nav className="h-[calc(100dvh-4rem)] overflow-y-auto px-10 sm:px-14 pt-4 pb-12 pb-safe-bottom flex flex-col">
+          <ul className="flex flex-col space-y-1">
+            {[
+              { id: "about", label: "About" },
+              { id: "skills", label: "Skills" },
+              { id: "projects", label: "Projects" },
+              { id: "certificates", label: "Certificates" },
+              { id: "contact", label: "Contact" },
+            ].map((item, idx) => {
+              const isActive = activeSection === item.id;
+              return (
+                <li
+                  key={item.id}
+                  style={{
+                    transitionDelay: mobileMenuOpen ? `${60 + idx * 35}ms` : "0ms",
+                  }}
+                  className={`apple-menu-item ${
+                    mobileMenuOpen ? "apple-menu-item-in" : ""
+                  }`}
+                >
+                  <a
+                    href={`#${item.id}`}
+                    tabIndex={mobileMenuOpen ? 0 : -1}
+                    onClick={(e) => handleNavClick(e, `#${item.id}`)}
+                    className={`group flex items-center justify-between py-2 text-[28px] sm:text-[32px] font-semibold tracking-[-0.02em] leading-[1.3] transition-colors ${
+                      isActive
+                        ? "text-[#1d1d1f] dark:text-white"
+                        : "text-[#333336] dark:text-[#e5e5ea] hover:text-black dark:hover:text-white"
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <svg
+                      className="w-5 h-5 text-neutral-400 dark:text-neutral-500 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-active:opacity-100 transition-all duration-200"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={1.8}
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </a>
+                </li>
+              );
+            })}
+
+            {/* Look CV (same crisp Apple scale + subtle PDF badge) */}
+            <li
+              style={{ transitionDelay: mobileMenuOpen ? "235ms" : "0ms" }}
+              className={`apple-menu-item ${
+                mobileMenuOpen ? "apple-menu-item-in" : ""
+              }`}
+            >
               <button
                 type="button"
+                tabIndex={mobileMenuOpen ? 0 : -1}
                 onClick={() => {
                   setMobileMenuOpen(false);
                   setCvModalOpen(true);
                 }}
-                className="animate-menu-item-6 w-full px-5 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-neutral-950 font-bold shadow-lg shadow-amber-500/25 transition-transform active:scale-98 flex items-center justify-between text-left"
+                className="group w-full flex items-center justify-between py-2 text-left text-[28px] sm:text-[32px] font-semibold tracking-[-0.02em] leading-[1.3] text-[#333336] dark:text-[#e5e5ea] hover:text-black dark:hover:text-white transition-colors"
               >
-                <div className="flex items-center gap-2.5">
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2.2}
-                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                    />
-                  </svg>
-                  <span>Look & Download CV</span>
-                </div>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-black/10 text-neutral-950 font-extrabold uppercase">
-                  PDF
+                <span className="inline-flex items-center gap-3">
+                  <span>Look CV</span>
+                  <span className="text-[11px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-700 dark:text-amber-300 border border-amber-400/30">
+                    PDF
+                  </span>
                 </span>
+                <svg
+                  className="w-5 h-5 text-neutral-400 dark:text-neutral-500 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-active:opacity-100 transition-all duration-200"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.8}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
               </button>
-            </nav>
+            </li>
 
-            {/* Mobile Auth Actions & Theme Switch */}
-            <div className="pt-3 border-t border-black/[0.08] dark:border-white/[0.08] space-y-2">
-              <ThemeToggle variant="row" />
-
-              {isAuthenticated ? (
-                <>
-                  {authUser?.role === "admin" && (
+            {/* Auth / Admin Actions — same clean Apple rhythm */}
+            {isAuthenticated ? (
+              <>
+                {authUser?.role === "admin" && (
+                  <li
+                    style={{ transitionDelay: mobileMenuOpen ? "270ms" : "0ms" }}
+                    className={`apple-menu-item ${
+                      mobileMenuOpen ? "apple-menu-item-in" : ""
+                    }`}
+                  >
                     <Link
                       to="/dashboard"
+                      tabIndex={mobileMenuOpen ? 0 : -1}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="w-full py-3 px-4 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold text-xs text-center block shadow-md transition-all flex items-center justify-center gap-2"
+                      className="group flex items-center justify-between py-2 text-[28px] sm:text-[32px] font-semibold tracking-[-0.02em] leading-[1.3] text-[#333336] dark:text-[#e5e5ea] hover:text-black dark:hover:text-white transition-colors"
                     >
-                      <span>Admin Dashboard</span>
+                      <span>Dashboard</span>
+                      <svg
+                        className="w-5 h-5 text-neutral-400 dark:text-neutral-500 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1.8}
+                          d="M9 5l7 7-7 7"
+                        />
+                      </svg>
                     </Link>
-                  )}
+                  </li>
+                )}
+                <li
+                  style={{ transitionDelay: mobileMenuOpen ? "305ms" : "0ms" }}
+                  className={`apple-menu-item ${
+                    mobileMenuOpen ? "apple-menu-item-in" : ""
+                  }`}
+                >
                   <button
+                    type="button"
+                    tabIndex={mobileMenuOpen ? 0 : -1}
                     onClick={() => {
                       logout();
                       setMobileMenuOpen(false);
                     }}
-                    className="w-full py-3 px-4 rounded-xl bg-black/5 dark:bg-white/10 text-neutral-700 dark:text-neutral-300 text-xs font-semibold transition-all text-center"
+                    className="w-full text-left py-2 text-[28px] sm:text-[32px] font-semibold tracking-[-0.02em] leading-[1.3] text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors"
                   >
-                    Logout
+                    Sign Out
                   </button>
-                </>
-              ) : (
+                </li>
+              </>
+            ) : (
+              <li
+                style={{ transitionDelay: mobileMenuOpen ? "270ms" : "0ms" }}
+                className={`apple-menu-item ${
+                  mobileMenuOpen ? "apple-menu-item-in" : ""
+                }`}
+              >
                 <Link
                   to="/login"
+                  tabIndex={mobileMenuOpen ? 0 : -1}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-3 px-4 rounded-xl bg-black/5 dark:bg-white/10 text-neutral-800 dark:text-neutral-200 text-xs font-semibold text-center block transition-all"
+                  className="group flex items-center justify-between py-2 text-[28px] sm:text-[32px] font-semibold tracking-[-0.02em] leading-[1.3] text-[#333336] dark:text-[#e5e5ea] hover:text-black dark:hover:text-white transition-colors"
                 >
-                  Sign In
+                  <span>Sign In</span>
+                  <svg
+                    className="w-5 h-5 text-neutral-400 dark:text-neutral-500 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={1.8}
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
                 </Link>
-              )}
-            </div>
-          </div>
-          </>
-        )}
-      </header>
+              </li>
+            )}
+          </ul>
+        </nav>
+      </div>
 
       {/* Main Content Area */}
       <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-20 lg:space-y-24 py-8 sm:py-12">
