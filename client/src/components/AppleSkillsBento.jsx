@@ -2,122 +2,35 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getSkillIconUrl } from "../utils/skillIcons";
 
 /**
- * Curated Apple Store Bento color themes:
- * - TALL_THEMES mirror Apple's warm yellow, crisp white, sky blue, and soft rose hero cards
- * - COMPACT_THEMES mirror Apple's deep plum, lavender, mint sage, deep navy, coral, and carbon cards
+ * Pure monochrome Apple Pro palette — crisp White in Light Mode & sleek Dark
+ * in Dark Mode only, letting each technology logo stand out cleanly.
  */
-const TALL_THEMES = [
-  {
-    surface:
-      "bg-[#FFE07D] dark:bg-gradient-to-b dark:from-[#3d2e08] dark:to-[#1d1605] border-amber-300/60 dark:border-amber-400/20",
-    eyebrow: "text-[#6e4c00] dark:text-amber-300/90",
-    title: "text-[#1d1d1f] dark:text-amber-50",
-    sub: "text-[#3a2f12]/80 dark:text-amber-100/75",
-    track: "bg-black/10 dark:bg-white/15",
-    bar: "bg-[#1d1d1f] dark:bg-amber-300",
-    halo: "from-amber-400/55 via-orange-300/40 to-yellow-200/50",
-    alwaysDark: false,
-  },
-  {
-    surface:
-      "bg-white dark:bg-[#141926] border-black/[0.06] dark:border-white/[0.1]",
-    eyebrow: "text-[#bf4800] dark:text-amber-400",
-    title: "text-[#1d1d1f] dark:text-white",
-    sub: "text-[#6e6e73] dark:text-slate-300/80",
-    track: "bg-black/[0.07] dark:bg-white/15",
-    bar: "bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500",
-    halo: "from-rose-400/50 via-fuchsia-400/40 to-sky-400/50",
-    alwaysDark: false,
-  },
-  {
-    surface:
-      "bg-[#79C8FF] dark:bg-gradient-to-b dark:from-[#0c3152] dark:to-[#071c30] border-sky-300/60 dark:border-sky-400/20",
-    eyebrow: "text-[#003b66] dark:text-sky-300",
-    title: "text-[#1d1d1f] dark:text-sky-50",
-    sub: "text-[#0c2942]/80 dark:text-sky-100/75",
-    track: "bg-black/10 dark:bg-white/15",
-    bar: "bg-[#003b66] dark:bg-sky-300",
-    halo: "from-sky-300/60 via-cyan-300/45 to-blue-400/50",
-    alwaysDark: false,
-  },
-  {
-    surface:
-      "bg-[#FFD3DF] dark:bg-gradient-to-b dark:from-[#3d1224] dark:to-[#1d0812] border-rose-300/60 dark:border-rose-400/20",
-    eyebrow: "text-[#7a1638] dark:text-rose-300",
-    title: "text-[#1d1d1f] dark:text-rose-50",
-    sub: "text-[#4a1829]/80 dark:text-rose-100/75",
-    track: "bg-black/10 dark:bg-white/15",
-    bar: "bg-[#7a1638] dark:bg-rose-300",
-    halo: "from-pink-400/50 via-rose-300/40 to-purple-300/50",
-    alwaysDark: false,
-  },
-];
+const MONOCHROME_TALL_THEME = {
+  surface:
+    "bg-white dark:bg-[#111623] border-black/[0.08] dark:border-white/[0.1]",
+  eyebrow: "text-neutral-500 dark:text-slate-400",
+  title: "text-[#1d1d1f] dark:text-white",
+  sub: "text-neutral-500 dark:text-slate-400",
+  track: "bg-black/[0.08] dark:bg-white/[0.12]",
+  bar: "bg-[#1d1d1f] dark:bg-white",
+  halo: "from-black/[0.06] via-neutral-400/10 to-transparent dark:from-white/[0.14] dark:via-slate-300/[0.08] dark:to-transparent",
+  alwaysDark: false,
+};
 
-const COMPACT_THEMES = [
-  {
-    surface: "bg-[#3E054F] border-purple-400/20",
-    eyebrow: "text-purple-200/85",
-    title: "text-white",
-    sub: "text-purple-100/80",
-    track: "bg-white/20",
-    bar: "bg-purple-200",
-    halo: "bg-fuchsia-400/30",
-    alwaysDark: true,
-  },
-  {
-    surface:
-      "bg-[#D3C4F3] dark:bg-[#2a2146] border-purple-300/50 dark:border-purple-400/20",
-    eyebrow: "text-[#3b256e] dark:text-purple-300",
-    title: "text-[#1d1d1f] dark:text-white",
-    sub: "text-[#2c1f4a]/80 dark:text-purple-100/75",
-    track: "bg-black/10 dark:bg-white/15",
-    bar: "bg-[#3b256e] dark:bg-purple-300",
-    halo: "bg-white/55 dark:bg-purple-400/25",
-    alwaysDark: false,
-  },
-  {
-    surface:
-      "bg-[#9AD4A7] dark:bg-[#143a25] border-emerald-300/50 dark:border-emerald-400/20",
-    eyebrow: "text-[#134224] dark:text-emerald-300",
-    title: "text-[#1d1d1f] dark:text-white",
-    sub: "text-[#173d24]/80 dark:text-emerald-100/75",
-    track: "bg-black/10 dark:bg-white/15",
-    bar: "bg-[#134224] dark:bg-emerald-300",
-    halo: "bg-white/55 dark:bg-emerald-400/25",
-    alwaysDark: false,
-  },
-  {
-    surface: "bg-[#0F3D75] border-blue-400/20",
-    eyebrow: "text-sky-200/85",
-    title: "text-white",
-    sub: "text-blue-100/80",
-    track: "bg-white/20",
-    bar: "bg-sky-300",
-    halo: "bg-sky-300/30",
-    alwaysDark: true,
-  },
-  {
-    surface:
-      "bg-[#FFC6A8] dark:bg-[#422114] border-orange-300/50 dark:border-orange-400/20",
-    eyebrow: "text-[#6b2a0e] dark:text-orange-300",
-    title: "text-[#1d1d1f] dark:text-white",
-    sub: "text-[#4a2211]/80 dark:text-orange-100/75",
-    track: "bg-black/10 dark:bg-white/15",
-    bar: "bg-[#6b2a0e] dark:bg-orange-300",
-    halo: "bg-white/55 dark:bg-orange-400/25",
-    alwaysDark: false,
-  },
-  {
-    surface: "bg-[#1d1d1f] dark:bg-[#1e2536] border-white/10",
-    eyebrow: "text-slate-300/85",
-    title: "text-white",
-    sub: "text-slate-300/80",
-    track: "bg-white/15",
-    bar: "bg-amber-400",
-    halo: "bg-amber-300/25",
-    alwaysDark: true,
-  },
-];
+const MONOCHROME_COMPACT_THEME = {
+  surface:
+    "bg-[#f5f5f7] dark:bg-[#151b2a] border-black/[0.07] dark:border-white/[0.1]",
+  eyebrow: "text-neutral-500 dark:text-slate-400",
+  title: "text-[#1d1d1f] dark:text-white",
+  sub: "text-neutral-500 dark:text-slate-400",
+  track: "bg-black/[0.08] dark:bg-white/[0.12]",
+  bar: "bg-[#1d1d1f] dark:bg-white",
+  halo: "bg-black/[0.06] dark:bg-white/[0.12]",
+  alwaysDark: false,
+};
+
+const TALL_THEMES = [MONOCHROME_TALL_THEME];
+const COMPACT_THEMES = [MONOCHROME_COMPACT_THEME];
 
 function getSkillLevelLabel(pct) {
   const n = Number(pct) || 80;
