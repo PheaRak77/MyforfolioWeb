@@ -14,7 +14,7 @@ import PortfolioImage from "../components/PortfolioImage";
 import VerifiedBadge, { VerifiedName } from "../components/VerifiedBadge";
 import MotionBackground from "../components/MotionBackground";
 import ThemeToggle from "../components/ThemeToggle";
-import ProjectCard from "../components/ProjectCard";
+import AppleProjectShowcase from "../components/AppleProjectShowcase";
 import ProjectDetailsModal from "../components/ProjectDetailsModal";
 import AppleCertificateGallery from "../components/AppleCertificateGallery";
 import HeroName3D from "../components/HeroName3D";
@@ -1463,13 +1463,14 @@ const Home = () => {
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-semibold mb-2">
                 Portfolio Showcase
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
-                Featured Projects
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                <span className="text-[#1d1d1f] dark:text-white">
+                  Featured Projects.
+                </span>{" "}
+                <span className="text-slate-500 dark:text-slate-400">
+                  Built to ship.
+                </span>
               </h2>
-              <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                Real-world web applications, production systems, and engineering
-                work.
-              </p>
             </div>
 
             {/* Tech Stack Filter Pills (swipeable on mobile) */}
@@ -1542,17 +1543,10 @@ const Home = () => {
               </p>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredProjects.map((project, index) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  index={index}
-                  isRevealed={isProjectsVisible}
-                  onSelect={handleSelectProject}
-                />
-              ))}
-            </div>
+            <AppleProjectShowcase
+              projects={filteredProjects}
+              onSelect={handleSelectProject}
+            />
           )}
         </section>
 
