@@ -137,9 +137,7 @@ function clearViewTransitionStyle() {
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setThemeState] = useState(readStoredTheme);
-  const swapTimerRef = useRef(null);
   const cleanupTimerRef = useRef(null);
-  const activeRippleRef = useRef(null);
   const activeTransitionRef = useRef(null);
   const lastSwitchTimeRef = useRef(0);
 
@@ -155,92 +153,23 @@ export const ThemeProvider = ({ children }) => {
   }, []);
 
   /**
-   * 60-120fps pure GPU-compositor circular ripple curtain for smartphones &
-   * browsers without View Transitions. Animates ONLY `transform: scale()` and
-   * `opacity` on a single layer (0 repaints, 0 clip-path CPU masks, 0 snapshot stall).
+   * Clean, normal, lightweight theme crossfade for smartphones & browsers
+   * without View Transitions — instant tap response, smooth 240ms color fade,
+   * zero overlay curtain, zero lag.
    */
-  const runGpuRippleSwitch = useCallback((nextTheme, origin) => {
-    window.clearTimeout(swapTimerRef.current);
+  const runNormalThemeFade = useCallback((nextTheme) => {
+    const root = document.documentElement;
     window.clearTimeout(cleanupTimerRef.current);
-    if (activeRippleRef.current) {
-      activeRippleRef.current.remove();
-      activeRippleRef.current = null;
-    }
+    root.classList.remove("theme-vt-active");
+    clearViewTransitionStyle();
+    root.classList.add("theme-transitioning");
 
-    const toDark = nextTheme === "dark";
-    const x = origin?.x ?? window.innerWidth / 2;
-    const y = origin?.y ?? window.innerHeight / 2;
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y),
-    );
-    // Add 12% margin so the circle smoothly clears every rounded corner
-    const diameter = Math.ceil(endRadius * 2.15);
+    applyThemeToDocument(nextTheme);
+    setThemeState(nextTheme);
 
-    const ripple = document.createElement("div");
-    ripple.className = `theme-mobile-ripple ${
-      toDark ? "theme-mobile-ripple-dark" : "theme-mobile-ripple-light"
-    }`;
-    ripple.style.left = `${x}px`;
-    ripple.style.top = `${y}px`;
-    ripple.style.width = `${diameter}px`;
-    ripple.style.height = `${diameter}px`;
-    document.body.appendChild(ripple);
-    activeRippleRef.current = ripple;
-
-    // Phase 1 (0 -> 220ms): Smooth GPU scale(0 -> 1) circle expands from tap point
-    let expandAnim;
-    try {
-      expandAnim = ripple.animate(
-        [
-          { transform: "translate3d(-50%, -50%, 0) scale(0)", opacity: 0.96 },
-          { transform: "translate3d(-50%, -50%, 0) scale(1)", opacity: 1 },
-        ],
-        {
-          duration: 220,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "forwards",
-        },
-      );
-    } catch {
-      ripple.remove();
-      activeRippleRef.current = null;
-      applyThemeToDocument(nextTheme);
-      setThemeState(nextTheme);
-      return;
-    }
-
-    // Phase 2 (~200ms): Swap theme instantly while covered by the solid ripple,
-    // wait 2 frames for the new theme to finish painting, then fade out on GPU.
-    swapTimerRef.current = window.setTimeout(() => {
-      applyThemeToDocument(nextTheme);
-      setThemeState(nextTheme);
-
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          if (activeRippleRef.current !== ripple) return;
-          const fadeAnim = ripple.animate([{ opacity: 1 }, { opacity: 0 }], {
-            duration: 210,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-            fill: "forwards",
-          });
-
-          const remove = () => {
-            if (activeRippleRef.current === ripple) {
-              activeRippleRef.current = null;
-            }
-            ripple.remove();
-          };
-
-          fadeAnim.onfinish = remove;
-          cleanupTimerRef.current = window.setTimeout(remove, 260);
-        });
-      });
-    }, 200);
-
-    expandAnim.oncancel = () => {
-      ripple.remove();
-    };
+    cleanupTimerRef.current = window.setTimeout(() => {
+      root.classList.remove("theme-transitioning");
+    }, 260);
   }, []);
 
   const changeTheme = useCallback(
@@ -256,15 +185,14 @@ export const ThemeProvider = ({ children }) => {
       const { x, y } = origin;
       const toDark = nextTheme === "dark";
 
-      // Smartphones / touchscreens: skip heavy 3x-DPR View Transition raster snapshots
-      // & CPU clip-path masks; use our 100% GPU-composited circular ripple curtain.
+      // Smartphones / touchscreens: use normal, smooth, lag-free color transition
       const isCompactOrTouch =
         window.innerWidth <= 768 ||
         window.matchMedia("(pointer: coarse)").matches ||
         /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
       if (isCompactOrTouch || typeof document.startViewTransition !== "function") {
-        runGpuRippleSwitch(nextTheme, origin);
+        runNormalThemeFade(nextTheme);
         return;
       }
 
@@ -280,6 +208,7 @@ export const ThemeProvider = ({ children }) => {
         Math.max(y, window.innerHeight - y),
       );
 
+      window.clearTimeout(cleanupTimerRef.current);
       root.classList.remove("theme-transitioning");
       root.classList.add("theme-vt-active");
       setViewTransitionStyle(x, y, endRadius, toDark);
@@ -292,7 +221,7 @@ export const ThemeProvider = ({ children }) => {
       } catch {
         root.classList.remove("theme-vt-active");
         clearViewTransitionStyle();
-        runGpuRippleSwitch(nextTheme, origin);
+        runNormalThemeFade(nextTheme);
         return;
       }
 
@@ -308,7 +237,7 @@ export const ThemeProvider = ({ children }) => {
           }
         });
     },
-    [commitThemeSync, runGpuRippleSwitch, theme],
+    [commitThemeSync, runNormalThemeFade, theme],
   );
 
   const toggleTheme = useCallback(

@@ -63,40 +63,29 @@ textarea,
   display: block;
 }
 
-/* 60-120fps pure GPU-composited circular ripple curtain (Smartphones & Firefox)
-   Uses ONLY transform + opacity on a single promoted layer -> 0 repaints. */
-.theme-mobile-ripple {
-  position: fixed;
-  border-radius: 9999px;
-  pointer-events: none;
-  z-index: 99999;
-  contain: strict;
-  will-change: transform, opacity;
-  transform: translate3d(-50%, -50%, 0) scale(0);
+/* Normal, lightweight theme crossfade for smartphones & non-ViewTransition browsers
+   Only transitions primary surfaces (not hundreds of tiny child nodes) for 60fps. */
+.theme-transitioning,
+.theme-transitioning body,
+.theme-transitioning .portfolio-page,
+.theme-transitioning header,
+.theme-transitioning nav,
+.theme-transitioning main,
+.theme-transitioning section,
+.theme-transitioning footer,
+.theme-transitioning .liquid-glass-nav,
+.theme-transitioning .liquid-glass-card,
+.theme-transitioning .liquid-glass-box,
+.theme-transitioning .liquid-glass-pill,
+.theme-transitioning .liquid-glass-input,
+.theme-transitioning .liquid-glass-footer {
+  transition:
+    background-color 240ms ease-out,
+    color 240ms ease-out,
+    border-color 240ms ease-out !important;
 }
 
-.theme-mobile-ripple-light {
-  background: radial-gradient(
-    circle,
-    #fafafa 0%,
-    #fafafa 76%,
-    rgba(254, 243, 199, 0.95) 92%,
-    rgba(251, 191, 36, 0.55) 100%
-  );
-}
-
-.theme-mobile-ripple-dark {
-  background: radial-gradient(
-    circle,
-    #070b14 0%,
-    #070b14 76%,
-    rgba(15, 23, 42, 0.95) 92%,
-    rgba(99, 102, 241, 0.55) 100%
-  );
-}
-
-/* Freeze child CSS transitions during View Transition snapshot capture so the
-   before/after screenshots are atomic with zero flicker or double-animation. */
+/* Freeze child CSS transitions during Desktop View Transition snapshot capture */
 html.theme-vt-active *,
 html.theme-vt-active *::before,
 html.theme-vt-active *::after {
