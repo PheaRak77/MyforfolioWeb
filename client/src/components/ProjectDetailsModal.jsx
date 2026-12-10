@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import PortfolioImage from "./PortfolioImage";
 import { getProjectValidImages } from "../utils/projectImages";
+import { getSafeExternalUrl } from "../utils/safeUrl";
 
 /**
  * Apple.com-inspired Project Details Sheet Modal:
@@ -301,11 +302,13 @@ export default function ProjectDetailsModal({ project, onClose }) {
 
               {project.links && project.links.length > 0 && (
                 <div className="flex flex-wrap items-center gap-3 pt-1">
-                  {project.links.map((link, idx) =>
-                    idx === 0 ? (
+                  {project.links.map((link, idx) => {
+                    const safeHref = getSafeExternalUrl(link.url);
+                    if (!safeHref) return null;
+                    return idx === 0 ? (
                       <a
                         key={idx}
-                        href={link.url}
+                        href={safeHref}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-6 py-2.5 rounded-full bg-[#1d1d1f] hover:bg-black text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-[#1d1d1f] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
@@ -328,7 +331,7 @@ export default function ProjectDetailsModal({ project, onClose }) {
                     ) : (
                       <a
                         key={idx}
-                        href={link.url}
+                        href={safeHref}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-5 py-2.5 rounded-full border border-black/15 dark:border-white/20 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] text-[#0066cc] dark:text-sky-400 text-xs sm:text-sm font-semibold inline-flex items-center gap-1 transition-all active:scale-95"
@@ -348,8 +351,8 @@ export default function ProjectDetailsModal({ project, onClose }) {
                           />
                         </svg>
                       </a>
-                    ),
-                  )}
+                    );
+                  })}
                 </div>
               )}
             </div>

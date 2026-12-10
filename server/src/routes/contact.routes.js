@@ -13,24 +13,29 @@ router.post("/", async (req, res, next) => {
   try {
     const { name, email, subject, message } = req.body;
 
-    // Input validation
+    const cleanName = typeof name === "string" ? name.replace(/[\r\n]+/g, " ").trim() : "";
+    const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    const cleanSubject = typeof subject === "string" ? subject.replace(/[\r\n]+/g, " ").trim() : "";
+    const cleanMessage = typeof message === "string" ? message.trim() : "";
+
+    // Input validation (min + max bounds to stop payload abuse and header injection)
     const errors = {};
 
-    if (!name || typeof name !== "string" || name.trim().length < 2) {
-      errors.name = "Name must be at least 2 characters";
+    if (cleanName.length < 2 || cleanName.length > 100) {
+      errors.name = "Name must be between 2 and 100 characters";
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || !emailRegex.test(email.trim())) {
+    if (!cleanEmail || cleanEmail.length > 160 || !emailRegex.test(cleanEmail)) {
       errors.email = "A valid email address is required";
     }
 
-    if (!subject || typeof subject !== "string" || subject.trim().length < 2) {
-      errors.subject = "Subject is required";
+    if (cleanSubject.length < 2 || cleanSubject.length > 200) {
+      errors.subject = "Subject must be between 2 and 200 characters";
     }
 
-    if (!message || typeof message !== "string" || message.trim().length < 10) {
-      errors.message = "Message must be at least 10 characters";
+    if (cleanMessage.length < 10 || cleanMessage.length > 4000) {
+      errors.message = "Message must be between 10 and 4000 characters";
     }
 
     if (Object.keys(errors).length > 0) {
@@ -45,7 +50,7 @@ router.post("/", async (req, res, next) => {
     await pool.query(
       `INSERT INTO contact_messages (name, email, subject, message)
        VALUES ($1, $2, $3, $4)`,
-      [name.trim(), email.trim().toLowerCase(), subject.trim(), message.trim()]
+      [cleanName, cleanEmail, cleanSubject, cleanMessage]
     );
 
     // 2. The recipient is the real portfolio-admin email. SMTP_EMAIL is the
@@ -56,10 +61,10 @@ router.post("/", async (req, res, next) => {
     const recipientEmail = process.env.CONTACT_RECIPIENT_EMAIL?.trim() || rows[0]?.email;
 
     const emailPayload = {
-      senderName: name.trim(),
-      senderEmail: email.trim().toLowerCase(),
-      subject: subject.trim(),
-      message: message.trim(),
+      senderName: cleanName,
+      senderEmail: cleanEmail,
+      subject: cleanSubject,
+      message: cleanMessage,
       recipientEmail,
     };
 
@@ -132,8 +137,14 @@ router.get("/messages", requireAuth, requireAdmin, async (req, res, next) => {
  */
 router.delete("/messages/:id", requireAuth, requireAdmin, async (req, res, next) => {
   try {
-    const { id } = req.params;
-    await pool.query("DELETE FROM contact_messages WHERE id = $1", [id]);
+    const messageId = Number.parseInt(req.params.id, 10);
+    if (!Number.isInteger(messageId) || messageId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid message id",
+      });
+    }
+    await pool.query("DELETE FROM contact_messages WHERE id = $1", [messageId]);
 
     return res.json({
       success: true,

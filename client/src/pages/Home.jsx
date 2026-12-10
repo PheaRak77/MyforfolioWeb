@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { Link } from "react-router-dom";
@@ -78,6 +79,7 @@ const Home = () => {
   const [selectedCertificate, setSelectedCertificate] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cvModalOpen, setCvModalOpen] = useState(false);
+  const scrollProgressRef = useRef(null);
 
   // Contact Form State & Validation
   const [contactForm, setContactForm] = useState({
@@ -252,6 +254,36 @@ const Home = () => {
 
     fetchPublicData();
   }, [cached]);
+
+  // Zero-re-render 60-120fps GPU top scroll progress hairline
+  useEffect(() => {
+    let rafId = 0;
+    const updateProgress = () => {
+      rafId = 0;
+      const bar = scrollProgressRef.current;
+      if (!bar) return;
+      const scrollHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const ratio =
+        scrollHeight > 0
+          ? Math.max(0, Math.min(1, window.scrollY / scrollHeight))
+          : 0;
+      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   // Smooth Scroll-Spy for Liquid Glass Navbar active indicator (zero scroll-event jank)
   useEffect(() => {
@@ -517,6 +549,17 @@ const Home = () => {
               />
             </button>
           </div>
+        </div>
+        {/* Apple-subtle GPU scroll progress hairline */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-[2px] pointer-events-none overflow-hidden"
+        >
+          <div
+            ref={scrollProgressRef}
+            style={{ transform: "scaleX(0)", transformOrigin: "0% 50%", willChange: "transform" }}
+            className="h-full w-full bg-[#1d1d1f]/65 dark:bg-white/75"
+          />
         </div>
       </header>
 
@@ -877,19 +920,22 @@ const Home = () => {
 
               <a
                 href="#projects"
-                className="liquid-glass-pill px-5 py-3.5 rounded-full text-neutral-800 dark:text-white font-semibold hover:border-amber-400/60 transition-all hover:-translate-y-0.5 text-sm"
+                onClick={(e) => handleNavClick(e, "#projects")}
+                className="liquid-glass-pill px-5 py-3.5 rounded-full text-neutral-800 dark:text-white font-semibold hover:border-amber-400/60 transition-all hover:-translate-y-0.5 active:scale-95 text-sm"
               >
                 View Projects
               </a>
               <a
                 href="#certificates"
-                className="liquid-glass-pill px-5 py-3.5 rounded-full text-neutral-700 dark:text-slate-100 font-semibold hover:border-amber-400/60 transition-all hover:-translate-y-0.5 text-sm"
+                onClick={(e) => handleNavClick(e, "#certificates")}
+                className="liquid-glass-pill px-5 py-3.5 rounded-full text-neutral-700 dark:text-slate-100 font-semibold hover:border-amber-400/60 transition-all hover:-translate-y-0.5 active:scale-95 text-sm"
               >
                 Certificates
               </a>
               <a
                 href="#contact"
-                className="px-5 py-3.5 rounded-full bg-transparent hover:bg-black/5 dark:hover:bg-white/10 text-neutral-600 dark:text-slate-300 hover:text-neutral-950 dark:hover:text-white font-semibold transition-all text-sm"
+                onClick={(e) => handleNavClick(e, "#contact")}
+                className="px-5 py-3.5 rounded-full bg-transparent hover:bg-black/5 dark:hover:bg-white/10 text-neutral-600 dark:text-slate-300 hover:text-neutral-950 dark:hover:text-white font-semibold active:scale-95 transition-all text-sm"
               >
                 Contact Me &rarr;
               </a>
@@ -1179,17 +1225,16 @@ const Home = () => {
             </div>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             <div
               className="portfolio-reveal-item liquid-glass-card relative p-5 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-blue-400/70 dark:hover:border-blue-400/50 hover:shadow-xl hover:shadow-blue-500/15 transition-all duration-300 group hover:-translate-y-1 reveal reveal-scale reveal-delay-1"
               style={{
                 opacity: isAboutVisible ? 1 : 0,
-                transform: isAboutVisible ? "none" : "scale(0.88)",
-                filter: isAboutVisible ? "none" : "blur(4px)",
-                transitionProperty: "opacity, transform, filter",
+                transform: isAboutVisible ? "none" : "scale(0.95) translate3d(0, 14px, 0)",
+                transitionProperty: "opacity, transform",
                 transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
-                transitionDuration: "700ms",
-                transitionDelay: "80ms",
+                transitionDuration: "500ms",
+                transitionDelay: "45ms",
               }}
             >
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600/20 via-cyan-500/20 to-indigo-600/20 border border-blue-500/30 text-blue-500 dark:text-blue-400 flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-blue-500/25 transition-all">
@@ -1223,11 +1268,11 @@ const Home = () => {
                 opacity: isAboutVisible ? 1 : 0,
                 transform: isAboutVisible
                   ? "none"
-                  : "scale(0.88) translateY(24px)",
+                  : "scale(0.95) translate3d(0, 14px, 0)",
                 transitionProperty: "opacity, transform",
                 transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
-                transitionDuration: "700ms",
-                transitionDelay: "200ms",
+                transitionDuration: "500ms",
+                transitionDelay: "110ms",
               }}
             >
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600/20 via-purple-500/20 to-pink-600/20 border border-indigo-500/30 text-indigo-500 dark:text-indigo-400 flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-indigo-500/25 transition-all">
@@ -1256,16 +1301,16 @@ const Home = () => {
             </div>
 
             <div
-              className="portfolio-reveal-item liquid-glass-card relative p-5 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-purple-400/70 dark:hover:border-purple-400/50 hover:shadow-xl hover:shadow-purple-500/15 transition-all duration-300 group hover:-translate-y-1"
+              className="portfolio-reveal-item sm:col-span-2 lg:col-span-1 liquid-glass-card relative p-5 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-purple-400/70 dark:hover:border-purple-400/50 hover:shadow-xl hover:shadow-purple-500/15 transition-all duration-300 group hover:-translate-y-1"
               style={{
                 opacity: isAboutVisible ? 1 : 0,
                 transform: isAboutVisible
                   ? "none"
-                  : "scale(0.88) translateY(24px)",
+                  : "scale(0.95) translate3d(0, 14px, 0)",
                 transitionProperty: "opacity, transform",
                 transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
-                transitionDuration: "700ms",
-                transitionDelay: "320ms",
+                transitionDuration: "500ms",
+                transitionDelay: "175ms",
               }}
             >
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600/20 via-pink-500/20 to-fuchsia-600/20 border border-purple-500/30 text-purple-500 dark:text-purple-400 flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-purple-500/25 transition-all">

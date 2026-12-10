@@ -575,15 +575,17 @@ html.dark .liquid-glass-footer {
 }
 
 /* =====================================================
-   SCROLL REVEAL ANIMATION SYSTEM
+   APPLE-GRADE GPU SCROLL REVEAL SYSTEM (60-120FPS)
+   Uses ONLY opacity + translate3d/scale (zero filter blur repaints)
+   with crisp Apple deceleration curves.
    ===================================================== */
 
 /* Base: all reveal elements start hidden */
 .reveal {
   opacity: 0;
-  transition-property: opacity, transform, filter;
+  transition-property: opacity, transform;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  transition-duration: 700ms;
+  transition-duration: 500ms;
   will-change: opacity, transform;
 }
 
@@ -591,69 +593,68 @@ html.dark .liquid-glass-footer {
 .reveal.visible {
   opacity: 1;
   transform: none !important;
-  filter: none !important;
+  will-change: auto;
 }
 
 /* --- Fade Up (default) --- */
 .reveal-up {
-  transform: translateY(48px);
+  transform: translate3d(0, 22px, 0);
 }
 
 /* --- Fade Down --- */
 .reveal-down {
-  transform: translateY(-40px);
+  transform: translate3d(0, -18px, 0);
 }
 
 /* --- Fade Left (slide in from right) --- */
 .reveal-left {
-  transform: translateX(60px);
+  transform: translate3d(28px, 0, 0);
 }
 
 /* --- Fade Right (slide in from left) --- */
 .reveal-right {
-  transform: translateX(-60px);
+  transform: translate3d(-28px, 0, 0);
 }
 
-/* --- Scale In --- */
+/* --- Scale In (pure GPU transform, zero blur repaint) --- */
 .reveal-scale {
-  transform: scale(0.88);
-  filter: blur(4px);
+  transform: scale(0.95) translate3d(0, 14px, 0);
 }
 
-/* --- Scale Up (grows from below) --- */
+/* --- Scale Up (grows smoothly from below) --- */
 .reveal-scale-up {
-  transform: scale(0.9) translateY(32px);
+  transform: scale(0.96) translate3d(0, 18px, 0);
 }
 
-/* --- Stagger delays for grid/list children --- */
-.reveal-delay-1 { transition-delay: 80ms; }
-.reveal-delay-2 { transition-delay: 160ms; }
-.reveal-delay-3 { transition-delay: 240ms; }
-.reveal-delay-4 { transition-delay: 320ms; }
-.reveal-delay-5 { transition-delay: 400ms; }
-.reveal-delay-6 { transition-delay: 480ms; }
+/* --- Snappy Apple Stagger Delays --- */
+.reveal-delay-1 { transition-delay: 45ms; }
+.reveal-delay-2 { transition-delay: 90ms; }
+.reveal-delay-3 { transition-delay: 135ms; }
+.reveal-delay-4 { transition-delay: 180ms; }
+.reveal-delay-5 { transition-delay: 225ms; }
+.reveal-delay-6 { transition-delay: 270ms; }
 
-/* --- Slow variant for hero sections --- */
+/* --- Slightly softer variant for hero sections --- */
 .reveal-slow {
-  transition-duration: 1000ms;
+  transition-duration: 620ms;
 }
 
 /* --- Fast variant for small UI chips --- */
 .reveal-fast {
-  transition-duration: 450ms;
+  transition-duration: 320ms;
 }
 
 /* =====================================================
-   HERO SECTION ENTRANCE (page load — no scroll needed)
+   HERO SECTION ENTRANCE (snappy Apple cadence)
    ===================================================== */
 @keyframes hero-fade-up {
   from {
     opacity: 0;
-    transform: translateY(32px);
+    transform: translate3d(0, 18px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -665,28 +666,28 @@ html.dark .liquid-glass-footer {
 @keyframes hero-scale-in {
   from {
     opacity: 0;
-    transform: scale(0.82);
+    transform: scale(0.93) translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1) translate3d(0, 0, 0);
   }
 }
 
 .animate-hero-1 {
-  animation: hero-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  animation: hero-fade-up 520ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 .animate-hero-2 {
-  animation: hero-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+  animation: hero-fade-up 520ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
 .animate-hero-3 {
-  animation: hero-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+  animation: hero-fade-up 520ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
 }
 .animate-hero-4 {
-  animation: hero-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+  animation: hero-fade-up 520ms cubic-bezier(0.22, 1, 0.36, 1) 270ms both;
 }
 .animate-hero-avatar {
-  animation: hero-scale-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  animation: hero-scale-in 620ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
 }
 
 /* =====================================================

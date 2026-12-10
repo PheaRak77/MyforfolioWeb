@@ -11,13 +11,22 @@ const { sendPasswordResetEmail, resolveHttpsProvider } = require("../utils/email
 const register = asyncHandler(async (req, res) => {
   const { name, email, phone, password, dob } = req.body;
 
-  const trimmedName = name?.trim();
-  const trimmedEmail = email?.trim().toLowerCase();
-  const trimmedPhone = phone?.trim() || null;
-  const trimmedDob = dob?.trim() || null;
+  const trimmedName = typeof name === "string" ? name.replace(/[\r\n]+/g, " ").trim() : "";
+  const trimmedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  const trimmedPhone = typeof phone === "string" ? phone.trim() || null : null;
+  const trimmedDob = typeof dob === "string" ? dob.trim() || null : null;
 
   if (!trimmedName || !trimmedEmail || !password) {
     throw new ApiError(400, "Name, email, and password are required");
+  }
+  if (trimmedName.length < 2 || trimmedName.length > 100) {
+    throw new ApiError(400, "Name must be between 2 and 100 characters");
+  }
+  if (trimmedEmail.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    throw new ApiError(400, "Please provide a valid email address");
+  }
+  if (trimmedPhone && trimmedPhone.length > 30) {
+    throw new ApiError(400, "Phone number is too long");
   }
 
   if (typeof password !== "string" || password.length < 6) {
@@ -148,13 +157,16 @@ const resolveResetClientUrl = (req) => {
   if (origin) {
     try {
       const parsed = new URL(origin);
-      if (
-        parsed.hostname === "localhost" ||
-        parsed.hostname === "127.0.0.1" ||
-        parsed.hostname === "ypheareak.site" ||
-        parsed.hostname.endsWith(".ypheareak.site") ||
-        parsed.hostname.endsWith(".vercel.app")
-      ) {
+      const isLocal =
+        process.env.NODE_ENV !== "production" &&
+        (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1");
+      const isOwnDomain =
+        parsed.protocol === "https:" &&
+        (parsed.hostname === "ypheareak.site" ||
+          parsed.hostname === "www.ypheareak.site" ||
+          parsed.hostname === "myportfolio-web-xi.vercel.app");
+
+      if (isLocal || isOwnDomain) {
         return parsed.origin;
       }
     } catch {
@@ -314,8 +326,11 @@ const resetPassword = asyncHandler(async (req, res) => {
     );
   }
 
-  if (newPassword.length < 6) {
+  if (typeof newPassword !== "string" || newPassword.length < 6) {
     throw new ApiError(400, "Password must be at least 6 characters");
+  }
+  if (newPassword.length > 128) {
+    throw new ApiError(400, "Password is too long");
   }
 
   const user = await findUserByIdentifier(rawTarget);

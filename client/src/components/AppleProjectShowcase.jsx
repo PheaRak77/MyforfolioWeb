@@ -4,6 +4,7 @@ import {
   getProjectMainImage,
   getProjectValidImages,
 } from "../utils/projectImages";
+import { getSafeExternalUrl } from "../utils/safeUrl";
 
 const ACCENTS = [
   {
@@ -137,31 +138,35 @@ const AppleProjectBand = memo(function AppleProjectBand({
             </button>
 
             {project.links &&
-              project.links.map((link, idx) => (
-                <a
-                  key={idx}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-0.5 text-xs sm:text-[13px] font-semibold text-[#0066cc] dark:text-sky-400 hover:underline transition-colors"
-                >
-                  <span>{link.label}</span>
-                  <svg
-                    className="w-3.5 h-3.5 translate-y-[0.5px]"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
+              project.links.map((link, idx) => {
+                const safeHref = getSafeExternalUrl(link.url);
+                if (!safeHref) return null;
+                return (
+                  <a
+                    key={idx}
+                    href={safeHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-0.5 text-xs sm:text-[13px] font-semibold text-[#0066cc] dark:text-sky-400 hover:underline active:opacity-70 transition-all"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2.2}
-                      d="M9 5l7 7-7 7"
-                    />
-                  </svg>
-                </a>
-              ))}
+                    <span>{link.label}</span>
+                    <svg
+                      className="w-3.5 h-3.5 translate-y-[0.5px]"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2.2}
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </a>
+                );
+              })}
           </div>
         </div>
 
@@ -258,3 +263,4 @@ const AppleProjectShowcase = memo(function AppleProjectShowcase({
 });
 
 export default AppleProjectShowcase;
+

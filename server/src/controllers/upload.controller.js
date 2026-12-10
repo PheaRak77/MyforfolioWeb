@@ -148,7 +148,16 @@ const getStoredImage = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Image not found");
   }
 
-  const { mime_type: mimeType, data } = rows[0];
+  const ALLOWED_SERVE_MIMES = new Set([
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/avif",
+  ]);
+  const { mime_type: rawMimeType, data } = rows[0];
+  const mimeType = ALLOWED_SERVE_MIMES.has(rawMimeType)
+    ? rawMimeType
+    : "application/octet-stream";
   const etag = `W/"img-${imageId}-${data.length}"`;
 
   res.setHeader("ETag", etag);
@@ -157,6 +166,8 @@ const getStoredImage = asyncHandler(async (req, res) => {
     "public, max-age=31536000, s-maxage=31536000, immutable",
   );
   res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Content-Security-Policy", "default-src 'none'");
 
   if (req.headers["if-none-match"] === etag) {
     return res.status(304).end();
