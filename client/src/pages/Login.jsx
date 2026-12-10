@@ -1,35 +1,39 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { AppleSpinner, AuthLoadingOverlay } from "../components/AppleLoader";
 
 const Login = () => {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [authStatus, setAuthStatus] = useState("idle"); // "idle" | "loading" | "success"
+  const loading = authStatus !== "idle";
 
   const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && authStatus === "idle") {
       navigate(user?.role === "admin" ? "/dashboard" : "/");
     }
-  }, [isAuthenticated, user, navigate]);
+  }, [isAuthenticated, user, navigate, authStatus]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
-    setLoading(true);
+    setAuthStatus("loading");
 
     try {
       const data = await login(identifier, password);
-      navigate(data.user?.role === "admin" ? "/dashboard" : "/");
+      setAuthStatus("success");
+      window.setTimeout(() => {
+        navigate(data.user?.role === "admin" ? "/dashboard" : "/");
+      }, 420);
     } catch (err) {
       setError(err.response?.data?.message || "Invalid credentials. Please try again.");
-    } finally {
-      setLoading(false);
+      setAuthStatus("idle");
     }
   };
 
@@ -62,7 +66,8 @@ const Login = () => {
       </div>
 
       {/* Login Card */}
-      <div className="w-full max-w-md bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-3xl p-8 shadow-2xl relative z-10">
+      <div className="w-full max-w-md bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-3xl p-8 shadow-2xl relative z-10 overflow-hidden">
+        <AuthLoadingOverlay status={authStatus} mode="signin" />
         {/* Header */}
         <div className="text-center mb-8">
           <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/25">
@@ -195,12 +200,14 @@ const Login = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white font-semibold shadow-lg shadow-blue-500/25 hover:from-blue-500 hover:to-purple-500 hover:shadow-blue-500/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 transition-all duration-200 flex items-center justify-center gap-2 mt-2"
+            className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white font-semibold shadow-lg shadow-blue-500/25 hover:from-blue-500 hover:to-purple-500 hover:shadow-blue-500/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-75 transition-all duration-200 flex items-center justify-center gap-2.5 mt-2"
           >
             {loading ? (
               <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Signing In...</span>
+                <AppleSpinner size={18} className="text-white" />
+                <span>
+                  {authStatus === "success" ? "Signed In" : "Signing In…"}
+                </span>
               </>
             ) : (
               <span>Sign In</span>

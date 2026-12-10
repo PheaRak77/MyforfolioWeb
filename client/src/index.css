@@ -498,6 +498,67 @@ html.dark .liquid-glass-footer {
 }
 
 /* =====================================================
+   APPLE LOADING ANIMATIONS (Spinner, Orbit, Bar, Check)
+   ===================================================== */
+@keyframes apple-spinner-fade {
+  0% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.14;
+  }
+}
+
+.apple-spinner-blade {
+  transform-origin: center 135%;
+  animation: apple-spinner-fade 1.2s linear infinite;
+}
+
+@keyframes apple-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.apple-orbit-spin {
+  animation: apple-orbit-spin 0.95s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.apple-orbit-spin-reverse {
+  animation: apple-orbit-spin 1.65s linear infinite reverse;
+}
+
+@keyframes apple-bar-glide {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(200%, 0, 0);
+  }
+}
+
+.apple-bar-glide {
+  will-change: transform;
+  animation: apple-bar-glide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes apple-check-draw {
+  from {
+    stroke-dasharray: 32;
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dasharray: 32;
+    stroke-dashoffset: 0;
+  }
+}
+
+.apple-check-draw {
+  stroke-dasharray: 32;
+  animation: apple-check-draw 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* =====================================================
    SCROLL REVEAL ANIMATION SYSTEM
    ===================================================== */
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { AppleSpinner, AuthLoadingOverlay } from "../components/AppleLoader";
 
 const Register = () => {
   const [form, setForm] = useState({
@@ -15,7 +16,8 @@ const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [authStatus, setAuthStatus] = useState("idle"); // "idle" | "loading" | "success"
+  const loading = authStatus !== "idle";
 
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -42,7 +44,7 @@ const Register = () => {
       return;
     }
 
-    setLoading(true);
+    setAuthStatus("loading");
 
     try {
       await register({
@@ -53,11 +55,13 @@ const Register = () => {
         password: form.password,
       });
 
-      navigate("/");
+      setAuthStatus("success");
+      window.setTimeout(() => {
+        navigate("/");
+      }, 480);
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed");
-    } finally {
-      setLoading(false);
+      setAuthStatus("idle");
     }
   };
 
@@ -81,7 +85,8 @@ const Register = () => {
       </div>
 
       {/* Register Card */}
-      <div className="w-full max-w-lg bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-3xl p-8 sm:p-10 shadow-2xl relative z-10">
+      <div className="w-full max-w-lg bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-3xl p-8 sm:p-10 shadow-2xl relative z-10 overflow-hidden">
+        <AuthLoadingOverlay status={authStatus} mode="signup" />
         {/* Header */}
         <div className="text-center mb-8">
           <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25">
@@ -347,12 +352,14 @@ const Register = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold shadow-lg shadow-indigo-500/25 hover:from-indigo-500 hover:to-pink-500 hover:shadow-indigo-500/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 transition-all duration-200 flex items-center justify-center gap-2 mt-4"
+            className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold shadow-lg shadow-indigo-500/25 hover:from-indigo-500 hover:to-pink-500 hover:shadow-indigo-500/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-75 transition-all duration-200 flex items-center justify-center gap-2.5 mt-4"
           >
             {loading ? (
               <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Creating Account...</span>
+                <AppleSpinner size={18} className="text-white" />
+                <span>
+                  {authStatus === "success" ? "Account Created" : "Creating Account…"}
+                </span>
               </>
             ) : (
               <span>Create Account</span>

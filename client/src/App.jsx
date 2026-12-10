@@ -19,13 +19,9 @@ const Skills = lazy(() => import("./pages/Skills"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Messages = lazy(() => import("./pages/Messages"));
 
-import FingerprintLoader from "./components/FingerprintLoader";
+import { ApplePageLoader } from "./components/AppleLoader";
 
-const PageLoader = () => (
-  <div className="min-h-screen bg-[#fafafa] dark:bg-[#070b14] flex items-center justify-center p-4 transition-colors">
-    <FingerprintLoader size="md" label="L O A D I N G" />
-  </div>
-);
+const PageLoader = () => <ApplePageLoader label="Loading…" />;
 
 export default function App() {
   const location = useLocation();
