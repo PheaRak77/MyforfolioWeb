@@ -18,6 +18,9 @@ import ThemeToggle from "../components/ThemeToggle";
 import AppleProjectShowcase from "../components/AppleProjectShowcase";
 import ProjectDetailsModal from "../components/ProjectDetailsModal";
 import AppleCertificateGallery from "../components/AppleCertificateGallery";
+import AppleExperienceShowcase from "../components/AppleExperienceShowcase";
+import AppleSpotlightSearch from "../components/AppleSpotlightSearch";
+import { AppleSpinner } from "../components/AppleLoader";
 import HeroName3D from "../components/HeroName3D";
 import HeroLanyardCard from "../components/HeroLanyardCard";
 import TechMarquee from "../components/TechMarquee";
@@ -66,7 +69,7 @@ const Home = () => {
   const [_error, setError] = useState("");
 
   // Scroll Reveal Hooks for each section
-  const [revealAboutRef, isAboutVisible] = useScrollReveal({ threshold: 0.1 });
+  const [revealExperienceRef, isExperienceVisible] = useScrollReveal({ threshold: 0.08 });
   const [revealSkillsRef, isSkillsVisible] = useScrollReveal({ threshold: 0.08 });
   const [revealProjectsRef, isProjectsVisible] = useScrollReveal({ threshold: 0.06 });
   const [revealCertsRef, isCertsVisible] = useScrollReveal({ threshold: 0.06 });
@@ -79,6 +82,7 @@ const Home = () => {
   const [selectedCertificate, setSelectedCertificate] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cvModalOpen, setCvModalOpen] = useState(false);
+  const [spotlightOpen, setSpotlightOpen] = useState(false);
   const scrollProgressRef = useRef(null);
 
   // Contact Form State & Validation
@@ -306,6 +310,19 @@ const Home = () => {
     return () => observer.disconnect();
   }, []);
 
+  // Global Cmd+K / Ctrl+K shortcut for Apple Spotlight Search
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setMobileMenuOpen(false);
+        setSpotlightOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   // Close mobile drawer on Escape key & lock body scroll while Apple mobile menu is open
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -490,9 +507,36 @@ const Home = () => {
             </button>
           </nav>
 
-          {/* Right Action / Mobile Hamburger Toggle */}
-          <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
-            {/* Theme Toggle Button (Light / Dark) with View Transition & Morphing Sun/Moon */}
+          {/* Right Action / Search / Theme / Mobile Hamburger */}
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+            {/* Apple-Style Spotlight Search Trigger (⌘K) */}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setSpotlightOpen(true);
+              }}
+              aria-label="Search portfolio (Command+K)"
+              title="Search (⌘K)"
+              className="w-10 h-10 rounded-full liquid-glass-pill flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:scale-105 active:scale-90 transition-transform"
+            >
+              <svg
+                className="w-[17px] h-[17px]"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-5.2-5.2m1.7-4.8a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"
+                />
+              </svg>
+            </button>
+
+            {/* Theme Toggle Button (Light / Dark) */}
             <ThemeToggle size="md" />
 
             {/* Desktop Auth Action */}
@@ -956,466 +1000,19 @@ const Home = () => {
         {/* ANIMATED LIQUID GLASS TECH STACK MARQUEE */}
         <TechMarquee onJumpToSkills={(e) => handleNavClick(e, "#skills")} />
 
-        {/* CV / RESUME TIMELINE SECTION (Directly after Banner UI) */}
-        <section id="experience" className="relative pt-4 pb-8 space-y-10">
-          <div className="border-b border-black/[0.08] dark:border-white/[0.08] pb-4 flex items-center justify-between">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-300 text-xs font-bold mb-2">
-                Resume & Profile
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-neutral-900 dark:text-white tracking-tight">
-                Work Experience, Skills & Education
-              </h2>
-              <p className="text-neutral-500 dark:text-neutral-400 text-sm mt-1">
-                Detailed breakdown from my official curriculum vitae
-              </p>
-            </div>
-          </div>
-
-          {/* Timeline Container */}
-          <div className="relative border-l-2 border-amber-400/40 dark:border-amber-400/30 ml-3 sm:ml-6 pl-5 sm:pl-8 space-y-8 sm:space-y-12">
-            {/* 1. WORK EXPERIENCE */}
-            <div className="relative group">
-              {/* Timeline Icon Badge */}
-              <div className="absolute -left-[39px] sm:-left-[51px] top-0 w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-amber-400 text-neutral-950 font-bold flex items-center justify-center shadow-lg shadow-amber-400/25 ring-4 ring-white dark:ring-[#070b14] group-hover:scale-110 transition-transform">
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                  />
-                </svg>
-              </div>
-
-              <div className="liquid-glass-card p-4 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-amber-400/60 transition-all duration-300">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-4 mb-4">
-                  <div>
-                    <span className="text-xs uppercase font-extrabold tracking-wider text-amber-500 dark:text-amber-300">
-                      Work Experience
-                    </span>
-                    <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white mt-0.5">
-                      Technical Support & Sales Specialist
-                    </h3>
-                    <p className="text-sm font-semibold text-neutral-600 dark:text-neutral-300">
-                      Pov Thyda Phone Shop | Phnom Penh
-                    </p>
-                  </div>
-                  <div className="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-300 text-xs font-bold self-start sm:self-center border border-amber-500/20">
-                    Feb 2024 – Present
-                  </div>
-                </div>
-
-                <ul className="space-y-3 text-sm text-neutral-600 dark:text-neutral-300">
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-amber-500 font-bold mt-0.5">•</span>
-                    <span>
-                      Manage device diagnostics, cross-platform data migration,
-                      and mobile operating system troubleshooting for diverse
-                      client devices.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-amber-500 font-bold mt-0.5">•</span>
-                    <span>
-                      Provide direct technical support to users, resolving
-                      application configuration, network connectivity, and
-                      hardware issues.
-                    </span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            {/* 2. TECHNICAL SKILLS & PROFICIENCY */}
-            <div className="relative group">
-              {/* Timeline Icon Badge */}
-              <div className="absolute -left-[39px] sm:-left-[51px] top-0 w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-amber-400 text-neutral-950 font-bold flex items-center justify-center shadow-lg shadow-amber-400/25 ring-4 ring-white dark:ring-[#070b14] group-hover:scale-110 transition-transform">
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
-                  />
-                </svg>
-              </div>
-
-              <div className="liquid-glass-card p-4 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-amber-400/60 transition-all duration-300 space-y-5 sm:space-y-6">
-                <div className="border-b border-black/5 dark:border-white/10 pb-4">
-                  <span className="text-xs uppercase font-extrabold tracking-wider text-amber-500 dark:text-amber-300">
-                    Core Competencies
-                  </span>
-                  <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white mt-0.5">
-                    Technical Skills Overview
-                  </h3>
-                </div>
-
-                {/* Categorized Skills Grid */}
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="liquid-glass-box p-4 rounded-2xl">
-                    <h4 className="font-bold text-xs uppercase text-amber-600 dark:text-amber-300 tracking-wide mb-1.5">
-                      Frontend
-                    </h4>
-                    <p className="text-xs sm:text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                      Vue.js, React.js, JavaScript, HTML, CSS, Tailwind CSS,
-                      Bootstrap.
-                    </p>
-                  </div>
-
-                  <div className="liquid-glass-box p-4 rounded-2xl">
-                    <h4 className="font-bold text-xs uppercase text-amber-600 dark:text-amber-300 tracking-wide mb-1.5">
-                      Backend & APIs
-                    </h4>
-                    <p className="text-xs sm:text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                      Node.js (In Progress), Express.js (In Progress), PHP,
-                      RESTful APIs
-                    </p>
-                  </div>
-
-                  <div className="liquid-glass-box p-4 rounded-2xl">
-                    <h4 className="font-bold text-xs uppercase text-amber-600 dark:text-amber-300 tracking-wide mb-1.5">
-                      Databases
-                    </h4>
-                    <p className="text-xs sm:text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                      MySQL, PostgreSQL.
-                    </p>
-                  </div>
-
-                  <div className="liquid-glass-box p-4 rounded-2xl">
-                    <h4 className="font-bold text-xs uppercase text-amber-600 dark:text-amber-300 tracking-wide mb-1.5">
-                      Tools & Technologies
-                    </h4>
-                    <p className="text-xs sm:text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                      Git, GitHub, Vercel, C / C++ / OOP.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Technical Proficiency Breakdown */}
-                <div className="pt-2">
-                  <h4 className="font-bold text-base text-neutral-900 dark:text-white mb-3">
-                    Technical Proficiency & Focus Areas
-                  </h4>
-                  <div className="space-y-3 text-sm text-neutral-600 dark:text-neutral-300">
-                    <div className="liquid-glass-box p-3.5 rounded-2xl">
-                      <strong className="text-neutral-900 dark:text-white font-semibold">
-                        Clean & Beautiful User Interfaces:
-                      </strong>{" "}
-                      Passionate about crafting visually appealing, modern, and
-                      intuitive user interfaces that deliver exceptional user
-                      experiences across all digital touchpoints.
-                    </div>
-                    <div className="liquid-glass-box p-3.5 rounded-2xl">
-                      <strong className="text-neutral-900 dark:text-white font-semibold">
-                        Fully Responsive Web Development:
-                      </strong>{" "}
-                      Expert in designing and building fully responsive websites
-                      that adapt seamlessly to any screen size—from mobile
-                      phones and tablets to desktop monitors—ensuring optimal
-                      layout consistency and accessibility.
-                    </div>
-                    <div className="liquid-glass-box p-3.5 rounded-2xl">
-                      <strong className="text-neutral-900 dark:text-white font-semibold">
-                        Modern Styling Frameworks:
-                      </strong>{" "}
-                      Proficient in leveraging Tailwind CSS and Bootstrap to
-                      create fast-loading, clean, and pixel-perfect layouts with
-                      custom styling and animations.
-                    </div>
-                    <div className="liquid-glass-box p-3.5 rounded-2xl">
-                      <strong className="text-neutral-900 dark:text-white font-semibold">
-                        Framework Mastery:
-                      </strong>{" "}
-                      Strong hands-on experience building dynamic,
-                      component-driven single-page applications (SPAs) using
-                      Vue.js and React.js.
-                    </div>
-                    <div className="liquid-glass-box p-3.5 rounded-2xl">
-                      <strong className="text-neutral-900 dark:text-white font-semibold">
-                        Server-Side Development:
-                      </strong>{" "}
-                      Actively expanding backend engineering expertise in
-                      building scalable server-side applications using Node.js
-                      PHP and Express.js (In Progress).
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* 3. EDUCATION */}
-            <div className="relative group">
-              {/* Timeline Icon Badge */}
-              <div className="absolute -left-[39px] sm:-left-[51px] top-0 w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-amber-400 text-neutral-950 font-bold flex items-center justify-center shadow-lg shadow-amber-400/25 ring-4 ring-white dark:ring-[#070b14] group-hover:scale-110 transition-transform">
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 14l9-5-9-5-9 5 9 5z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"
-                  />
-                </svg>
-              </div>
-
-              <div className="liquid-glass-card p-4 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-amber-400/60 transition-all duration-300">
-                <div className="border-b border-black/5 dark:border-white/10 pb-4 mb-4">
-                  <span className="text-xs uppercase font-extrabold tracking-wider text-amber-500 dark:text-amber-300">
-                    Education
-                  </span>
-                  <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white mt-0.5">
-                    National University of Management (NUM)
-                  </h3>
-                  <p className="text-sm font-semibold text-neutral-600 dark:text-neutral-300">
-                    Phnom Penh, Cambodia
-                  </p>
-                </div>
-
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <p className="text-sm sm:text-base font-semibold text-neutral-800 dark:text-neutral-200">
-                    Bachelor's Degree in Information Technology
-                  </p>
-                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-300 text-xs font-bold self-start sm:self-center border border-amber-500/20">
-                    Current (4th-Year Student)
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ABOUT & SKILLS SUMMARY */}
+        {/* APPLE KEYNOTE SEGMENTED EXPERIENCE, CRAFT & EDUCATION SHOWCASE */}
         <section
-          id="about"
-          ref={revealAboutRef}
-          className={`scroll-mt-24 sm:scroll-mt-28 space-y-8 reveal reveal-up reveal-slow ${isAboutVisible ? "visible" : ""}`}
+          id="experience"
+          ref={revealExperienceRef}
+          className={`scroll-mt-24 sm:scroll-mt-28 pt-4 reveal reveal-up ${isExperienceVisible ? "visible" : ""}`}
         >
-          <div className="border-b border-slate-200/80 dark:border-slate-800/80 pb-4 flex items-center justify-between">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-semibold mb-2">
-                Overview
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
-                About & Overview
-              </h2>
-              <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                Background, full-stack development, and professional summaries
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            <div
-              className="portfolio-reveal-item liquid-glass-card relative p-5 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-blue-400/70 dark:hover:border-blue-400/50 hover:shadow-xl hover:shadow-blue-500/15 transition-all duration-300 group hover:-translate-y-1 reveal reveal-scale reveal-delay-1"
-              style={{
-                opacity: isAboutVisible ? 1 : 0,
-                transform: isAboutVisible ? "none" : "scale(0.95) translate3d(0, 14px, 0)",
-                transitionProperty: "opacity, transform",
-                transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
-                transitionDuration: "500ms",
-                transitionDelay: "45ms",
-              }}
-            >
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600/20 via-cyan-500/20 to-indigo-600/20 border border-blue-500/30 text-blue-500 dark:text-blue-400 flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-blue-500/25 transition-all">
-                <svg
-                  className="w-7 h-7"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
-                Full-Stack Architecture
-              </h3>
-              <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
-                Building responsive frontend user interfaces, robust REST APIs,
-                secure authentication workflows, and scalable relational
-                database schemas.
-              </p>
-            </div>
-
-            <div
-              className="portfolio-reveal-item liquid-glass-card relative p-5 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-indigo-400/70 dark:hover:border-indigo-400/50 hover:shadow-xl hover:shadow-indigo-500/15 transition-all duration-300 group hover:-translate-y-1"
-              style={{
-                opacity: isAboutVisible ? 1 : 0,
-                transform: isAboutVisible
-                  ? "none"
-                  : "scale(0.95) translate3d(0, 14px, 0)",
-                transitionProperty: "opacity, transform",
-                transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
-                transitionDuration: "500ms",
-                transitionDelay: "110ms",
-              }}
-            >
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600/20 via-purple-500/20 to-pink-600/20 border border-indigo-500/30 text-indigo-500 dark:text-indigo-400 flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-indigo-500/25 transition-all">
-                <svg
-                  className="w-7 h-7"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">
-                Projects & Deliverables
-              </h3>
-              <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
-                {projects.length > 0
-                  ? `Featuring ${projects.length} curated project${projects.length > 1 ? "s" : ""} built with modern frameworks and practical full-stack integrations.`
-                  : "Continuous development of modern web applications and real-world tools."}
-              </p>
-            </div>
-
-            <div
-              className="portfolio-reveal-item sm:col-span-2 lg:col-span-1 liquid-glass-card relative p-5 sm:p-7 rounded-2xl sm:rounded-3xl hover:border-purple-400/70 dark:hover:border-purple-400/50 hover:shadow-xl hover:shadow-purple-500/15 transition-all duration-300 group hover:-translate-y-1"
-              style={{
-                opacity: isAboutVisible ? 1 : 0,
-                transform: isAboutVisible
-                  ? "none"
-                  : "scale(0.95) translate3d(0, 14px, 0)",
-                transitionProperty: "opacity, transform",
-                transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
-                transitionDuration: "500ms",
-                transitionDelay: "175ms",
-              }}
-            >
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600/20 via-pink-500/20 to-fuchsia-600/20 border border-purple-500/30 text-purple-500 dark:text-purple-400 flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-purple-500/25 transition-all">
-                <svg
-                  className="w-7 h-7"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138z"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-purple-500 dark:group-hover:text-purple-400 transition-colors">
-                Certified & Verified
-              </h3>
-              <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
-                {certificates.length > 0
-                  ? `Holds ${certificates.length} completed course certification${certificates.length > 1 ? "s" : ""} validating web development and software principles.`
-                  : "Committed to ongoing education, certifications, and technical mastery."}
-              </p>
-            </div>
-          </div>
-
-          {/* Quick CV Highlight Card */}
-          <div className="liquid-glass-card p-5 sm:p-8 rounded-2xl sm:rounded-3xl flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6">
-            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 text-center sm:text-left">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 flex-shrink-0">
-                <svg
-                  className="w-7 h-7"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  />
-                </svg>
-              </div>
-              <div>
-                <h4 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                  Looking for my Full Curriculum Vitae?
-                </h4>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
-                  Detailed background, technical proficiency, NUM academic
-                  education, and contact references.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 flex-shrink-0 w-full md:w-auto">
-              <button
-                type="button"
-                onClick={() => setCvModalOpen(true)}
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold text-xs shadow-lg shadow-indigo-500/25 transition-all flex items-center gap-2 hover:scale-[1.03] active:scale-100"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                  />
-                </svg>
-                <span>Look CV</span>
-              </button>
-              <a
-                href="/Yorn_Pheareak_CV.pdf"
-                download="Yorn_Pheareak_CV.pdf"
-                className="liquid-glass-pill px-5 py-3 rounded-xl text-slate-800 dark:text-slate-100 font-bold text-xs transition-all flex items-center gap-1.5 hover:scale-[1.03]"
-              >
-                <svg
-                  className="w-4 h-4 text-blue-500"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                  />
-                </svg>
-                <span>Download PDF</span>
-              </a>
-            </div>
-          </div>
+          <AppleExperienceShowcase
+            projectsCount={projects.length}
+            certificatesCount={certificates.length}
+            skillsCount={skills.length}
+            onOpenCv={() => setCvModalOpen(true)}
+            onJumpToSection={handleNavClick}
+          />
         </section>
 
         {/* TECHNICAL SKILLS SECTION */}
@@ -1601,17 +1198,18 @@ const Home = () => {
           ref={revealCertsRef}
           className={`scroll-mt-24 sm:scroll-mt-28 space-y-8 reveal reveal-up ${isCertsVisible ? "visible" : ""}`}
         >
-          <div className="border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-semibold mb-2">
+          <div className="border-b border-black/[0.08] dark:border-white/[0.08] pb-4">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-neutral-600 dark:text-slate-300 text-xs font-semibold mb-2">
               Credentials
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
-              Certifications & Courses
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+              <span className="text-[#1d1d1f] dark:text-white">
+                Certifications &amp; Courses.
+              </span>{" "}
+              <span className="text-slate-500 dark:text-slate-400">
+                Verified milestones.
+              </span>
             </h2>
-            <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-              Verified certifications, academy achievements, and completed
-              training courses.
-            </p>
           </div>
 
           {loading ? (
@@ -1649,28 +1247,25 @@ const Home = () => {
           )}
         </section>
 
-        {/* CONTACT SECTION (100% Smartphone Responsive) */}
+        {/* APPLE-STYLE MONOCHROME CONTACT SECTION */}
         <section
           id="contact"
           ref={revealContactRef}
           className={`scroll-mt-24 sm:scroll-mt-28 reveal reveal-scale-up ${isContactVisible ? "visible" : ""}`}
         >
-          <div className="liquid-glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-8 lg:p-12 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-72 sm:w-96 h-72 sm:h-96 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-72 sm:w-96 h-72 sm:h-96 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
-
-            <div className="relative z-10 grid md:grid-cols-2 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12">
-              {/* Left Column: Direct Info & Quick Copy */}
-              <div className="md:col-span-1 lg:col-span-5 space-y-4 sm:space-y-6">
-                <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-300 text-xs font-bold">
+          <div className="rounded-[28px] sm:rounded-[34px] bg-[#f5f5f7] dark:bg-[#0f1422] border border-black/[0.06] dark:border-white/[0.08] p-5 sm:p-10 lg:p-12 relative overflow-hidden shadow-[0_10px_36px_-14px_rgba(0,0,0,0.08)] dark:shadow-[0_18px_50px_-16px_rgba(0,0,0,0.65)]">
+            <div className="relative z-10 grid md:grid-cols-2 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start">
+              {/* Left Column: Apple Editorial Copy & Direct Contact Pills */}
+              <div className="md:col-span-1 lg:col-span-5 space-y-5">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-neutral-600 dark:text-slate-300 text-xs font-semibold">
                   Get In Touch
                 </div>
 
-                <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-neutral-900 dark:text-white tracking-tight leading-tight">
-                  Let's Build Something Great Together
+                <h2 className="text-2xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.028em] leading-[1.1] text-[#1d1d1f] dark:text-white">
+                  Let&apos;s build something great together.
                 </h2>
 
-                <p className="text-neutral-600 dark:text-neutral-300 text-xs sm:text-base leading-relaxed">
+                <p className="text-[#6e6e73] dark:text-slate-400 text-sm sm:text-[15px] leading-relaxed">
                   Have a project inquiry, job opportunity, or question? Send a
                   message directly or connect through email and phone.
                 </p>
@@ -1678,11 +1273,11 @@ const Home = () => {
                 {/* Direct Contact Cards */}
                 <div className="space-y-3 pt-1">
                   {displayUser?.email && (
-                    <div className="liquid-glass-box p-3.5 sm:p-4 rounded-2xl hover:border-amber-400/50 flex items-center justify-between gap-2.5 group transition-all min-w-0">
+                    <div className="bg-white dark:bg-[#141a2a] border border-black/[0.06] dark:border-white/[0.08] p-4 rounded-2xl flex items-center justify-between gap-3 transition-all min-w-0">
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-300 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                        <div className="w-10 h-10 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white flex items-center justify-center flex-shrink-0">
                           <svg
-                            className="w-4 h-4 sm:w-5 sm:h-5"
+                            className="w-4 h-4"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -1690,16 +1285,16 @@ const Home = () => {
                             <path
                               strokeLinecap="round"
                               strokeLinejoin="round"
-                              strokeWidth={2}
+                              strokeWidth={1.9}
                               d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
                             />
                           </svg>
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
-                            Email Address
+                            Email
                           </p>
-                          <p className="text-xs sm:text-sm font-bold text-neutral-900 dark:text-white truncate">
+                          <p className="text-xs sm:text-sm font-semibold text-[#1d1d1f] dark:text-white truncate">
                             {displayUser.email}
                           </p>
                         </div>
@@ -1708,19 +1303,19 @@ const Home = () => {
                       <button
                         type="button"
                         onClick={() => handleCopy(displayUser.email, "email")}
-                        className="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-neutral-800 dark:text-neutral-200 text-[11px] font-bold flex-shrink-0 transition-colors border border-black/5 dark:border-white/10"
+                        className="px-3.5 py-1.5 rounded-full bg-[#f5f5f7] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.15] text-[#1d1d1f] dark:text-white text-[11px] font-semibold flex-shrink-0 active:scale-95 transition-all"
                       >
-                        {copiedField === "email" ? "✓ Copied!" : "Copy"}
+                        {copiedField === "email" ? "✓ Copied" : "Copy"}
                       </button>
                     </div>
                   )}
 
                   {displayUser?.phone && (
-                    <div className="liquid-glass-box p-3.5 sm:p-4 rounded-2xl hover:border-emerald-500/50 flex items-center justify-between gap-2.5 group transition-all min-w-0">
+                    <div className="bg-white dark:bg-[#141a2a] border border-black/[0.06] dark:border-white/[0.08] p-4 rounded-2xl flex items-center justify-between gap-3 transition-all min-w-0">
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                        <div className="w-10 h-10 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white flex items-center justify-center flex-shrink-0">
                           <svg
-                            className="w-4 h-4 sm:w-5 sm:h-5"
+                            className="w-4 h-4"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -1728,7 +1323,7 @@ const Home = () => {
                             <path
                               strokeLinecap="round"
                               strokeLinejoin="round"
-                              strokeWidth={2}
+                              strokeWidth={1.9}
                               d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
                             />
                           </svg>
@@ -1737,7 +1332,7 @@ const Home = () => {
                           <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
                             Phone / Telegram
                           </p>
-                          <p className="text-xs sm:text-sm font-bold text-neutral-900 dark:text-white truncate">
+                          <p className="text-xs sm:text-sm font-semibold text-[#1d1d1f] dark:text-white truncate">
                             {displayUser.phone}
                           </p>
                         </div>
@@ -1746,22 +1341,22 @@ const Home = () => {
                       <button
                         type="button"
                         onClick={() => handleCopy(displayUser.phone, "phone")}
-                        className="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-neutral-800 dark:text-neutral-200 text-[11px] font-bold flex-shrink-0 transition-colors border border-black/5 dark:border-white/10"
+                        className="px-3.5 py-1.5 rounded-full bg-[#f5f5f7] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.15] text-[#1d1d1f] dark:text-white text-[11px] font-semibold flex-shrink-0 active:scale-95 transition-all"
                       >
-                        {copiedField === "phone" ? "✓ Copied!" : "Copy"}
+                        {copiedField === "phone" ? "✓ Copied" : "Copy"}
                       </button>
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* Right Column: Interactive Send Message Form */}
-              <div className="md:col-span-1 lg:col-span-7 liquid-glass-box rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-xl min-w-0">
+              {/* Right Column: Clean Apple Message Form Sheet */}
+              <div className="md:col-span-1 lg:col-span-7 bg-white dark:bg-[#141a2a] border border-black/[0.06] dark:border-white/[0.09] rounded-2xl sm:rounded-[28px] p-5 sm:p-8 shadow-sm min-w-0">
                 {contactSubmitted ? (
-                  <div className="text-center py-8 space-y-4 animate-in zoom-in-95 duration-300">
-                    <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                  <div className="text-center py-10 space-y-4 animate-in zoom-in-95 duration-300">
+                    <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                       <svg
-                        className="w-7 h-7"
+                        className="w-8 h-8"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -1769,17 +1364,18 @@ const Home = () => {
                         <path
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          strokeWidth={2}
+                          strokeWidth={2.4}
                           d="M5 13l4 4L19 7"
+                          className="apple-check-draw"
                         />
                       </svg>
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white">
-                      Message Sent Successfully!
+                    <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[#1d1d1f] dark:text-white">
+                      Message Sent
                     </h3>
-                    <p className="text-neutral-600 dark:text-neutral-400 text-xs sm:text-sm max-w-sm mx-auto leading-relaxed">
-                      Thank you for reaching out. Your message has been recorded
-                      and I will respond to your email shortly!
+                    <p className="text-[#6e6e73] dark:text-slate-400 text-xs sm:text-sm max-w-sm mx-auto leading-relaxed">
+                      Thank you for reaching out. Your message has been received
+                      and I will reply to your email shortly.
                     </p>
                     <button
                       type="button"
@@ -1787,7 +1383,7 @@ const Home = () => {
                         setContactSubmitted(false);
                         setContactApiError("");
                       }}
-                      className="px-5 py-2.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-neutral-800 dark:text-neutral-200 text-xs font-bold transition-all mt-4 border border-black/5 dark:border-white/10"
+                      className="px-5 py-2.5 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-xs font-semibold hover:opacity-90 active:scale-95 transition-all mt-3"
                     >
                       Send Another Message
                     </button>
@@ -1810,13 +1406,13 @@ const Home = () => {
                       aria-hidden="true"
                       className="hidden pointer-events-none opacity-0 absolute w-0 h-0 -z-50"
                     />
-                    <h3 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white mb-2">
+                    <h3 className="text-lg sm:text-xl font-bold tracking-tight text-[#1d1d1f] dark:text-white">
                       Send a Message
                     </h3>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 mb-1.5">
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-slate-400 mb-1.5">
                           Your Name
                         </label>
                         <input
@@ -1832,7 +1428,7 @@ const Home = () => {
                               setContactErrors({ ...contactErrors, name: "" });
                           }}
                           placeholder="John Doe"
-                          className={`w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl sm:rounded-2xl liquid-glass-input text-neutral-900 dark:text-white focus:outline-none ${
+                          className={`w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.07] dark:border-white/[0.1] text-[#1d1d1f] dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#1d1d1f]/25 dark:focus:ring-white/30 transition-all ${
                             contactErrors.name
                               ? "border-red-500 focus:ring-red-500 bg-red-500/5"
                               : ""
@@ -1846,7 +1442,7 @@ const Home = () => {
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 mb-1.5">
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-slate-400 mb-1.5">
                           Your Email
                         </label>
                         <input
@@ -1862,7 +1458,7 @@ const Home = () => {
                               setContactErrors({ ...contactErrors, email: "" });
                           }}
                           placeholder="john@example.com"
-                          className={`w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl sm:rounded-2xl liquid-glass-input text-neutral-900 dark:text-white focus:outline-none ${
+                          className={`w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.07] dark:border-white/[0.1] text-[#1d1d1f] dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#1d1d1f]/25 dark:focus:ring-white/30 transition-all ${
                             contactErrors.email
                               ? "border-red-500 focus:ring-red-500 bg-red-500/5"
                               : ""
@@ -1877,7 +1473,7 @@ const Home = () => {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 mb-1.5">
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-slate-400 mb-1.5">
                         Subject
                       </label>
                       <input
@@ -1893,7 +1489,7 @@ const Home = () => {
                             setContactErrors({ ...contactErrors, subject: "" });
                         }}
                         placeholder="Project Discussion / Collaboration"
-                        className={`w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl sm:rounded-2xl liquid-glass-input text-neutral-900 dark:text-white focus:outline-none ${
+                        className={`w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.07] dark:border-white/[0.1] text-[#1d1d1f] dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#1d1d1f]/25 dark:focus:ring-white/30 transition-all ${
                           contactErrors.subject
                             ? "border-red-500 focus:ring-red-500 bg-red-500/5"
                             : ""
@@ -1907,7 +1503,7 @@ const Home = () => {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 mb-1.5">
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-slate-400 mb-1.5">
                         Your Message
                       </label>
                       <textarea
@@ -1923,7 +1519,7 @@ const Home = () => {
                             setContactErrors({ ...contactErrors, message: "" });
                         }}
                         placeholder="Hi, I would like to discuss a project..."
-                        className={`w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl sm:rounded-2xl liquid-glass-input text-neutral-900 dark:text-white focus:outline-none ${
+                        className={`w-full text-base sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] border border-black/[0.07] dark:border-white/[0.1] text-[#1d1d1f] dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#1d1d1f]/25 dark:focus:ring-white/30 transition-all ${
                           contactErrors.message
                             ? "border-red-500 focus:ring-red-500 bg-red-500/5"
                             : ""
@@ -1946,12 +1542,12 @@ const Home = () => {
                     <button
                       type="submit"
                       disabled={sendingMessage}
-                      className="w-full min-h-touch py-3.5 px-6 rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-neutral-950 font-bold shadow-xl shadow-amber-500/25 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 transition-all text-xs sm:text-sm flex items-center justify-center gap-2"
+                      className="w-full min-h-touch py-3.5 px-6 rounded-full bg-[#1d1d1f] hover:bg-black text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-[#1d1d1f] font-semibold shadow-sm active:scale-[0.985] disabled:opacity-65 transition-all text-xs sm:text-sm flex items-center justify-center gap-2.5"
                     >
                       {sendingMessage ? (
                         <>
-                          <div className="w-4 h-4 border-2 border-neutral-950 border-t-transparent rounded-full animate-spin" />
-                          <span>Sending Message...</span>
+                          <AppleSpinner size={16} />
+                          <span>Sending Message…</span>
                         </>
                       ) : (
                         <span>Send Message &rarr;</span>
@@ -1965,47 +1561,84 @@ const Home = () => {
         </section>
       </main>
 
-      {/* LIQUID GLASS FOOTER */}
-      <footer className="liquid-glass-footer py-12 sm:py-16 pb-safe-bottom text-center text-slate-500 dark:text-slate-400 text-sm transition-colors duration-300 relative z-10">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col items-center justify-center gap-5 text-center">
-          {/* Centered Action Links */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 text-xs font-semibold text-neutral-600 dark:text-neutral-300">
-            <button
-              type="button"
-              onClick={() => setCvModalOpen(true)}
-              className="px-4 py-2 rounded-full bg-gradient-to-r from-amber-400/20 via-yellow-400/20 to-amber-500/20 border border-amber-400/35 text-amber-600 dark:text-amber-300 hover:scale-105 transition-all font-bold shadow-sm backdrop-blur-md"
-            >
-              Look CV
-            </button>
-            <a
-              href="#hero"
-              onClick={(e) => handleNavClick(e, "#hero")}
-              className="liquid-glass-pill px-4 py-2 rounded-full hover:text-slate-900 dark:hover:text-white hover:scale-105 transition-all"
-            >
-              Back to top &uarr;
-            </a>
-            {!isAuthenticated && (
-              <Link
-                to="/login"
-                className="liquid-glass-pill px-4 py-2 rounded-full hover:text-amber-600 dark:hover:text-amber-400 hover:scale-105 transition-all text-neutral-700 dark:text-neutral-200"
+      {/* APPLE-STYLE MINIMAL FOOTER */}
+      <footer className="border-t border-black/[0.08] dark:border-white/[0.08] bg-[#f5f5f7]/80 dark:bg-[#090d16]/85 py-10 sm:py-12 pb-safe-bottom text-xs text-[#6e6e73] dark:text-slate-400 relative z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/[0.06] dark:border-white/[0.08] pb-5">
+            <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 font-medium">
+              {[
+                { id: "experience", label: "Experience" },
+                { id: "skills", label: "Skills" },
+                { id: "projects", label: "Projects" },
+                { id: "certificates", label: "Certificates" },
+                { id: "contact", label: "Contact" },
+              ].map((link) => (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  onClick={(e) => handleNavClick(e, `#${link.id}`)}
+                  className="hover:text-[#1d1d1f] dark:hover:text-white transition-colors"
+                >
+                  {link.label}
+                </a>
+              ))}
+              <button
+                type="button"
+                onClick={() => setCvModalOpen(true)}
+                className="text-[#0066cc] dark:text-sky-400 hover:underline font-semibold"
               >
-                Admin Sign In
-              </Link>
-            )}
+                Look CV
+              </button>
+            </nav>
+
+            <div className="flex items-center gap-4">
+              {!isAuthenticated && (
+                <Link
+                  to="/login"
+                  className="hover:text-[#1d1d1f] dark:hover:text-white transition-colors font-medium"
+                >
+                  Admin Sign In
+                </Link>
+              )}
+              <a
+                href="#hero"
+                onClick={(e) => handleNavClick(e, "#hero")}
+                className="px-3.5 py-1.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] hover:bg-black/[0.1] dark:hover:bg-white/[0.15] text-[#1d1d1f] dark:text-white font-semibold transition-colors"
+              >
+                Back to top &uarr;
+              </a>
+            </div>
           </div>
 
-          {/* Centered Copyright & Verified Name */}
-          <p className="flex items-center justify-center gap-1.5 flex-wrap text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
-            <span>&copy; {new Date().getFullYear()}</span>
-            <VerifiedName
-              name={displayUser?.name || "Yorn Pheareak"}
-              badgeSize="xs"
-              nameClassName="font-bold text-slate-800 dark:text-slate-200"
-            />
-            <span>. All rights reserved.</span>
-          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+            <p className="flex items-center justify-center sm:justify-start gap-1.5 flex-wrap">
+              <span>Copyright &copy; {new Date().getFullYear()}</span>
+              <VerifiedName
+                name={displayUser?.name || "Yorn Pheareak"}
+                badgeSize="xs"
+                nameClassName="font-semibold text-[#1d1d1f] dark:text-slate-200"
+              />
+              <span>. All rights reserved.</span>
+            </p>
+            <span className="text-[11px] text-neutral-400 dark:text-slate-500">
+              Press <kbd className="font-mono px-1.5 py-0.5 rounded bg-black/[0.06] dark:bg-white/[0.08]">⌘K</kbd> to search
+            </span>
+          </div>
         </div>
       </footer>
+
+      {/* APPLE SPOTLIGHT QUICK SEARCH (⌘K) */}
+      <AppleSpotlightSearch
+        isOpen={spotlightOpen}
+        onClose={() => setSpotlightOpen(false)}
+        projects={projects}
+        certificates={certificates}
+        skills={skills}
+        onSelectProject={handleSelectProject}
+        onSelectCertificate={handleSelectCertificate}
+        onJumpToSection={handleNavClick}
+        onOpenCv={() => setCvModalOpen(true)}
+      />
 
       {/* PROJECT DETAILS MODAL (READ-ONLY) */}
       <ProjectDetailsModal
