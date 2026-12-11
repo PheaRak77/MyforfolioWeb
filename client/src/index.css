@@ -63,7 +63,7 @@ textarea,
   display: block;
 }
 
-/* Normal, lightweight theme crossfade for smartphones & non-ViewTransition browsers
+/* Lightweight 200ms theme crossfade fallback for browsers without View Transitions
    Only transitions primary surfaces (not hundreds of tiny child nodes) for 60fps. */
 .theme-transitioning,
 .theme-transitioning body,
@@ -81,12 +81,12 @@ textarea,
 .theme-transitioning .liquid-glass-footer,
 .theme-transitioning .apple-menu-sheet {
   transition:
-    background-color 240ms ease-out,
-    color 240ms ease-out,
-    border-color 240ms ease-out !important;
+    background-color 200ms ease-out,
+    color 200ms ease-out,
+    border-color 200ms ease-out !important;
 }
 
-/* Freeze child CSS transitions during Desktop View Transition snapshot capture */
+/* Freeze child CSS transitions during View Transition snapshot capture */
 html.theme-vt-active *,
 html.theme-vt-active *::before,
 html.theme-vt-active *::after {

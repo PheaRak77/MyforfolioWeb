@@ -41,8 +41,8 @@ function applyThemeToDocument(theme) {
 }
 
 function getTransitionOrigin(event) {
-  const fallbackX = window.innerWidth / 2;
-  const fallbackY = window.innerHeight / 2;
+  const fallbackX = window.innerWidth - 40;
+  const fallbackY = 28;
   if (!event) return { x: fallbackX, y: fallbackY };
 
   const hasPointerCoords =
@@ -84,9 +84,31 @@ function getTransitionOrigin(event) {
   return { x: fallbackX, y: fallbackY };
 }
 
+function isSmartphoneOrTablet() {
+  if (typeof window === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  const isIpadOS =
+    navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1;
+  const hasCoarsePointer =
+    window.matchMedia?.("(pointer: coarse)")?.matches || false;
+  const isCompactViewport = window.innerWidth <= 1024;
+  const isMobileOrTabletUA =
+    /iPhone|iPad|iPod|Android|Tablet|PlayBook|Silk|Kindle/i.test(ua);
+
+  return (
+    isIpadOS || hasCoarsePointer || isCompactViewport || isMobileOrTabletUA
+  );
+}
+
 const VT_STYLE_ID = "portfolio-theme-vt-style";
 
-function setViewTransitionStyle(x, y, endRadius, toDark) {
+function setViewTransitionStyle(
+  x,
+  y,
+  endRadius,
+  toDark,
+  { durationMs = 540, alwaysExpand = false } = {},
+) {
   let styleEl = document.getElementById(VT_STYLE_ID);
   if (!styleEl) {
     styleEl = document.createElement("style");
@@ -95,7 +117,9 @@ function setViewTransitionStyle(x, y, endRadius, toDark) {
   }
 
   const r = Math.ceil(endRadius);
-  styleEl.textContent = toDark
+  const useCollapse = !alwaysExpand && toDark;
+
+  styleEl.textContent = useCollapse
     ? `
       @keyframes portfolio-vt-collapse {
         0% { clip-path: circle(${r}px at ${x}px ${y}px); }
@@ -103,7 +127,7 @@ function setViewTransitionStyle(x, y, endRadius, toDark) {
       }
       ::view-transition-old(root) {
         z-index: 99999 !important;
-        animation: portfolio-vt-collapse 540ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+        animation: portfolio-vt-collapse ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
         mix-blend-mode: normal !important;
       }
       ::view-transition-new(root) {
@@ -124,7 +148,7 @@ function setViewTransitionStyle(x, y, endRadius, toDark) {
       }
       ::view-transition-new(root) {
         z-index: 99999 !important;
-        animation: portfolio-vt-expand 540ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+        animation: portfolio-vt-expand ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
         mix-blend-mode: normal !important;
       }
     `;
@@ -153,9 +177,8 @@ export const ThemeProvider = ({ children }) => {
   }, []);
 
   /**
-   * Clean, normal, lightweight theme crossfade for smartphones & browsers
-   * without View Transitions — instant tap response, smooth 240ms color fade,
-   * zero overlay curtain, zero lag.
+   * Lightweight 200ms theme crossfade fallback for browsers without
+   * View Transitions (e.g. older iOS Safari < 18 or Firefox Mobile).
    */
   const runNormalThemeFade = useCallback((nextTheme) => {
     const root = document.documentElement;
@@ -169,7 +192,7 @@ export const ThemeProvider = ({ children }) => {
 
     cleanupTimerRef.current = window.setTimeout(() => {
       root.classList.remove("theme-transitioning");
-    }, 260);
+    }, 240);
   }, []);
 
   const changeTheme = useCallback(
@@ -181,22 +204,29 @@ export const ThemeProvider = ({ children }) => {
       lastSwitchTimeRef.current = now;
 
       const root = document.documentElement;
-      const origin = getTransitionOrigin(event);
-      const { x, y } = origin;
-      const toDark = nextTheme === "dark";
+      const prefersReducedMotion =
+        window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ||
+        false;
 
-      // Smartphones / touchscreens: use normal, smooth, lag-free color transition
-      const isCompactOrTouch =
-        window.innerWidth <= 768 ||
-        window.matchMedia("(pointer: coarse)").matches ||
-        /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      if (prefersReducedMotion) {
+        window.clearTimeout(cleanupTimerRef.current);
+        root.classList.remove("theme-vt-active", "theme-transitioning");
+        clearViewTransitionStyle();
+        applyThemeToDocument(nextTheme);
+        setThemeState(nextTheme);
+        return;
+      }
 
-      if (isCompactOrTouch || typeof document.startViewTransition !== "function") {
+      if (typeof document.startViewTransition !== "function") {
         runNormalThemeFade(nextTheme);
         return;
       }
 
-      // Desktop with View Transition API: silky directional circular reveal/collapse
+      const origin = getTransitionOrigin(event);
+      const { x, y } = origin;
+      const toDark = nextTheme === "dark";
+      const isTouchOrTablet = isSmartphoneOrTablet();
+
       try {
         activeTransitionRef.current?.skipTransition?.();
       } catch {
@@ -211,7 +241,14 @@ export const ThemeProvider = ({ children }) => {
       window.clearTimeout(cleanupTimerRef.current);
       root.classList.remove("theme-transitioning");
       root.classList.add("theme-vt-active");
-      setViewTransitionStyle(x, y, endRadius, toDark);
+
+      // Smartphone, iPad & Tablet: exact 380ms outward circular bloom from button
+      // in both directions (matching shadowing-khmer-english-learning.vercel.app).
+      // Desktop: keeps the existing 540ms directional expand/collapse transition.
+      setViewTransitionStyle(x, y, endRadius, toDark, {
+        durationMs: isTouchOrTablet ? 380 : 540,
+        alwaysExpand: isTouchOrTablet,
+      });
 
       let transition;
       try {
