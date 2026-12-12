@@ -263,7 +263,7 @@ function buildInflatedTextTexture({
   const totalCssH = cssH + padY * 2;
 
   const dpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.75 : 2);
-  const maxTexW = isCompact ? 760 : 1120;
+  const maxTexW = isCompact ? 840 : 1280;
   const scale = Math.min(dpr, maxTexW / Math.max(totalCssW, 1));
 
   const texW = Math.max(64, Math.round(totalCssW * scale));
@@ -1102,7 +1102,7 @@ export default function HeroName3D({ name = "Yorn Pheareak" }) {
   }, [name]);
 
   const textSizeClass =
-    "font-extrabold text-[clamp(2rem,9.2vw,3.625rem)] sm:text-[4.25rem] md:text-[4.55rem] lg:text-[clamp(4rem,5.7vw,4.75rem)] xl:text-[5.45rem] tracking-tight leading-[1.08] whitespace-nowrap";
+    "font-extrabold text-[clamp(2.45rem,10.4vw,4.25rem)] sm:text-[4.875rem] md:text-[5.175rem] lg:text-[clamp(4.625rem,6.4vw,5.375rem)] xl:text-[6.075rem] tracking-tight leading-[1.08] whitespace-nowrap";
 
   return (
     <span className="relative inline-flex items-center gap-2 sm:gap-3.5 xl:gap-4 mt-2 sm:mt-3 flex-nowrap max-w-full justify-center lg:justify-start select-none">
@@ -1142,7 +1142,7 @@ export default function HeroName3D({ name = "Yorn Pheareak" }) {
       <span className="inline-flex flex-shrink-0 relative z-20 pointer-events-none">
         <VerifiedBadge
           size="2xl"
-          className="inline-block flex-shrink-0 !w-7 !h-7 !min-w-[28px] sm:!w-11 sm:!h-11 sm:!min-w-[44px] lg:!w-12 lg:!h-12 lg:!min-w-[48px] xl:!w-[54px] xl:!h-[54px] xl:!min-w-[54px] drop-shadow-[0_0_14px_rgba(56,189,248,0.65)]"
+          className="inline-block flex-shrink-0 !w-8 !h-8 !min-w-[32px] sm:!w-12 sm:!h-12 sm:!min-w-[48px] lg:!w-[52px] lg:!h-[52px] lg:!min-w-[52px] xl:!w-[60px] xl:!h-[60px] xl:!min-w-[60px] drop-shadow-[0_0_14px_rgba(56,189,248,0.65)]"
         />
       </span>
     </span>
