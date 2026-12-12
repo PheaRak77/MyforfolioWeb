@@ -1,8 +1,11 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { AppleSpinner, AuthLoadingOverlay } from "../components/AppleLoader";
+import AppleFieldError from "../components/AppleFieldError";
 import ThemeToggle from "../components/ThemeToggle";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Register = () => {
   const [form, setForm] = useState({
@@ -17,8 +20,15 @@ const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [shakeKey, setShakeKey] = useState(0);
   const [authStatus, setAuthStatus] = useState("idle"); // "idle" | "loading" | "success"
   const loading = authStatus !== "idle";
+
+  const nameRef = useRef(null);
+  const emailRef = useRef(null);
+  const passwordRef = useRef(null);
+  const confirmRef = useRef(null);
 
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -43,29 +53,53 @@ const Register = () => {
       ...prev,
       [name]: value,
     }));
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: "" }));
+    }
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
 
-    if (form.password !== form.confirmPassword) {
-      setError("Passwords do not match.");
+    const nextErrors = {};
+    if (!form.name.trim()) {
+      nextErrors.name = "Enter your full name.";
+    }
+    if (!form.email.trim()) {
+      nextErrors.email = "Enter your email address.";
+    } else if (!EMAIL_RE.test(form.email.trim())) {
+      nextErrors.email = "Enter a valid email address.";
+    }
+    if (!form.password) {
+      nextErrors.password = "Create a password.";
+    } else if (form.password.length < 6) {
+      nextErrors.password = "Password must be at least 6 characters.";
+    }
+    if (!form.confirmPassword) {
+      nextErrors.confirmPassword = "Confirm your password.";
+    } else if (form.password !== form.confirmPassword) {
+      nextErrors.confirmPassword = "Passwords do not match.";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setShakeKey((k) => k + 1);
+      if (nextErrors.name) nameRef.current?.focus();
+      else if (nextErrors.email) emailRef.current?.focus();
+      else if (nextErrors.password) passwordRef.current?.focus();
+      else confirmRef.current?.focus();
       return;
     }
 
-    if (form.password.length < 6) {
-      setError("Password must be at least 6 characters.");
-      return;
-    }
-
+    setFieldErrors({});
     setAuthStatus("loading");
 
     try {
       await register({
-        name: form.name,
-        email: form.email,
-        phone: form.phone,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
         dob: form.dob || null,
         password: form.password,
       });
@@ -86,6 +120,11 @@ const Register = () => {
   const apiUrl = isLocalHost
     ? import.meta.env.VITE_API_URL || "http://localhost:5000/api"
     : "/api";
+
+  const hasIdentityError = Boolean(fieldErrors.name || fieldErrors.email);
+  const hasPasswordError = Boolean(
+    fieldErrors.password || fieldErrors.confirmPassword,
+  );
 
   const fieldShellClass =
     "rounded-2xl border border-[#d2d2d7] dark:border-white/[0.14] bg-white dark:bg-white/[0.03] focus-within:border-[#0071e3] dark:focus-within:border-[#2997ff] focus-within:ring-[3px] focus-within:ring-[#0071e3]/15 transition-all";
@@ -170,65 +209,101 @@ const Register = () => {
             </p>
           </div>
 
-          {/* Error Alert */}
+          {/* Server Error Alert */}
           {error && (
             <div
               role="alert"
-              className="mb-5 px-4 py-3 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/25 text-red-700 dark:text-red-300 text-[13px] font-medium flex items-center gap-2.5"
+              className="mb-5 px-4 py-3 rounded-2xl bg-[#fff5f5] dark:bg-[#ff453a]/10 border border-[#d70015]/25 dark:border-[#ff453a]/30 text-[#d70015] dark:text-[#ff453a] text-[13px] font-medium flex items-center gap-2.5"
             >
               <svg
                 className="w-4 h-4 flex-shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+                viewBox="0 0 20 20"
+                fill="currentColor"
               >
                 <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  fillRule="evenodd"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-4a.9.9 0 00-.9.9v3.6a.9.9 0 001.8 0V6.9A.9.9 0 0010 6zm0 8.2a1.1 1.1 0 100-2.2 1.1 1.1 0 000 2.2z"
+                  clipRule="evenodd"
                 />
               </svg>
               <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
             {/* Section 1: Identity (Connected Apple Stack) */}
-            <div className={`${fieldShellClass} overflow-hidden`}>
-              <div className="border-b border-[#e5e5ea] dark:border-white/[0.1]">
-                <label htmlFor="reg-name" className={fieldLabelClass}>
-                  Full Name
-                </label>
-                <input
-                  id="reg-name"
-                  type="text"
-                  name="name"
-                  autoComplete="name"
-                  value={form.name}
-                  onChange={handleChange}
-                  className={fieldInputClass}
-                  placeholder="Enter your full name"
-                  required
-                />
-              </div>
+            <div>
+              <div
+                key={hasIdentityError ? `id-err-${shakeKey}` : "id-ok"}
+                className={`rounded-2xl border overflow-hidden transition-all ${
+                  hasIdentityError
+                    ? "apple-field-shake border-[#d70015] dark:border-[#ff453a] focus-within:ring-[3px] focus-within:ring-[#d70015]/15"
+                    : "border-[#d2d2d7] dark:border-white/[0.14] bg-white dark:bg-white/[0.03] focus-within:border-[#0071e3] dark:focus-within:border-[#2997ff] focus-within:ring-[3px] focus-within:ring-[#0071e3]/15"
+                }`}
+              >
+                <div
+                  className={`border-b border-[#e5e5ea] dark:border-white/[0.1] transition-colors ${
+                    fieldErrors.name
+                      ? "bg-[#fff5f5] dark:bg-[#ff453a]/[0.07]"
+                      : "bg-white dark:bg-white/[0.03]"
+                  }`}
+                >
+                  <label
+                    htmlFor="reg-name"
+                    className={`block px-4 pt-2.5 text-[11px] font-medium ${
+                      fieldErrors.name
+                        ? "text-[#d70015] dark:text-[#ff453a]"
+                        : "text-[#6e6e73] dark:text-slate-400"
+                    }`}
+                  >
+                    Full Name
+                  </label>
+                  <input
+                    ref={nameRef}
+                    id="reg-name"
+                    type="text"
+                    name="name"
+                    autoComplete="name"
+                    aria-invalid={Boolean(fieldErrors.name)}
+                    value={form.name}
+                    onChange={handleChange}
+                    className={fieldInputClass}
+                    placeholder="Enter your full name"
+                  />
+                </div>
 
-              <div>
-                <label htmlFor="reg-email" className={fieldLabelClass}>
-                  Email Address
-                </label>
-                <input
-                  id="reg-email"
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  className={fieldInputClass}
-                  placeholder="name@example.com"
-                  required
-                />
+                <div
+                  className={`transition-colors ${
+                    fieldErrors.email
+                      ? "bg-[#fff5f5] dark:bg-[#ff453a]/[0.07]"
+                      : "bg-white dark:bg-white/[0.03]"
+                  }`}
+                >
+                  <label
+                    htmlFor="reg-email"
+                    className={`block px-4 pt-2.5 text-[11px] font-medium ${
+                      fieldErrors.email
+                        ? "text-[#d70015] dark:text-[#ff453a]"
+                        : "text-[#6e6e73] dark:text-slate-400"
+                    }`}
+                  >
+                    Email Address
+                  </label>
+                  <input
+                    ref={emailRef}
+                    id="reg-email"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    value={form.email}
+                    onChange={handleChange}
+                    className={fieldInputClass}
+                    placeholder="name@example.com"
+                  />
+                </div>
               </div>
+              <AppleFieldError message={fieldErrors.name || fieldErrors.email} />
             </div>
 
             {/* Section 2: Optional Contact & Birthday */}
@@ -265,28 +340,51 @@ const Register = () => {
             </div>
 
             {/* Section 3: Password + Live Apple Strength & Match Indicator */}
-            <div className="space-y-2.5">
-              <div className={`${fieldShellClass} overflow-hidden`}>
-                <div className="relative border-b border-[#e5e5ea] dark:border-white/[0.1]">
-                  <label htmlFor="reg-password" className={fieldLabelClass}>
+            <div className="space-y-2">
+              <div
+                key={hasPasswordError ? `pw-err-${shakeKey}` : "pw-ok"}
+                className={`rounded-2xl border overflow-hidden transition-all ${
+                  hasPasswordError
+                    ? "apple-field-shake border-[#d70015] dark:border-[#ff453a] focus-within:ring-[3px] focus-within:ring-[#d70015]/15"
+                    : "border-[#d2d2d7] dark:border-white/[0.14] bg-white dark:bg-white/[0.03] focus-within:border-[#0071e3] dark:focus-within:border-[#2997ff] focus-within:ring-[3px] focus-within:ring-[#0071e3]/15"
+                }`}
+              >
+                <div
+                  className={`relative border-b border-[#e5e5ea] dark:border-white/[0.1] transition-colors ${
+                    fieldErrors.password
+                      ? "bg-[#fff5f5] dark:bg-[#ff453a]/[0.07]"
+                      : "bg-white dark:bg-white/[0.03]"
+                  }`}
+                >
+                  <label
+                    htmlFor="reg-password"
+                    className={`block px-4 pt-2.5 text-[11px] font-medium ${
+                      fieldErrors.password
+                        ? "text-[#d70015] dark:text-[#ff453a]"
+                        : "text-[#6e6e73] dark:text-slate-400"
+                    }`}
+                  >
                     Password
                   </label>
                   <input
+                    ref={passwordRef}
                     id="reg-password"
                     type={showPassword ? "text" : "password"}
                     name="password"
                     autoComplete="new-password"
+                    aria-invalid={Boolean(fieldErrors.password)}
                     value={form.password}
                     onChange={handleChange}
                     className={`${fieldInputClass} pr-11`}
                     placeholder="At least 6 characters"
-                    required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     className="absolute right-3 bottom-2.5 p-1 rounded-lg text-[#6e6e73] dark:text-slate-400 hover:text-[#1d1d1f] dark:hover:text-white transition-colors"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                   >
                     {showPassword ? (
                       <svg
@@ -326,20 +424,34 @@ const Register = () => {
                   </button>
                 </div>
 
-                <div className="relative">
-                  <label htmlFor="reg-confirm" className={fieldLabelClass}>
+                <div
+                  className={`relative transition-colors ${
+                    fieldErrors.confirmPassword
+                      ? "bg-[#fff5f5] dark:bg-[#ff453a]/[0.07]"
+                      : "bg-white dark:bg-white/[0.03]"
+                  }`}
+                >
+                  <label
+                    htmlFor="reg-confirm"
+                    className={`block px-4 pt-2.5 text-[11px] font-medium ${
+                      fieldErrors.confirmPassword
+                        ? "text-[#d70015] dark:text-[#ff453a]"
+                        : "text-[#6e6e73] dark:text-slate-400"
+                    }`}
+                  >
                     Confirm Password
                   </label>
                   <input
+                    ref={confirmRef}
                     id="reg-confirm"
                     type={showConfirmPassword ? "text" : "password"}
                     name="confirmPassword"
                     autoComplete="new-password"
+                    aria-invalid={Boolean(fieldErrors.confirmPassword)}
                     value={form.confirmPassword}
                     onChange={handleChange}
                     className={`${fieldInputClass} pr-11`}
                     placeholder="Re-enter password"
-                    required
                   />
                   <button
                     type="button"
@@ -390,6 +502,10 @@ const Register = () => {
                 </div>
               </div>
 
+              <AppleFieldError
+                message={fieldErrors.password || fieldErrors.confirmPassword}
+              />
+
               {/* Subtle Apple Password Strength & Match Row */}
               {form.password.length > 0 && (
                 <div className="flex items-center justify-between gap-3 px-1">
@@ -418,7 +534,7 @@ const Register = () => {
                       className={`text-[11px] font-medium ${
                         passwordsMatch
                           ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-red-600 dark:text-red-400"
+                          : "text-[#d70015] dark:text-[#ff453a]"
                       }`}
                     >
                       {passwordsMatch ? "Passwords match ✓" : "Doesn't match"}
@@ -466,7 +582,11 @@ const Register = () => {
             href={`${apiUrl}/auth/google`}
             className="w-full h-[48px] px-4 rounded-2xl bg-[#f5f5f7] hover:bg-[#ebebf0] dark:bg-white/[0.06] dark:hover:bg-white/[0.11] border border-black/[0.07] dark:border-white/[0.12] text-[#1d1d1f] dark:text-[#f5f5f7] text-[14px] font-medium transition-colors flex items-center justify-center gap-2.5 active:scale-[0.99]"
           >
-            <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" aria-hidden="true">
+            <svg
+              className="w-[18px] h-[18px]"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
               <path
                 fill="#4285F4"
                 d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"

@@ -1,6 +1,15 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
+import { AppleSpinner } from "../components/AppleLoader";
+import AppleFieldError from "../components/AppleFieldError";
+import ThemeToggle from "../components/ThemeToggle";
+
+const STEPS = [
+  { id: "request", num: 1, label: "Account" },
+  { id: "verify", num: 2, label: "Verify" },
+  { id: "reset", num: 3, label: "Password" },
+];
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
@@ -16,17 +25,55 @@ const ForgotPassword = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [shakeKey, setShakeKey] = useState(0);
   const [resetLink, setResetLink] = useState(null);
+
+  const identifierRef = useRef(null);
+  const otpRefs = useRef([]);
+  const newPasswordRef = useRef(null);
+  const confirmPasswordRef = useRef(null);
+
+  const currentStepIndex = STEPS.findIndex((s) => s.id === step);
+
+  const passwordStrength = useMemo(() => {
+    const pw = newPassword;
+    if (!pw) return { level: 0, label: "" };
+    let score = 0;
+    if (pw.length >= 6) score += 1;
+    if (pw.length >= 10 || (/[A-Z]/.test(pw) && /[0-9]/.test(pw))) score += 1;
+    if (/[^A-Za-z0-9]/.test(pw) && pw.length >= 8) score += 1;
+    const labels = ["Too short", "Fair", "Good", "Strong"];
+    return { level: score, label: labels[score] };
+  }, [newPassword]);
+
+  const passwordsMatch =
+    confirmPassword.length > 0 && newPassword === confirmPassword;
+
+  const clearFieldError = (key) => {
+    if (fieldErrors[key]) {
+      setFieldErrors((prev) => ({ ...prev, [key]: "" }));
+    }
+  };
 
   const handleRequestOtp = async (e) => {
     e.preventDefault();
     setError("");
     setMessage("");
     setResetLink(null);
+
+    const cleanIdentifier = identifier.trim();
+    if (!cleanIdentifier) {
+      setFieldErrors({ identifier: "Enter your email or phone number." });
+      setShakeKey((k) => k + 1);
+      identifierRef.current?.focus();
+      return;
+    }
+
+    setFieldErrors({});
     setLoading(true);
 
     try {
-      const cleanIdentifier = identifier.trim();
       const { data } = await api.post("/auth/forgot-password", {
         identifier: cleanIdentifier,
         email: cleanIdentifier,
@@ -34,13 +81,14 @@ const ForgotPassword = () => {
 
       setMessage(
         data.message ||
-          "A 6-digit OTP verification code has been sent to your email."
+          "A 6-digit verification code has been sent to your email.",
       );
       if (data.resetLink) setResetLink(data.resetLink);
       setStep("verify");
+      window.setTimeout(() => otpRefs.current[0]?.focus(), 60);
     } catch (err) {
       setError(
-        err.response?.data?.message || "Failed to send OTP verification code."
+        err.response?.data?.message || "Failed to send verification code.",
       );
     } finally {
       setLoading(false);
@@ -50,6 +98,7 @@ const ForgotPassword = () => {
   const handleResendOtp = async () => {
     setError("");
     setMessage("");
+    setFieldErrors({});
     setLoading(true);
     try {
       const cleanIdentifier = identifier.trim();
@@ -59,15 +108,74 @@ const ForgotPassword = () => {
       });
       setOtp("");
       setMessage(
-        data.message || "A new 6-digit OTP code has been sent to your email."
+        data.message || "A new 6-digit verification code has been sent.",
       );
+      window.setTimeout(() => otpRefs.current[0]?.focus(), 60);
     } catch (err) {
       setError(
-        err.response?.data?.message || "Failed to resend OTP verification code."
+        err.response?.data?.message || "Failed to resend verification code.",
       );
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleOtpDigitChange = (index, rawVal) => {
+    const digits = rawVal.replace(/\D/g, "");
+    clearFieldError("otp");
+
+    if (!digits) {
+      const next = otp.padEnd(6, " ").split("");
+      next[index] = " ";
+      setOtp(next.join("").replace(/\s+$/, ""));
+      return;
+    }
+
+    // Handle full 6-digit paste or multi-digit autofill
+    if (digits.length > 1) {
+      const pasted = digits.slice(0, 6);
+      setOtp(pasted);
+      const focusIdx = Math.min(5, pasted.length);
+      otpRefs.current[focusIdx]?.focus();
+      return;
+    }
+
+    const chars = otp.padEnd(6, " ").split("");
+    chars[index] = digits[0];
+    const joined = chars.join("").replace(/\s/g, "").slice(0, 6);
+    setOtp(joined);
+    if (index < 5) {
+      otpRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index, e) => {
+    if (e.key === "Backspace") {
+      if (!otp[index] && index > 0) {
+        e.preventDefault();
+        const chars = otp.split("");
+        chars[index - 1] = "";
+        setOtp(chars.join(""));
+        otpRefs.current[index - 1]?.focus();
+      }
+    } else if (e.key === "ArrowLeft" && index > 0) {
+      e.preventDefault();
+      otpRefs.current[index - 1]?.focus();
+    } else if (e.key === "ArrowRight" && index < 5) {
+      e.preventDefault();
+      otpRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpPaste = (e) => {
+    const text = e.clipboardData?.getData("text") || "";
+    const digits = text.replace(/\D/g, "").slice(0, 6);
+    if (!digits) return;
+    e.preventDefault();
+    clearFieldError("otp");
+    setOtp(digits);
+    const focusIdx = Math.min(5, digits.length);
+    otpRefs.current[focusIdx]?.focus();
   };
 
   const handleVerifyOtp = async (e) => {
@@ -77,10 +185,14 @@ const ForgotPassword = () => {
 
     const cleanOtp = otp.replace(/\D/g, "").slice(0, 6);
     if (cleanOtp.length !== 6) {
-      setError("Please enter the 6-digit OTP code from your email.");
+      setFieldErrors({ otp: "Enter the complete 6-digit verification code." });
+      setShakeKey((k) => k + 1);
+      const firstEmpty = Math.min(5, cleanOtp.length);
+      otpRefs.current[firstEmpty]?.focus();
       return;
     }
 
+    setFieldErrors({});
     setLoading(true);
     try {
       const cleanIdentifier = identifier.trim();
@@ -90,11 +202,12 @@ const ForgotPassword = () => {
         otp: cleanOtp,
       });
       setOtp(cleanOtp);
-      setMessage(data.message || "OTP verified! Set your new password below.");
+      setMessage(data.message || "Code verified. Choose a new password below.");
       setStep("reset");
+      window.setTimeout(() => newPasswordRef.current?.focus(), 60);
     } catch (err) {
       setError(
-        err.response?.data?.message || "Invalid or expired OTP code."
+        err.response?.data?.message || "Invalid or expired verification code.",
       );
     } finally {
       setLoading(false);
@@ -106,16 +219,28 @@ const ForgotPassword = () => {
     setError("");
     setMessage("");
 
-    if (newPassword.length < 6) {
-      setError("Password must be at least 6 characters");
+    const nextErrors = {};
+    if (!newPassword) {
+      nextErrors.newPassword = "Enter a new password.";
+    } else if (newPassword.length < 6) {
+      nextErrors.newPassword = "Password must be at least 6 characters.";
+    }
+
+    if (!confirmPassword) {
+      nextErrors.confirmPassword = "Confirm your new password.";
+    } else if (newPassword !== confirmPassword) {
+      nextErrors.confirmPassword = "Passwords do not match.";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setShakeKey((k) => k + 1);
+      if (nextErrors.newPassword) newPasswordRef.current?.focus();
+      else confirmPasswordRef.current?.focus();
       return;
     }
 
-    if (newPassword !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
-
+    setFieldErrors({});
     setLoading(true);
     try {
       const cleanIdentifier = identifier.trim();
@@ -126,12 +251,13 @@ const ForgotPassword = () => {
         newPassword,
       });
       setMessage(
-        data.message || "Password reset successfully! Redirecting to login..."
+        data.message || "Password updated. Redirecting you to Sign In…",
       );
-      setTimeout(() => navigate("/login"), 1600);
+      window.setTimeout(() => navigate("/login"), 1500);
     } catch (err) {
       setError(
-        err.response?.data?.message || "Failed to update password. Please try again."
+        err.response?.data?.message ||
+          "Failed to update password. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -139,282 +265,457 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden selection:bg-blue-600 selection:text-white">
-      {/* Ambient Glow Effects */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none" />
-
-      {/* Back Link */}
-      <div className="w-full max-w-md mb-6 z-10">
-        <Link
-          to="/login"
-          className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-blue-400 transition-colors font-medium"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Back to Login
-        </Link>
-      </div>
-
-      {/* Card */}
-      <div className="w-full max-w-md bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-3xl p-8 shadow-2xl relative z-10">
-        {/* Step Indicator */}
-        <div className="flex items-center justify-center gap-2 mb-6">
-          {[
-            { id: "request", label: "1. Email" },
-            { id: "verify", label: "2. OTP" },
-            { id: "reset", label: "3. Password" },
-          ].map((item) => {
-            const active = step === item.id;
-            return (
-              <span
-                key={item.id}
-                className={`px-3 py-1 rounded-full text-[11px] font-bold transition-all ${
-                  active
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-500/30"
-                    : "bg-slate-800/80 text-slate-400"
-                }`}
-              >
-                {item.label}
-              </span>
-            );
-          })}
-        </div>
-
-        {/* Header */}
-        <div className="text-center mb-7">
-          <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-500/25">
-            <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div className="min-h-[100dvh] bg-[#fafafa] dark:bg-[#070b14] text-[#1d1d1f] dark:text-[#f5f5f7] flex flex-col pt-safe-top pb-safe-bottom selection:bg-[#0071e3] selection:text-white">
+      {/* Minimal Apple Account Top Bar */}
+      <header className="sticky top-0 z-20 h-14 px-4 sm:px-8 border-b border-black/[0.06] dark:border-white/[0.08] bg-[#fafafa]/90 dark:bg-[#070b14]/90 backdrop-blur-md">
+        <div className="max-w-5xl mx-auto h-full flex items-center justify-between gap-3">
+          <Link
+            to="/login"
+            className="inline-flex items-center gap-1.5 text-[13px] sm:text-sm font-medium text-[#1d1d1f] dark:text-[#f5f5f7] hover:text-[#0071e3] dark:hover:text-[#2997ff] transition-colors"
+          >
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth={2}
-                d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"
+                d="M15 19l-7-7 7-7"
               />
             </svg>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            {step === "request"
-              ? "Forgot Password?"
-              : step === "verify"
-                ? "Verify OTP Code"
-                : "Set New Password"}
-          </h1>
-          <p className="text-slate-400 text-sm mt-1.5 leading-relaxed">
-            {step === "request"
-              ? "Enter your registered email or phone to receive a 6-digit OTP code"
-              : step === "verify"
-                ? `Enter the 6-digit OTP code sent to your email (${identifier})`
-                : "Create a strong new password for your account"}
-          </p>
-        </div>
+            <span>Sign In</span>
+          </Link>
 
-        {/* Success Alert */}
-        {message && (
-          <div className="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm space-y-3">
-            <div className="flex items-center gap-2 font-medium">
-              <span>✓</span>
-              <span>{message}</span>
+          <ThemeToggle size="sm" />
+        </div>
+      </header>
+
+      {/* Main Centered Apple Sheet */}
+      <main className="flex-1 flex items-center justify-center px-4 py-10 sm:py-16">
+        <div className="w-full max-w-[440px] relative rounded-[28px] bg-white dark:bg-[#0e121b] border border-black/[0.08] dark:border-white/[0.1] shadow-[0_24px_70px_-24px_rgba(0,0,0,0.14)] dark:shadow-[0_28px_80px_-24px_rgba(0,0,0,0.72)] p-7 sm:p-10">
+          {/* Minimal Apple Step Indicator */}
+          <div className="flex items-center justify-center gap-1.5 mb-7">
+            {STEPS.map((item, idx) => {
+              const isActive = idx === currentStepIndex;
+              const isDone = idx < currentStepIndex;
+              return (
+                <div key={item.id} className="flex items-center gap-1.5">
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors ${
+                      isActive
+                        ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                        : isDone
+                          ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                          : "bg-black/[0.05] dark:bg-white/[0.07] text-[#6e6e73] dark:text-slate-400"
+                    }`}
+                  >
+                    {isDone ? (
+                      <svg
+                        className="w-3 h-3"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    ) : (
+                      <span>{item.num}.</span>
+                    )}
+                    <span>{item.label}</span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Minimal Apple Header */}
+          <div className="text-center mb-7">
+            <div className="w-12 h-12 mx-auto mb-4 rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.07] border border-black/[0.06] dark:border-white/[0.09] flex items-center justify-center text-[#1d1d1f] dark:text-white">
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.85}
+                  d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"
+                />
+              </svg>
             </div>
-            {resetLink && (
-              <div className="pt-2 border-t border-emerald-500/20">
+            <h1 className="text-[26px] sm:text-[29px] font-semibold tracking-[-0.025em] leading-tight text-[#1d1d1f] dark:text-[#f5f5f7]">
+              {step === "request"
+                ? "Reset Password"
+                : step === "verify"
+                  ? "Enter Verification Code"
+                  : "Create New Password"}
+            </h1>
+            <p className="text-[14px] text-[#6e6e73] dark:text-slate-400 mt-1.5 leading-relaxed">
+              {step === "request"
+                ? "Enter your registered email or phone number to receive a 6-digit code."
+                : step === "verify"
+                  ? `We sent a 6-digit code to ${identifier}.`
+                  : "Choose a new password with at least 6 characters."}
+            </p>
+          </div>
+
+          {/* Success Alert */}
+          {message && (
+            <div className="mb-5 px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[13px] font-medium space-y-2.5">
+              <div className="flex items-center gap-2">
+                <svg
+                  className="w-4 h-4 flex-shrink-0"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                <span>{message}</span>
+              </div>
+              {resetLink && (
                 <a
                   href={resetLink}
-                  className="block w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl text-center shadow-md transition-all"
+                  className="block w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-center text-xs font-semibold transition-colors"
                 >
-                  Open Reset Link &rarr;
+                  Open Reset Link ›
                 </a>
-              </div>
-            )}
-          </div>
-        )}
+              )}
+            </div>
+          )}
 
-        {/* Error Alert */}
-        {error && (
-          <div className="mb-6 p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-2.5">
-            <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-            <span>{error}</span>
-          </div>
-        )}
+          {/* Server Error Alert */}
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 px-4 py-3 rounded-2xl bg-[#fff5f5] dark:bg-[#ff453a]/10 border border-[#d70015]/25 dark:border-[#ff453a]/30 text-[#d70015] dark:text-[#ff453a] text-[13px] font-medium flex items-center gap-2.5"
+            >
+              <svg
+                className="w-4 h-4 flex-shrink-0"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-4a.9.9 0 00-.9.9v3.6a.9.9 0 001.8 0V6.9A.9.9 0 0010 6zm0 8.2a1.1 1.1 0 100-2.2 1.1 1.1 0 000 2.2z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              <span>{error}</span>
+            </div>
+          )}
 
-        {/* Step 1: Request OTP */}
-        {step === "request" && (
-          <form onSubmit={handleRequestOtp} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                Email or Phone Number
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"
-                    />
-                  </svg>
+          {/* Step 1: Request OTP */}
+          {step === "request" && (
+            <form onSubmit={handleRequestOtp} noValidate className="space-y-4">
+              <div>
+                <div
+                  key={fieldErrors.identifier ? `id-err-${shakeKey}` : "id-ok"}
+                  className={`rounded-2xl border transition-all ${
+                    fieldErrors.identifier
+                      ? "apple-field-shake border-[#d70015] dark:border-[#ff453a] bg-[#fff5f5] dark:bg-[#ff453a]/[0.07] focus-within:ring-[3px] focus-within:ring-[#d70015]/15"
+                      : "border-[#d2d2d7] dark:border-white/[0.14] bg-white dark:bg-white/[0.03] focus-within:border-[#0071e3] dark:focus-within:border-[#2997ff] focus-within:ring-[3px] focus-within:ring-[#0071e3]/15"
+                  }`}
+                >
+                  <label
+                    htmlFor="forgot-identifier"
+                    className={`block px-4 pt-2.5 text-[11px] font-medium ${
+                      fieldErrors.identifier
+                        ? "text-[#d70015] dark:text-[#ff453a]"
+                        : "text-[#6e6e73] dark:text-slate-400"
+                    }`}
+                  >
+                    Email or Phone
+                  </label>
+                  <input
+                    ref={identifierRef}
+                    id="forgot-identifier"
+                    type="text"
+                    autoComplete="username"
+                    aria-invalid={Boolean(fieldErrors.identifier)}
+                    aria-describedby={
+                      fieldErrors.identifier ? "forgot-id-error" : undefined
+                    }
+                    value={identifier}
+                    onChange={(e) => {
+                      setIdentifier(e.target.value);
+                      clearFieldError("identifier");
+                    }}
+                    className="w-full px-4 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-[15px] focus:outline-none"
+                    placeholder="name@example.com"
+                  />
                 </div>
-                <input
-                  type="text"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  className="w-full pl-11 pr-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                  placeholder="Enter email or phone"
-                  required
+                <AppleFieldError
+                  id="forgot-id-error"
+                  message={fieldErrors.identifier}
                 />
               </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white font-semibold shadow-lg shadow-blue-500/25 hover:from-blue-500 hover:to-purple-500 hover:shadow-blue-500/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 transition-all duration-200 flex items-center justify-center gap-2 mt-2"
-            >
-              {loading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Sending OTP Code...</span>
-                </>
-              ) : (
-                <span>Send OTP Verification Code</span>
-              )}
-            </button>
-          </form>
-        )}
-
-        {/* Step 2: Verify 6-Digit OTP */}
-        {step === "verify" && (
-          <form onSubmit={handleVerifyOtp} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                6-Digit OTP Code
-              </label>
-              <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                className="w-full py-3.5 px-4 bg-slate-950/70 border border-slate-700 rounded-xl text-center text-2xl font-mono font-extrabold tracking-[0.5em] text-sky-400 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-                placeholder="000000"
-                required
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading || otp.length !== 6}
-              className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white font-semibold shadow-lg shadow-blue-500/25 hover:from-blue-500 hover:to-purple-500 disabled:opacity-60 transition-all duration-200 flex items-center justify-center gap-2"
-            >
-              {loading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Verifying OTP...</span>
-                </>
-              ) : (
-                <span>Verify OTP Code</span>
-              )}
-            </button>
-
-            <div className="flex items-center justify-between text-xs pt-2">
               <button
-                type="button"
-                onClick={() => {
-                  setStep("request");
-                  setError("");
-                  setMessage("");
-                }}
-                className="text-slate-400 hover:text-white transition-colors"
-              >
-                &larr; Change Email/Phone
-              </button>
-              <button
-                type="button"
-                onClick={handleResendOtp}
+                type="submit"
                 disabled={loading}
-                className="text-blue-400 hover:text-blue-300 font-semibold transition-colors disabled:opacity-50"
+                className="w-full h-[50px] px-6 rounded-2xl bg-[#0071e3] hover:bg-[#0077ed] active:scale-[0.99] text-white text-[15px] font-medium tracking-[-0.01em] disabled:opacity-70 transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer"
               >
-                Resend OTP
+                {loading ? (
+                  <>
+                    <AppleSpinner size={18} className="text-white" />
+                    <span>Sending Code…</span>
+                  </>
+                ) : (
+                  <span>Send Verification Code</span>
+                )}
               </button>
-            </div>
-          </form>
-        )}
+            </form>
+          )}
 
-        {/* Step 3: Set New Password */}
-        {step === "reset" && (
-          <form onSubmit={handleResetPassword} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                New Password
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full px-4 pr-14 py-3 bg-slate-950/60 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
-                  placeholder="Min. 6 characters"
-                  required
-                />
+          {/* Step 2: 6-Digit iOS-Style OTP Boxes */}
+          {step === "verify" && (
+            <form onSubmit={handleVerifyOtp} noValidate className="space-y-5">
+              <div>
+                <div
+                  key={fieldErrors.otp ? `otp-err-${shakeKey}` : "otp-ok"}
+                  onPaste={handleOtpPaste}
+                  className={`grid grid-cols-6 gap-2 sm:gap-2.5 ${
+                    fieldErrors.otp ? "apple-field-shake" : ""
+                  }`}
+                >
+                  {[0, 1, 2, 3, 4, 5].map((idx) => (
+                    <input
+                      key={idx}
+                      ref={(el) => {
+                        otpRefs.current[idx] = el;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete={idx === 0 ? "one-time-code" : "off"}
+                      maxLength={idx === 0 ? 6 : 1}
+                      aria-label={`Verification digit ${idx + 1}`}
+                      value={otp[idx] || ""}
+                      onChange={(e) =>
+                        handleOtpDigitChange(idx, e.target.value)
+                      }
+                      onKeyDown={(e) => handleOtpKeyDown(idx, e)}
+                      className={`h-12 sm:h-14 w-full rounded-2xl border text-center text-xl sm:text-2xl font-semibold tabular-nums bg-white dark:bg-white/[0.04] text-[#1d1d1f] dark:text-white focus:outline-none transition-all ${
+                        fieldErrors.otp
+                          ? "border-[#d70015] dark:border-[#ff453a] bg-[#fff5f5] dark:bg-[#ff453a]/[0.07]"
+                          : otp[idx]
+                            ? "border-[#0071e3] dark:border-[#2997ff] ring-1 ring-[#0071e3]/20"
+                            : "border-[#d2d2d7] dark:border-white/[0.14] focus:border-[#0071e3] dark:focus:border-[#2997ff] focus:ring-[3px] focus:ring-[#0071e3]/15"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <AppleFieldError message={fieldErrors.otp} />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full h-[50px] px-6 rounded-2xl bg-[#0071e3] hover:bg-[#0077ed] active:scale-[0.99] text-white text-[15px] font-medium tracking-[-0.01em] disabled:opacity-70 transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer"
+              >
+                {loading ? (
+                  <>
+                    <AppleSpinner size={18} className="text-white" />
+                    <span>Verifying…</span>
+                  </>
+                ) : (
+                  <span>Verify Code</span>
+                )}
+              </button>
+
+              <div className="flex items-center justify-between text-[13px] pt-1">
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 text-xs font-semibold text-slate-400 hover:text-white"
+                  onClick={() => {
+                    setStep("request");
+                    setError("");
+                    setMessage("");
+                    setFieldErrors({});
+                  }}
+                  className="text-[#6e6e73] dark:text-slate-400 hover:text-[#1d1d1f] dark:hover:text-white transition-colors font-medium"
                 >
-                  {showPassword ? "Hide" : "Show"}
+                  ‹ Change account
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResendOtp}
+                  disabled={loading}
+                  className="text-[#0066cc] dark:text-[#2997ff] hover:underline font-medium disabled:opacity-50"
+                >
+                  Resend code
                 </button>
               </div>
-            </div>
+            </form>
+          )}
 
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                Confirm New Password
-              </label>
-              <input
-                type={showPassword ? "text" : "password"}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
-                placeholder="Repeat new password"
-                required
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 text-white font-semibold shadow-lg shadow-emerald-500/25 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-60 transition-all duration-200 flex items-center justify-center gap-2"
+          {/* Step 3: Set New Password */}
+          {step === "reset" && (
+            <form
+              onSubmit={handleResetPassword}
+              noValidate
+              className="space-y-4"
             >
-              {loading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Updating Password...</span>
-                </>
-              ) : (
-                <span>Set New Password</span>
-              )}
-            </button>
-          </form>
-        )}
+              <div>
+                <div
+                  key={
+                    fieldErrors.newPassword || fieldErrors.confirmPassword
+                      ? `pw-err-${shakeKey}`
+                      : "pw-ok"
+                  }
+                  className={`rounded-2xl border overflow-hidden transition-all ${
+                    fieldErrors.newPassword || fieldErrors.confirmPassword
+                      ? "apple-field-shake border-[#d70015] dark:border-[#ff453a] bg-[#fff5f5] dark:bg-[#ff453a]/[0.07]"
+                      : "border-[#d2d2d7] dark:border-white/[0.14] bg-white dark:bg-white/[0.03] focus-within:border-[#0071e3] dark:focus-within:border-[#2997ff] focus-within:ring-[3px] focus-within:ring-[#0071e3]/15"
+                  }`}
+                >
+                  <div className="relative border-b border-[#e5e5ea] dark:border-white/[0.1]">
+                    <label
+                      htmlFor="forgot-new-password"
+                      className={`block px-4 pt-2.5 text-[11px] font-medium ${
+                        fieldErrors.newPassword
+                          ? "text-[#d70015] dark:text-[#ff453a]"
+                          : "text-[#6e6e73] dark:text-slate-400"
+                      }`}
+                    >
+                      New Password
+                    </label>
+                    <input
+                      ref={newPasswordRef}
+                      id="forgot-new-password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="new-password"
+                      value={newPassword}
+                      onChange={(e) => {
+                        setNewPassword(e.target.value);
+                        clearFieldError("newPassword");
+                      }}
+                      className="w-full pl-4 pr-14 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-[15px] focus:outline-none"
+                      placeholder="At least 6 characters"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-3 bottom-2.5 px-1.5 py-0.5 text-xs font-medium text-[#0066cc] dark:text-[#2997ff] hover:underline"
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
 
-        {/* Footer */}
-        <p className="mt-8 text-center text-sm text-slate-400">
-          Remember your password?{" "}
-          <Link to="/login" className="text-blue-400 font-semibold hover:text-blue-300 transition-colors">
-            Sign In
-          </Link>
-        </p>
-      </div>
+                  <div>
+                    <label
+                      htmlFor="forgot-confirm-password"
+                      className={`block px-4 pt-2.5 text-[11px] font-medium ${
+                        fieldErrors.confirmPassword
+                          ? "text-[#d70015] dark:text-[#ff453a]"
+                          : "text-[#6e6e73] dark:text-slate-400"
+                      }`}
+                    >
+                      Confirm New Password
+                    </label>
+                    <input
+                      ref={confirmPasswordRef}
+                      id="forgot-confirm-password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="new-password"
+                      value={confirmPassword}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        clearFieldError("confirmPassword");
+                      }}
+                      className="w-full px-4 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-[15px] focus:outline-none"
+                      placeholder="Re-enter new password"
+                    />
+                  </div>
+                </div>
+
+                <AppleFieldError
+                  message={
+                    fieldErrors.newPassword || fieldErrors.confirmPassword
+                  }
+                />
+
+                {newPassword.length > 0 && (
+                  <div className="flex items-center justify-between gap-3 px-1 mt-2">
+                    <div className="flex items-center gap-1.5 flex-1">
+                      {[1, 2, 3].map((bar) => (
+                        <span
+                          key={bar}
+                          className={`h-1 flex-1 rounded-full transition-colors duration-200 ${
+                            passwordStrength.level >= bar
+                              ? passwordStrength.level === 1
+                                ? "bg-amber-500"
+                                : passwordStrength.level === 2
+                                  ? "bg-[#0071e3]"
+                                  : "bg-emerald-500"
+                              : "bg-black/10 dark:bg-white/10"
+                          }`}
+                        />
+                      ))}
+                      <span className="ml-1.5 text-[11px] font-medium text-[#6e6e73] dark:text-slate-400">
+                        {passwordStrength.label}
+                      </span>
+                    </div>
+
+                    {confirmPassword.length > 0 && (
+                      <span
+                        className={`text-[11px] font-medium ${
+                          passwordsMatch
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-[#d70015] dark:text-[#ff453a]"
+                        }`}
+                      >
+                        {passwordsMatch ? "Matches ✓" : "Doesn't match"}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full h-[50px] px-6 rounded-2xl bg-[#0071e3] hover:bg-[#0077ed] active:scale-[0.99] text-white text-[15px] font-medium tracking-[-0.01em] disabled:opacity-70 transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer"
+              >
+                {loading ? (
+                  <>
+                    <AppleSpinner size={18} className="text-white" />
+                    <span>Updating Password…</span>
+                  </>
+                ) : (
+                  <span>Update Password</span>
+                )}
+              </button>
+            </form>
+          )}
+
+          {/* Footer Link */}
+          <p className="mt-7 text-center text-[13px] text-[#6e6e73] dark:text-slate-400">
+            Remember your password?{" "}
+            <Link
+              to="/login"
+              className="text-[#0066cc] dark:text-[#2997ff] font-medium hover:underline inline-flex items-center gap-0.5"
+            >
+              <span>Sign in</span>
+              <span aria-hidden="true" className="text-base leading-none">
+                ›
+              </span>
+            </Link>
+          </p>
+        </div>
+      </main>
     </div>
   );
 };

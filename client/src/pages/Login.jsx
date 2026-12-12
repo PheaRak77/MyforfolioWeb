@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { AppleSpinner, AuthLoadingOverlay } from "../components/AppleLoader";
+import AppleFieldError from "../components/AppleFieldError";
 import ThemeToggle from "../components/ThemeToggle";
 
 const Login = () => {
@@ -9,8 +10,13 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [shakeKey, setShakeKey] = useState(0);
   const [authStatus, setAuthStatus] = useState("idle"); // "idle" | "loading" | "success"
   const loading = authStatus !== "idle";
+
+  const identifierRef = useRef(null);
+  const passwordRef = useRef(null);
 
   const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
@@ -21,13 +27,37 @@ const Login = () => {
     }
   }, [isAuthenticated, user, navigate, authStatus]);
 
+  const clearFieldError = (key) => {
+    if (fieldErrors[key]) {
+      setFieldErrors((prev) => ({ ...prev, [key]: "" }));
+    }
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
+
+    const nextErrors = {};
+    if (!identifier.trim()) {
+      nextErrors.identifier = "Enter your email or phone number.";
+    }
+    if (!password) {
+      nextErrors.password = "Enter your password.";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setShakeKey((k) => k + 1);
+      if (nextErrors.identifier) identifierRef.current?.focus();
+      else passwordRef.current?.focus();
+      return;
+    }
+
+    setFieldErrors({});
     setAuthStatus("loading");
 
     try {
-      const data = await login(identifier, password);
+      const data = await login(identifier.trim(), password);
       setAuthStatus("success");
       window.setTimeout(() => {
         navigate(data.user?.role === "admin" ? "/dashboard" : "/");
@@ -48,6 +78,8 @@ const Login = () => {
   const apiUrl = isLocalHost
     ? import.meta.env.VITE_API_URL || "http://localhost:5000/api"
     : "/api";
+
+  const hasStackError = Boolean(fieldErrors.identifier || fieldErrors.password);
 
   return (
     <div className="min-h-[100dvh] bg-[#fafafa] dark:bg-[#070b14] text-[#1d1d1f] dark:text-[#f5f5f7] flex flex-col pt-safe-top pb-safe-bottom selection:bg-[#0071e3] selection:text-white">
@@ -122,113 +154,154 @@ const Login = () => {
             </h1>
           </div>
 
-          {/* Error Banner */}
+          {/* Server Error Banner */}
           {error && (
             <div
               role="alert"
-              className="mb-5 px-4 py-3 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/25 text-red-700 dark:text-red-300 text-[13px] font-medium flex items-center gap-2.5"
+              className="mb-5 px-4 py-3 rounded-2xl bg-[#fff5f5] dark:bg-[#ff453a]/10 border border-[#d70015]/25 dark:border-[#ff453a]/30 text-[#d70015] dark:text-[#ff453a] text-[13px] font-medium flex items-center gap-2.5"
             >
               <svg
                 className="w-4 h-4 flex-shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+                viewBox="0 0 20 20"
+                fill="currentColor"
               >
                 <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  fillRule="evenodd"
+                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-4a.9.9 0 00-.9.9v3.6a.9.9 0 001.8 0V6.9A.9.9 0 0010 6zm0 8.2a1.1 1.1 0 100-2.2 1.1 1.1 0 000 2.2z"
+                  clipRule="evenodd"
                 />
               </svg>
               <span>{error}</span>
             </div>
           )}
 
-          {/* Apple-Style Stacked Input Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="rounded-2xl border border-[#d2d2d7] dark:border-white/[0.14] bg-white dark:bg-white/[0.03] overflow-hidden focus-within:border-[#0071e3] dark:focus-within:border-[#2997ff] focus-within:ring-[3px] focus-within:ring-[#0071e3]/15 transition-all">
-              {/* Email or Phone */}
-              <div className="relative border-b border-[#e5e5ea] dark:border-white/[0.1]">
-                <label
-                  htmlFor="login-identifier"
-                  className="block px-4 pt-2.5 text-[11px] font-medium text-[#6e6e73] dark:text-slate-400"
+          {/* Apple-Style Stacked Input Form (Custom Apple Validation) */}
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <div>
+              <div
+                key={hasStackError ? `login-err-${shakeKey}` : "login-ok"}
+                className={`rounded-2xl border overflow-hidden transition-all ${
+                  hasStackError
+                    ? "apple-field-shake border-[#d70015] dark:border-[#ff453a] focus-within:ring-[3px] focus-within:ring-[#d70015]/15"
+                    : "border-[#d2d2d7] dark:border-white/[0.14] bg-white dark:bg-white/[0.03] focus-within:border-[#0071e3] dark:focus-within:border-[#2997ff] focus-within:ring-[3px] focus-within:ring-[#0071e3]/15"
+                }`}
+              >
+                {/* Email or Phone */}
+                <div
+                  className={`relative border-b border-[#e5e5ea] dark:border-white/[0.1] transition-colors ${
+                    fieldErrors.identifier
+                      ? "bg-[#fff5f5] dark:bg-[#ff453a]/[0.07]"
+                      : "bg-white dark:bg-white/[0.03]"
+                  }`}
                 >
-                  Email or Phone
-                </label>
-                <input
-                  id="login-identifier"
-                  type="text"
-                  autoComplete="username"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  className="w-full px-4 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-[15px] focus:outline-none"
-                  placeholder="name@example.com"
-                  required
-                />
+                  <label
+                    htmlFor="login-identifier"
+                    className={`block px-4 pt-2.5 text-[11px] font-medium ${
+                      fieldErrors.identifier
+                        ? "text-[#d70015] dark:text-[#ff453a]"
+                        : "text-[#6e6e73] dark:text-slate-400"
+                    }`}
+                  >
+                    Email or Phone
+                  </label>
+                  <input
+                    ref={identifierRef}
+                    id="login-identifier"
+                    type="text"
+                    autoComplete="username"
+                    aria-invalid={Boolean(fieldErrors.identifier)}
+                    value={identifier}
+                    onChange={(e) => {
+                      setIdentifier(e.target.value);
+                      clearFieldError("identifier");
+                    }}
+                    className="w-full px-4 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-[15px] focus:outline-none"
+                    placeholder="name@example.com"
+                  />
+                </div>
+
+                {/* Password */}
+                <div
+                  className={`relative transition-colors ${
+                    fieldErrors.password
+                      ? "bg-[#fff5f5] dark:bg-[#ff453a]/[0.07]"
+                      : "bg-white dark:bg-white/[0.03]"
+                  }`}
+                >
+                  <label
+                    htmlFor="login-password"
+                    className={`block px-4 pt-2.5 text-[11px] font-medium ${
+                      fieldErrors.password
+                        ? "text-[#d70015] dark:text-[#ff453a]"
+                        : "text-[#6e6e73] dark:text-slate-400"
+                    }`}
+                  >
+                    Password
+                  </label>
+                  <input
+                    ref={passwordRef}
+                    id="login-password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    aria-invalid={Boolean(fieldErrors.password)}
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      clearFieldError("password");
+                    }}
+                    className="w-full pl-4 pr-11 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-[15px] focus:outline-none"
+                    placeholder="Enter password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3 bottom-2.5 p-1 rounded-lg text-[#6e6e73] dark:text-slate-400 hover:text-[#1d1d1f] dark:hover:text-white transition-colors"
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                  >
+                    {showPassword ? (
+                      <svg
+                        className="w-[18px] h-[18px]"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1.85}
+                          d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
+                        />
+                      </svg>
+                    ) : (
+                      <svg
+                        className="w-[18px] h-[18px]"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1.85}
+                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                        />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1.85}
+                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                        />
+                      </svg>
+                    )}
+                  </button>
+                </div>
               </div>
 
-              {/* Password */}
-              <div className="relative">
-                <label
-                  htmlFor="login-password"
-                  className="block px-4 pt-2.5 text-[11px] font-medium text-[#6e6e73] dark:text-slate-400"
-                >
-                  Password
-                </label>
-                <input
-                  id="login-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-4 pr-11 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-[15px] focus:outline-none"
-                  placeholder="Enter password"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 bottom-2.5 p-1 rounded-lg text-[#6e6e73] dark:text-slate-400 hover:text-[#1d1d1f] dark:hover:text-white transition-colors"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? (
-                    <svg
-                      className="w-[18px] h-[18px]"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.85}
-                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"
-                      />
-                    </svg>
-                  ) : (
-                    <svg
-                      className="w-[18px] h-[18px]"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.85}
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                      />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.85}
-                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                      />
-                    </svg>
-                  )}
-                </button>
-              </div>
+              <AppleFieldError
+                message={fieldErrors.identifier || fieldErrors.password}
+              />
             </div>
 
             {/* Apple Blue Primary Action */}
@@ -280,7 +353,11 @@ const Login = () => {
             href={`${apiUrl}/auth/google`}
             className="w-full h-[48px] px-4 rounded-2xl bg-[#f5f5f7] hover:bg-[#ebebf0] dark:bg-white/[0.06] dark:hover:bg-white/[0.11] border border-black/[0.07] dark:border-white/[0.12] text-[#1d1d1f] dark:text-[#f5f5f7] text-[14px] font-medium transition-colors flex items-center justify-center gap-2.5 active:scale-[0.99]"
           >
-            <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" aria-hidden="true">
+            <svg
+              className="w-[18px] h-[18px]"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
               <path
                 fill="#4285F4"
                 d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"
