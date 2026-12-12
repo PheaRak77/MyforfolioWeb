@@ -1454,55 +1454,54 @@ html {
 }
 
 /* =====================================================
-   FULL-WIDTH SEAMLESS LOGO LOOP (GPU-COMPOSITED)
+   3D BENDING MARQUEE RIBBON (GPU-COMPOSITED)
    ===================================================== */
-@keyframes logo-loop-scroll {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-33.333333%, 0, 0);
-  }
-}
-
-.logo-loop-section {
+.bending-marquee-section {
   contain: layout paint;
 }
 
-.logo-loop-mask {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 8%,
-    black 92%,
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 8%,
-    black 92%,
-    transparent
-  );
+.bending-marquee-stage {
+  perspective: 460px;
+  perspective-origin: 50% 50%;
 }
 
-.logo-loop-track {
-  animation: logo-loop-scroll 28s linear infinite;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
+@media (min-width: 640px) {
+  .bending-marquee-stage {
+    perspective: 780px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bending-marquee-stage {
+    perspective: 1040px;
+  }
+}
+
+.bending-marquee-ribbon {
+  transform-style: preserve-3d;
+}
+
+.bending-marquee-wing,
+.bending-marquee-center {
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
 }
 
-@media (hover: hover) {
-  .logo-loop-mask:hover .logo-loop-track {
-    animation-play-state: paused;
-  }
+.bending-marquee-wing-left {
+  transform-origin: right center;
+  transform: rotateY(26deg);
+  margin-right: -0.5px;
 }
 
-@media (max-width: 640px) {
-  .logo-loop-track {
-    animation-duration: 20s;
-  }
+.bending-marquee-center {
+  transform: translate3d(0, 0, 0);
+}
+
+.bending-marquee-wing-right {
+  transform-origin: left center;
+  transform: rotateY(-26deg);
+  margin-left: -0.5px;
 }
 
 /* =====================================================
