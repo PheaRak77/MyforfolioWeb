@@ -51,52 +51,6 @@ textarea,
   touch-action: manipulation;
 }
 
-/* =====================================================
-   VIEW TRANSITION API (Zero-CSSOM GPU Compositor Reveal)
-   Static pseudo-element rules — animated purely via WAAPI
-   so WebKit/iOS Safari never re-parses CSSOM on theme tap.
-   ===================================================== */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-::view-transition-old(root) {
-  z-index: 1;
-}
-::view-transition-new(root) {
-  z-index: 9999;
-}
-html.theme-vt-collapse::view-transition-old(root) {
-  z-index: 9999;
-}
-html.theme-vt-collapse::view-transition-new(root) {
-  z-index: 1;
-}
-
-/* Lightweight 200ms theme crossfade fallback for browsers without View Transitions
-   Only transitions primary surfaces (not hundreds of tiny child nodes) for 60fps. */
-.theme-transitioning,
-.theme-transitioning body,
-.theme-transitioning .portfolio-page,
-.theme-transitioning header,
-.theme-transitioning nav,
-.theme-transitioning main,
-.theme-transitioning section,
-.theme-transitioning footer,
-.theme-transitioning .liquid-glass-nav,
-.theme-transitioning .liquid-glass-card,
-.theme-transitioning .liquid-glass-box,
-.theme-transitioning .liquid-glass-pill,
-.theme-transitioning .liquid-glass-input,
-.theme-transitioning .liquid-glass-footer,
-.theme-transitioning .apple-menu-sheet {
-  transition:
-    background-color 200ms ease-out,
-    color 200ms ease-out,
-    border-color 200ms ease-out !important;
-}
-
 /* Skip off-screen section layout & repaint during theme switches & scrolling */
 .cv-section {
   content-visibility: auto;
@@ -512,16 +466,15 @@ html.dark .liquid-glass-footer {
    ===================================================== */
 @keyframes apple-spinner-fade {
   0% {
-    opacity: 0.95;
+    opacity: 1;
   }
   100% {
     opacity: 0.14;
   }
 }
 
-.apple-spinner-blade {
-  transform-origin: center 135%;
-  animation: apple-spinner-fade 1.2s linear infinite;
+.apple-spinner-spoke {
+  animation: apple-spinner-fade 1.6s linear infinite;
 }
 
 @keyframes apple-orbit-spin {

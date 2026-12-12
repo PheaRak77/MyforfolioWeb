@@ -1079,9 +1079,13 @@ const Home = () => {
           </div>
 
           {loading ? (
-            <div className="liquid-glass-card p-12 text-center text-neutral-400 rounded-3xl">
-              <div className="w-8 h-8 mx-auto mb-3 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
-              <p>Loading skills...</p>
+            <div className="liquid-glass-card p-12 text-center text-neutral-500 dark:text-slate-400 rounded-3xl flex flex-col items-center gap-3">
+              <AppleSpinner
+                size={34}
+                duration={1.6}
+                className="text-[#1d1d1f] dark:text-white"
+              />
+              <p className="text-sm font-medium">Loading skills…</p>
             </div>
           ) : filteredSkills.length === 0 ? (
             <div className="liquid-glass-card p-12 text-center text-neutral-400 rounded-3xl">
@@ -1158,9 +1162,13 @@ const Home = () => {
           </div>
 
           {loading ? (
-            <div className="liquid-glass-card p-12 text-center text-slate-400 rounded-3xl">
-              <div className="w-8 h-8 mx-auto mb-3 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-              <p>Loading projects...</p>
+            <div className="liquid-glass-card p-12 text-center text-neutral-500 dark:text-slate-400 rounded-3xl flex flex-col items-center gap-3">
+              <AppleSpinner
+                size={34}
+                duration={1.6}
+                className="text-[#1d1d1f] dark:text-white"
+              />
+              <p className="text-sm font-medium">Loading projects…</p>
             </div>
           ) : filteredProjects.length === 0 ? (
             <div className="liquid-glass-card p-12 text-center text-slate-400 rounded-3xl">
@@ -1213,9 +1221,13 @@ const Home = () => {
           </div>
 
           {loading ? (
-            <div className="liquid-glass-card p-12 text-center text-slate-400 rounded-3xl">
-              <div className="w-8 h-8 mx-auto mb-3 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-              <p>Loading certificates...</p>
+            <div className="liquid-glass-card p-12 text-center text-neutral-500 dark:text-slate-400 rounded-3xl flex flex-col items-center gap-3">
+              <AppleSpinner
+                size={34}
+                duration={1.6}
+                className="text-[#1d1d1f] dark:text-white"
+              />
+              <p className="text-sm font-medium">Loading certificates…</p>
             </div>
           ) : certificates.length === 0 ? (
             <div className="liquid-glass-card p-12 text-center text-slate-400 rounded-3xl">
