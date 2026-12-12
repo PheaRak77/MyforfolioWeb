@@ -1592,14 +1592,6 @@ const Home = () => {
             </nav>
 
             <div className="flex items-center gap-4">
-              {!isAuthenticated && (
-                <Link
-                  to="/login"
-                  className="hover:text-[#1d1d1f] dark:hover:text-white transition-colors font-medium"
-                >
-                  Admin Sign In
-                </Link>
-              )}
               <a
                 href="#hero"
                 onClick={(e) => handleNavClick(e, "#hero")}
@@ -1620,9 +1612,6 @@ const Home = () => {
               />
               <span>. All rights reserved.</span>
             </p>
-            <span className="text-[11px] text-neutral-400 dark:text-slate-500">
-              Press <kbd className="font-mono px-1.5 py-0.5 rounded bg-black/[0.06] dark:bg-white/[0.08]">⌘K</kbd> to search
-            </span>
           </div>
         </div>
       </footer>

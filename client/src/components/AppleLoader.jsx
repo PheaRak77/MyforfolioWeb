@@ -128,29 +128,24 @@ export const AuthLoadingOverlay = memo(function AuthLoadingOverlay({
     <div
       role="status"
       aria-live="polite"
-      className="absolute inset-0 z-30 rounded-3xl bg-slate-950/82 backdrop-blur-xl flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-200"
+      className="absolute inset-0 z-30 rounded-[28px] bg-white/95 dark:bg-[#0e121b]/94 backdrop-blur-xl flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-200"
     >
       {/* Orbital Apple Ring / Success Check Circle */}
       <div className="relative w-20 h-20 flex items-center justify-center">
-        <div
-          aria-hidden="true"
-          className={`absolute -inset-2 rounded-full blur-2xl transition-colors duration-500 ${
-            isSuccess ? "bg-emerald-500/30" : "bg-white/15"
-          }`}
-        />
-
         {/* Hairline Ring */}
         <div
           aria-hidden="true"
           className={`absolute inset-0 rounded-full border-2 transition-colors duration-400 ${
-            isSuccess ? "border-emerald-400/60" : "border-white/15"
+            isSuccess
+              ? "border-emerald-500/60 dark:border-emerald-400/60"
+              : "border-black/10 dark:border-white/15"
           }`}
         />
 
         {isSuccess ? (
-          <div className="w-20 h-20 rounded-full bg-emerald-500/15 flex items-center justify-center animate-in zoom-in-95 duration-300">
+          <div className="w-20 h-20 rounded-full bg-emerald-500/12 dark:bg-emerald-500/15 flex items-center justify-center animate-in zoom-in-95 duration-300">
             <svg
-              className="w-9 h-9 text-emerald-400"
+              className="w-9 h-9 text-emerald-600 dark:text-emerald-400"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -166,7 +161,7 @@ export const AuthLoadingOverlay = memo(function AuthLoadingOverlay({
           <>
             {/* Dual Counter-Orbiting Sleek Arcs */}
             <svg
-              className="absolute inset-0 w-full h-full apple-orbit-spin"
+              className="absolute inset-0 w-full h-full apple-orbit-spin text-[#0071e3] dark:text-white"
               viewBox="0 0 80 80"
               fill="none"
               aria-hidden="true"
@@ -175,14 +170,14 @@ export const AuthLoadingOverlay = memo(function AuthLoadingOverlay({
                 cx="40"
                 cy="40"
                 r="37"
-                stroke="white"
+                stroke="currentColor"
                 strokeWidth="2.6"
                 strokeLinecap="round"
                 strokeDasharray="64 170"
               />
             </svg>
             <svg
-              className="absolute inset-2.5 w-[calc(100%-20px)] h-[calc(100%-20px)] apple-orbit-spin-reverse opacity-45"
+              className="absolute inset-2.5 w-[calc(100%-20px)] h-[calc(100%-20px)] apple-orbit-spin-reverse text-[#1d1d1f]/35 dark:text-white/45"
               viewBox="0 0 60 60"
               fill="none"
               aria-hidden="true"
@@ -191,7 +186,7 @@ export const AuthLoadingOverlay = memo(function AuthLoadingOverlay({
                 cx="30"
                 cy="30"
                 r="27"
-                stroke="white"
+                stroke="currentColor"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeDasharray="36 140"
@@ -200,7 +195,7 @@ export const AuthLoadingOverlay = memo(function AuthLoadingOverlay({
 
             {/* Centered Minimal Icon */}
             <svg
-              className="w-7 h-7 text-white/90"
+              className="w-7 h-7 text-[#1d1d1f] dark:text-white/90"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -227,28 +222,26 @@ export const AuthLoadingOverlay = memo(function AuthLoadingOverlay({
       </div>
 
       {/* Title & Animated Micro-Step Subtitle */}
-      <h2 className="mt-6 text-lg sm:text-xl font-bold tracking-tight text-white">
+      <h2 className="mt-6 text-lg sm:text-xl font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
         {isSuccess
           ? mode === "signup"
             ? "Account Created"
-            : "Welcome Back"
+            : "Signed In"
           : mode === "signup"
             ? "Creating Account"
             : "Signing In"}
       </h2>
 
-      <p className="mt-1.5 text-xs sm:text-sm text-slate-300/85 font-medium min-h-[20px] transition-opacity duration-300">
-        {isSuccess
-          ? "Redirecting you now…"
-          : steps[stepIndex]}
+      <p className="mt-1.5 text-xs sm:text-sm text-[#6e6e73] dark:text-slate-300/85 font-medium min-h-[20px] transition-opacity duration-300">
+        {isSuccess ? "Redirecting you now…" : steps[stepIndex]}
       </p>
 
       {/* Smooth Apple Indeterminate Capsule Progress Bar */}
-      <div className="w-40 h-[3px] mt-5 rounded-full bg-white/15 overflow-hidden">
+      <div className="w-40 h-[3px] mt-5 rounded-full bg-black/10 dark:bg-white/15 overflow-hidden">
         {isSuccess ? (
-          <div className="h-full w-full rounded-full bg-emerald-400 transition-all duration-300" />
+          <div className="h-full w-full rounded-full bg-emerald-500 dark:bg-emerald-400 transition-all duration-300" />
         ) : (
-          <div className="h-full w-1/2 rounded-full bg-white apple-bar-glide" />
+          <div className="h-full w-1/2 rounded-full bg-[#0071e3] dark:bg-white apple-bar-glide" />
         )}
       </div>
     </div>
@@ -256,3 +249,4 @@ export const AuthLoadingOverlay = memo(function AuthLoadingOverlay({
 });
 
 export default ApplePageLoader;
+
