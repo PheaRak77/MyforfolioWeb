@@ -6,9 +6,9 @@ function ThemeIcons({ isDark }) {
     <div className="relative w-5 h-5 flex items-center justify-center">
       {/* Sun — visible in dark mode (tap to switch to Light) */}
       <svg
-        className={`absolute inset-0 m-auto w-[18px] h-[18px] text-amber-300 transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+        className={`absolute inset-0 m-auto w-[18px] h-[18px] text-amber-300 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
           isDark
-            ? "rotate-0 scale-100 opacity-100 drop-shadow-[0_0_10px_rgba(252,211,77,0.85)]"
+            ? "rotate-0 scale-100 opacity-100"
             : "rotate-[140deg] scale-0 opacity-0"
         }`}
         viewBox="0 0 24 24"
@@ -36,9 +36,9 @@ function ThemeIcons({ isDark }) {
 
       {/* Moon + subtle stars — visible in light mode (tap to switch to Dark) */}
       <svg
-        className={`absolute inset-0 m-auto w-[18px] h-[18px] text-indigo-900 transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+        className={`absolute inset-0 m-auto w-[18px] h-[18px] text-indigo-900 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
           !isDark
-            ? "rotate-0 scale-100 opacity-100 drop-shadow-[0_2px_6px_rgba(49,46,129,0.28)]"
+            ? "rotate-0 scale-100 opacity-100"
             : "-rotate-[120deg] -translate-x-1 scale-0 opacity-0"
         }`}
         viewBox="0 0 24 24"
@@ -77,6 +77,14 @@ export default function ThemeToggle({
     const switchingToLight = isDark;
     window.clearTimeout(burstTimerRef.current);
     toggleTheme(e);
+
+    // Keep mobile/iPad theme taps 100% stutter-free (skip extra ring DOM mounts
+    // while the GPU circular View Transition is blooming).
+    const isTouchOrTablet =
+      window.innerWidth <= 1024 ||
+      window.matchMedia?.("(pointer: coarse)")?.matches;
+    if (isTouchOrTablet) return;
+
     window.requestAnimationFrame(() => {
       setBurst({ id: Date.now(), toLight: switchingToLight });
       burstTimerRef.current = window.setTimeout(() => {
@@ -145,14 +153,19 @@ export default function ThemeToggle({
       title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
       aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
     >
-      {/* Soft ambient aura inside orb */}
+      {/* Soft GPU-free radial aura inside orb */}
       <span
         aria-hidden="true"
-        className={`absolute inset-0 rounded-full transition-opacity duration-500 ${
+        className={`absolute inset-0 rounded-full transition-opacity duration-300 ${
           isDark
-            ? "bg-amber-400/25 opacity-65 group-hover:opacity-100 blur-[4px]"
-            : "bg-indigo-500/15 opacity-50 group-hover:opacity-100 blur-[4px]"
+            ? "opacity-75 group-hover:opacity-100"
+            : "opacity-60 group-hover:opacity-100"
         }`}
+        style={{
+          background: isDark
+            ? "radial-gradient(circle, rgba(251,191,36,0.28), transparent 72%)"
+            : "radial-gradient(circle, rgba(99,102,241,0.20), transparent 72%)",
+        }}
       />
 
       {/* Click shockwave rings (visible on every click/tap) */}

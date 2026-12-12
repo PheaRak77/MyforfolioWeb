@@ -427,7 +427,10 @@ export default function HeroName3D({ name = "Yorn Pheareak" }) {
 
   useEffect(() => {
     isDarkRef.current = isDark;
-    renderOnceRef.current?.();
+    const id = window.requestAnimationFrame(() => {
+      renderOnceRef.current?.();
+    });
+    return () => window.cancelAnimationFrame(id);
   }, [isDark]);
 
   useEffect(() => {
@@ -1106,10 +1109,14 @@ export default function HeroName3D({ name = "Yorn Pheareak" }) {
 
   return (
     <span className="relative inline-flex items-center gap-2 sm:gap-3.5 xl:gap-4 mt-2 sm:mt-3 flex-nowrap max-w-full justify-center lg:justify-start select-none">
-      {/* Soft ambient cobalt/indigo glow behind the inflated elastic name */}
+      {/* Soft GPU-free radial cobalt/indigo glow behind the inflated elastic name */}
       <span
         aria-hidden="true"
-        className="absolute -inset-x-5 -inset-y-2 rounded-3xl bg-gradient-to-r from-blue-600/20 via-indigo-500/25 to-blue-500/20 blur-2xl -z-20 pointer-events-none"
+        className="absolute -inset-x-6 -inset-y-4 rounded-3xl -z-20 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(closest-side, rgba(79, 108, 255, 0.24), rgba(59, 130, 246, 0.08) 58%, transparent 100%)",
+        }}
       />
 
       <span className="relative inline-block">

@@ -52,15 +52,26 @@ textarea,
 }
 
 /* =====================================================
-   VIEW TRANSITION API (Cross-Device Zero-Flash Bloom)
-   Exact keyframes + coordinates are injected into
-   #portfolio-theme-vt-style right before startViewTransition.
+   VIEW TRANSITION API (Zero-CSSOM GPU Compositor Reveal)
+   Static pseudo-element rules — animated purely via WAAPI
+   so WebKit/iOS Safari never re-parses CSSOM on theme tap.
    ===================================================== */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
-  display: block;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+html.theme-vt-collapse::view-transition-old(root) {
+  z-index: 9999;
+}
+html.theme-vt-collapse::view-transition-new(root) {
+  z-index: 1;
 }
 
 /* Lightweight 200ms theme crossfade fallback for browsers without View Transitions
@@ -86,11 +97,10 @@ textarea,
     border-color 200ms ease-out !important;
 }
 
-/* Freeze child CSS transitions during View Transition snapshot capture */
-html.theme-vt-active *,
-html.theme-vt-active *::before,
-html.theme-vt-active *::after {
-  transition-duration: 0ms !important;
+/* Skip off-screen section layout & repaint during theme switches & scrolling */
+.cv-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
 }
 
 /* GPU Accelerated Smooth Composite Layer for 60-120FPS rendering */
@@ -1321,7 +1331,7 @@ html {
   transform: translateZ(0);
 }
 
-@media (max-width: 768px), (pointer: coarse) {
+@media (max-width: 1024px), (pointer: coarse) {
   .animate-aurora-1,
   .animate-aurora-2,
   .animate-name-gradient,
@@ -1337,8 +1347,8 @@ html {
     -webkit-backdrop-filter: blur(8px) saturate(140%);
   }
 
-  /* Removing backdrop-filter from cards/pills/boxes/inputs/footer eliminates
-     15+ full-screen GPU blur passes per frame on phones (massive 60fps boost!) */
+  /* Removing backdrop-filter & giant blur filters from cards/pills/boxes/inputs/footer
+     eliminates 15+ full-screen GPU blur passes per frame on phones, iPads & tablets! */
   .liquid-glass-card,
   .liquid-glass-box,
   .liquid-glass-pill,
@@ -1348,6 +1358,12 @@ html {
   .portfolio-page [class*="backdrop-blur"] {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+
+  .portfolio-page .blur-2xl,
+  .portfolio-page .blur-3xl {
+    filter: none !important;
+    opacity: 0.35;
   }
 
   .liquid-glass-card {

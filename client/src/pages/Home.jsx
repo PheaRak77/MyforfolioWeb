@@ -1004,7 +1004,7 @@ const Home = () => {
         <section
           id="experience"
           ref={revealExperienceRef}
-          className={`scroll-mt-24 sm:scroll-mt-28 pt-4 reveal reveal-up ${isExperienceVisible ? "visible" : ""}`}
+          className={`cv-section scroll-mt-24 sm:scroll-mt-28 pt-4 reveal reveal-up ${isExperienceVisible ? "visible" : ""}`}
         >
           <AppleExperienceShowcase
             projectsCount={projects.length}
@@ -1098,7 +1098,7 @@ const Home = () => {
         <section
           id="projects"
           ref={revealProjectsRef}
-          className={`scroll-mt-24 sm:scroll-mt-28 space-y-8 reveal reveal-up ${isProjectsVisible ? "visible" : ""}`}
+          className={`cv-section scroll-mt-24 sm:scroll-mt-28 space-y-8 reveal reveal-up ${isProjectsVisible ? "visible" : ""}`}
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
             <div>
@@ -1251,7 +1251,7 @@ const Home = () => {
         <section
           id="contact"
           ref={revealContactRef}
-          className={`scroll-mt-24 sm:scroll-mt-28 reveal reveal-scale-up ${isContactVisible ? "visible" : ""}`}
+          className={`cv-section scroll-mt-24 sm:scroll-mt-28 reveal reveal-scale-up ${isContactVisible ? "visible" : ""}`}
         >
           <div className="rounded-[28px] sm:rounded-[34px] bg-[#f5f5f7] dark:bg-[#0f1422] border border-black/[0.06] dark:border-white/[0.08] p-5 sm:p-10 lg:p-12 relative overflow-hidden shadow-[0_10px_36px_-14px_rgba(0,0,0,0.08)] dark:shadow-[0_18px_50px_-16px_rgba(0,0,0,0.65)]">
             <div className="relative z-10 grid md:grid-cols-2 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start">

@@ -1,12 +1,12 @@
 import {
   createContext,
+  startTransition,
   useCallback,
   useContext,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
-import { flushSync } from "react-dom";
 
 const ThemeContext = createContext();
 const STORAGE_KEY = "portfolio_theme";
@@ -56,14 +56,12 @@ function getTransitionOrigin(event) {
   ) {
     const rect = event.currentTarget.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
-      // Compact icon orb: bloom from its exact center.
       if (rect.width <= 120) {
         return {
           x: Math.round(rect.left + rect.width / 2),
           y: Math.round(rect.top + rect.height / 2),
         };
       }
-      // Full-width mobile drawer row: bloom from tap point or right-side icon orb.
       if (hasPointerCoords) {
         return {
           x: Math.round(event.clientX),
@@ -100,65 +98,6 @@ function isSmartphoneOrTablet() {
   );
 }
 
-const VT_STYLE_ID = "portfolio-theme-vt-style";
-
-function setViewTransitionStyle(
-  x,
-  y,
-  endRadius,
-  toDark,
-  { durationMs = 540, alwaysExpand = false } = {},
-) {
-  let styleEl = document.getElementById(VT_STYLE_ID);
-  if (!styleEl) {
-    styleEl = document.createElement("style");
-    styleEl.id = VT_STYLE_ID;
-    document.head.appendChild(styleEl);
-  }
-
-  const r = Math.ceil(endRadius);
-  const useCollapse = !alwaysExpand && toDark;
-
-  styleEl.textContent = useCollapse
-    ? `
-      @keyframes portfolio-vt-collapse {
-        0% { clip-path: circle(${r}px at ${x}px ${y}px); }
-        100% { clip-path: circle(0px at ${x}px ${y}px); }
-      }
-      ::view-transition-old(root) {
-        z-index: 99999 !important;
-        animation: portfolio-vt-collapse ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
-        mix-blend-mode: normal !important;
-      }
-      ::view-transition-new(root) {
-        z-index: 1 !important;
-        animation: none !important;
-        mix-blend-mode: normal !important;
-      }
-    `
-    : `
-      @keyframes portfolio-vt-expand {
-        0% { clip-path: circle(0px at ${x}px ${y}px); }
-        100% { clip-path: circle(${r}px at ${x}px ${y}px); }
-      }
-      ::view-transition-old(root) {
-        z-index: 1 !important;
-        animation: none !important;
-        mix-blend-mode: normal !important;
-      }
-      ::view-transition-new(root) {
-        z-index: 99999 !important;
-        animation: portfolio-vt-expand ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
-        mix-blend-mode: normal !important;
-      }
-    `;
-}
-
-function clearViewTransitionStyle() {
-  const styleEl = document.getElementById(VT_STYLE_ID);
-  if (styleEl) styleEl.textContent = "";
-}
-
 export const ThemeProvider = ({ children }) => {
   const [theme, setThemeState] = useState(readStoredTheme);
   const cleanupTimerRef = useRef(null);
@@ -169,13 +108,6 @@ export const ThemeProvider = ({ children }) => {
     applyThemeToDocument(theme);
   }, [theme]);
 
-  const commitThemeSync = useCallback((nextTheme) => {
-    applyThemeToDocument(nextTheme);
-    flushSync(() => {
-      setThemeState(nextTheme);
-    });
-  }, []);
-
   /**
    * Lightweight 200ms theme crossfade fallback for browsers without
    * View Transitions (e.g. older iOS Safari < 18 or Firefox Mobile).
@@ -183,12 +115,13 @@ export const ThemeProvider = ({ children }) => {
   const runNormalThemeFade = useCallback((nextTheme) => {
     const root = document.documentElement;
     window.clearTimeout(cleanupTimerRef.current);
-    root.classList.remove("theme-vt-active");
-    clearViewTransitionStyle();
+    root.classList.remove("theme-vt-collapse");
     root.classList.add("theme-transitioning");
 
     applyThemeToDocument(nextTheme);
-    setThemeState(nextTheme);
+    startTransition(() => {
+      setThemeState(nextTheme);
+    });
 
     cleanupTimerRef.current = window.setTimeout(() => {
       root.classList.remove("theme-transitioning");
@@ -210,8 +143,7 @@ export const ThemeProvider = ({ children }) => {
 
       if (prefersReducedMotion) {
         window.clearTimeout(cleanupTimerRef.current);
-        root.classList.remove("theme-vt-active", "theme-transitioning");
-        clearViewTransitionStyle();
+        root.classList.remove("theme-vt-collapse", "theme-transitioning");
         applyThemeToDocument(nextTheme);
         setThemeState(nextTheme);
         return;
@@ -222,10 +154,10 @@ export const ThemeProvider = ({ children }) => {
         return;
       }
 
-      const origin = getTransitionOrigin(event);
-      const { x, y } = origin;
+      const { x, y } = getTransitionOrigin(event);
       const toDark = nextTheme === "dark";
       const isTouchOrTablet = isSmartphoneOrTablet();
+      const useCollapse = !isTouchOrTablet && toDark;
 
       try {
         activeTransitionRef.current?.skipTransition?.();
@@ -233,48 +165,71 @@ export const ThemeProvider = ({ children }) => {
         // ignore
       }
 
-      const endRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y),
+      const endRadius = Math.ceil(
+        Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y),
+        ),
       );
 
       window.clearTimeout(cleanupTimerRef.current);
       root.classList.remove("theme-transitioning");
-      root.classList.add("theme-vt-active");
-
-      // Smartphone, iPad & Tablet: exact 380ms outward circular bloom from button
-      // in both directions (matching shadowing-khmer-english-learning.vercel.app).
-      // Desktop: keeps the existing 540ms directional expand/collapse transition.
-      setViewTransitionStyle(x, y, endRadius, toDark, {
-        durationMs: isTouchOrTablet ? 380 : 540,
-        alwaysExpand: isTouchOrTablet,
-      });
+      root.classList.toggle("theme-vt-collapse", useCollapse);
 
       let transition;
       try {
+        // Only flip root classes synchronously inside startViewTransition (sub-1ms).
+        // Zero <style> injection, zero universal * recalc, zero flushSync blocking.
         transition = document.startViewTransition(() => {
-          commitThemeSync(nextTheme);
+          applyThemeToDocument(nextTheme);
         });
       } catch {
-        root.classList.remove("theme-vt-active");
-        clearViewTransitionStyle();
+        root.classList.remove("theme-vt-collapse");
         runNormalThemeFade(nextTheme);
         return;
       }
 
       activeTransitionRef.current = transition;
 
+      // Sync React state without blocking the View Transition snapshot capture.
+      startTransition(() => {
+        setThemeState(nextTheme);
+      });
+
+      // Pure GPU-composited Web Animation (exact ShadowingKhmer 360ms outward
+      // circular bloom on smartphones/iPads/tablets; 500ms directional on desktop).
+      transition.ready
+        .then(() => {
+          const clipExpand = [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ];
+          document.documentElement.animate(
+            {
+              clipPath: useCollapse ? clipExpand.slice().reverse() : clipExpand,
+            },
+            {
+              duration: isTouchOrTablet ? 360 : 500,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              fill: "both",
+              pseudoElement: useCollapse
+                ? "::view-transition-old(root)"
+                : "::view-transition-new(root)",
+            },
+          );
+        })
+        .catch(() => {});
+
       transition.finished
         .catch(() => {})
         .finally(() => {
           if (activeTransitionRef.current === transition) {
             activeTransitionRef.current = null;
-            root.classList.remove("theme-vt-active");
-            clearViewTransitionStyle();
+            root.classList.remove("theme-vt-collapse");
           }
         });
     },
-    [commitThemeSync, runNormalThemeFade, theme],
+    [runNormalThemeFade, theme],
   );
 
   const toggleTheme = useCallback(
@@ -305,9 +260,9 @@ export const ThemeProvider = ({ children }) => {
 };
 
 export const useTheme = () => {
-  const context = useContext(ThemeContext);
-  if (!context) {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) {
     throw new Error("useTheme must be used within a ThemeProvider");
   }
-  return context;
+  return ctx;
 };
