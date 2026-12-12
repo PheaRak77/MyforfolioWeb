@@ -1095,6 +1095,25 @@ html.dark .hero-name-3d-front {
   transform: translateZ(28px);
 }
 
+/* Glossy cobalt inflated fallback (matches Elastic Mesh before WebGL ready / no-WebGL) */
+.elastic-name-fallback {
+  background: linear-gradient(
+    180deg,
+    #8fa8ff 0%,
+    #4c6bff 24%,
+    #2f49f5 62%,
+    #18279e 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 8px 16px rgba(24, 39, 158, 0.35));
+}
+
+html.dark .elastic-name-fallback {
+  filter: drop-shadow(0 10px 22px rgba(7, 13, 64, 0.72));
+}
+
 /* Depth Text Layered Extruded Type — Light & Dark */
 .depth-text-front {
   color: #0f172a;
