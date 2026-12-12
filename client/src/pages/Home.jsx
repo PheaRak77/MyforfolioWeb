@@ -508,8 +508,8 @@ const Home = () => {
           </nav>
 
           {/* Right Action / Search / Theme / Mobile Hamburger */}
-          <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-            {/* Apple-Style Spotlight Search Trigger (⌘K) */}
+          <div className="flex items-center gap-0.5 sm:gap-2 flex-shrink-0">
+            {/* Apple-Style Spotlight Search Trigger (⌘K) — flat on mobile, pill on sm+ */}
             <button
               type="button"
               onClick={() => {
@@ -518,10 +518,10 @@ const Home = () => {
               }}
               aria-label="Search portfolio (Command+K)"
               title="Search (⌘K)"
-              className="w-10 h-10 rounded-full liquid-glass-pill flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:scale-105 active:scale-90 transition-transform"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full sm:liquid-glass-pill flex items-center justify-center text-[#1d1d1f] dark:text-neutral-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] sm:hover:scale-105 active:scale-90 transition-transform"
             >
               <svg
-                className="w-[17px] h-[17px]"
+                className="w-[18px] h-[18px] sm:w-[17px] sm:h-[17px]"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -530,14 +530,15 @@ const Home = () => {
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  strokeWidth={2}
+                  strokeWidth={1.85}
                   d="M21 21l-5.2-5.2m1.7-4.8a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"
                 />
               </svg>
             </button>
 
-            {/* Theme Toggle Button (Light / Dark) */}
-            <ThemeToggle size="md" />
+            {/* Theme Toggle Button — flat Apple icon on mobile, pill on sm+ */}
+            <ThemeToggle variant="flat" size="sm" className="sm:hidden" />
+            <ThemeToggle size="md" className="hidden sm:flex" />
 
             {/* Desktop Auth Action */}
             <div className="hidden lg:flex items-center gap-2">
@@ -857,232 +858,68 @@ const Home = () => {
               verified credentials, and technical skills below.
             </p>
 
-            {/* SMALL DEVICE APPLE iOS GROUPED INFO CARD + QUICK ACTION DOCK */}
-            <div className="sm:hidden max-w-[390px] mx-auto space-y-3 pt-1 text-left animate-hero-3">
-              {(displayUser?.email || displayUser?.phone || displayUser?.dob) && (
-                <div className="rounded-[22px] bg-white/95 dark:bg-[#0e121b]/95 border border-black/[0.07] dark:border-white/[0.1] shadow-[0_12px_32px_-16px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_40px_-16px_rgba(0,0,0,0.68)] overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]">
-                  {displayUser?.email && (
-                    <a
-                      href={`mailto:${displayUser.email}`}
-                      className="flex items-center justify-between gap-3 px-4 py-3 active:bg-black/[0.04] dark:active:bg-white/[0.06] transition-colors"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-8 h-8 rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0">
-                          <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                            />
-                          </svg>
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#86868b] dark:text-slate-500 leading-none">
-                            Email
-                          </p>
-                          <p className="text-[13px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] truncate mt-0.5">
-                            {displayUser.email}
-                          </p>
-                        </div>
-                      </div>
-                      <span
-                        aria-hidden="true"
-                        className="text-lg leading-none text-[#86868b] dark:text-slate-500 flex-shrink-0"
-                      >
-                        ›
-                      </span>
-                    </a>
-                  )}
-
-                  {(displayUser?.phone || displayUser?.dob) && (
-                    <div className="grid grid-cols-2 divide-x divide-black/[0.06] dark:divide-white/[0.08]">
-                      {displayUser?.phone && (
-                        <a
-                          href={`tel:${displayUser.phone.replace(/\s+/g, "")}`}
-                          className="flex items-center gap-2.5 px-3.5 py-3 active:bg-black/[0.04] dark:active:bg-white/[0.06] transition-colors min-w-0"
-                        >
-                          <span className="w-8 h-8 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                              />
-                            </svg>
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#86868b] dark:text-slate-500 leading-none">
-                              Phone
-                            </p>
-                            <p className="text-[12.5px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] truncate mt-0.5 tabular-nums">
-                              {displayUser.phone}
-                            </p>
-                          </div>
-                        </a>
-                      )}
-
-                      {displayUser?.dob && (
-                        <div className="flex items-center gap-2.5 px-3.5 py-3 min-w-0">
-                          <span className="w-8 h-8 rounded-xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 flex items-center justify-center flex-shrink-0">
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                              />
-                            </svg>
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#86868b] dark:text-slate-500 leading-none">
-                              Born
-                            </p>
-                            <p className="text-[12.5px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] truncate mt-0.5">
-                              {formatDisplayDate(displayUser.dob)}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Primary Full-Width CV Action */}
-              <button
-                type="button"
-                onClick={() => setCvModalOpen(true)}
-                className="w-full h-[52px] px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-neutral-950 font-bold shadow-[0_12px_26px_-10px_rgba(245,158,11,0.55)] active:scale-[0.98] transition-transform flex items-center justify-between touch-manipulation"
-              >
-                <span className="flex items-center gap-2.5 text-[15px]">
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2.2}
-                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2.2}
-                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                    />
-                  </svg>
-                  <span>Look &amp; Download CV</span>
-                </span>
-                <span className="text-[10px] uppercase font-extrabold px-2.5 py-1 rounded-full bg-black/10 text-neutral-950">
-                  PDF
-                </span>
-              </button>
-
-              {/* 3-Column Apple Quick-Jump Bento Dock */}
-              <div className="grid grid-cols-3 gap-2.5">
+            {/* SMALL DEVICE APPLE.COM HERO ACTIONS (Exact 2-Pill Pair + Quiet Links) */}
+            <div className="sm:hidden flex flex-col items-center gap-4 pt-1 animate-hero-3">
+              {/* Signature Apple.com Filled + Outlined Blue Pill Pair */}
+              <div className="flex items-center justify-center gap-3 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setCvModalOpen(true)}
+                  className="h-[44px] px-6 rounded-full bg-[#0071e3] hover:bg-[#0077ed] active:scale-[0.97] text-white text-[15px] font-medium tracking-[-0.01em] transition-all touch-manipulation inline-flex items-center justify-center"
+                >
+                  Look CV
+                </button>
                 <a
                   href="#projects"
                   onClick={(e) => handleNavClick(e, "#projects")}
-                  className="rounded-2xl bg-white/95 dark:bg-[#0e121b]/95 border border-black/[0.07] dark:border-white/[0.1] px-3 py-3 flex flex-col items-center justify-center gap-1.5 shadow-sm active:scale-[0.96] transition-transform touch-manipulation"
+                  className="h-[44px] px-6 rounded-full border border-[#0071e3] dark:border-[#2997ff] text-[#0071e3] dark:text-[#2997ff] hover:bg-[#0071e3]/[0.06] dark:hover:bg-[#2997ff]/[0.1] active:scale-[0.97] text-[15px] font-medium tracking-[-0.01em] transition-all touch-manipulation inline-flex items-center justify-center"
                 >
-                  <span className="w-8 h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white flex items-center justify-center">
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.9}
-                        d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
-                      />
-                    </svg>
-                  </span>
-                  <span className="text-[12px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] leading-tight">
-                    Projects
-                  </span>
-                  <span className="text-[10px] font-medium text-[#86868b] dark:text-slate-400 leading-none tabular-nums">
-                    {projects.length > 0 ? `${projects.length} built` : "Explore"}
-                  </span>
+                  View Projects
                 </a>
+              </div>
 
+              {/* Minimal Quiet Apple Inline Sub-Links */}
+              <div className="flex items-center justify-center flex-wrap gap-x-4 gap-y-1.5 text-[13px] font-medium text-[#0066cc] dark:text-[#2997ff]">
                 <a
                   href="#certificates"
                   onClick={(e) => handleNavClick(e, "#certificates")}
-                  className="rounded-2xl bg-white/95 dark:bg-[#0e121b]/95 border border-black/[0.07] dark:border-white/[0.1] px-3 py-3 flex flex-col items-center justify-center gap-1.5 shadow-sm active:scale-[0.96] transition-transform touch-manipulation"
+                  className="inline-flex items-center gap-0.5 hover:underline active:opacity-70"
                 >
-                  <span className="w-8 h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white flex items-center justify-center">
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.9}
-                        d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"
-                      />
-                    </svg>
-                  </span>
-                  <span className="text-[12px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] leading-tight">
-                    Certificates
-                  </span>
-                  <span className="text-[10px] font-medium text-[#86868b] dark:text-slate-400 leading-none tabular-nums">
-                    {certificates.length > 0
-                      ? `${certificates.length} verified`
-                      : "Verified"}
+                  <span>Certificates</span>
+                  <span aria-hidden="true" className="text-base leading-none">
+                    ›
                   </span>
                 </a>
-
+                {displayUser?.email && (
+                  <a
+                    href={`mailto:${displayUser.email}`}
+                    className="inline-flex items-center gap-0.5 hover:underline active:opacity-70"
+                  >
+                    <span>Email</span>
+                    <span aria-hidden="true" className="text-base leading-none">
+                      ›
+                    </span>
+                  </a>
+                )}
+                {displayUser?.phone && (
+                  <a
+                    href={`tel:${displayUser.phone.replace(/\s+/g, "")}`}
+                    className="inline-flex items-center gap-0.5 hover:underline active:opacity-70"
+                  >
+                    <span>Call</span>
+                    <span aria-hidden="true" className="text-base leading-none">
+                      ›
+                    </span>
+                  </a>
+                )}
                 <a
                   href="#contact"
                   onClick={(e) => handleNavClick(e, "#contact")}
-                  className="rounded-2xl bg-[#1d1d1f] dark:bg-white border border-black/[0.08] dark:border-white/[0.1] px-3 py-3 flex flex-col items-center justify-center gap-1.5 shadow-sm active:scale-[0.96] transition-transform touch-manipulation"
+                  className="inline-flex items-center gap-0.5 hover:underline active:opacity-70"
                 >
-                  <span className="w-8 h-8 rounded-xl bg-white/15 dark:bg-black/10 text-white dark:text-[#1d1d1f] flex items-center justify-center">
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.9}
-                        d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
-                      />
-                    </svg>
-                  </span>
-                  <span className="text-[12px] font-semibold text-white dark:text-[#1d1d1f] leading-tight">
-                    Contact
-                  </span>
-                  <span className="text-[10px] font-medium text-white/70 dark:text-[#6e6e73] leading-none">
-                    Say hi →
+                  <span>Contact</span>
+                  <span aria-hidden="true" className="text-base leading-none">
+                    ›
                   </span>
                 </a>
               </div>

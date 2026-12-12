@@ -55,6 +55,23 @@ export default function ThemeToggle({
     lg: "w-11 h-11",
   };
 
+  if (variant === "flat") {
+    return (
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-pressed={isDark}
+        className={`relative rounded-full flex items-center justify-center text-[#1d1d1f] dark:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.08] active:scale-90 transition-[transform,background-color] duration-150 select-none touch-manipulation cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]/70 ${
+          sizeClasses[size] || sizeClasses.sm
+        } ${className}`}
+        title={isDark ? "Use Light Mode" : "Use Dark Mode"}
+        aria-label={isDark ? "Use Light Mode" : "Use Dark Mode"}
+      >
+        <ThemeIcon isDark={isDark} />
+      </button>
+    );
+  }
+
   if (variant === "row") {
     return (
       <button
