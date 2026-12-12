@@ -3,6 +3,7 @@ import {
   startTransition,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -10,6 +11,8 @@ import {
 
 const ThemeContext = createContext();
 const STORAGE_KEY = "portfolio_theme";
+const BLOOM_ID = "portfolio-gpu-theme-bloom";
+const BLOOM_BASE_SIZE = 120; // 120x120px GPU texture (~57KB VRAM) scaled on compositor
 
 function readStoredTheme() {
   try {
@@ -98,19 +101,72 @@ function isSmartphoneOrTablet() {
   );
 }
 
+/**
+ * Creates or returns a tiny pre-warmed 120x120px GPU-composited circle layer.
+ * Scaling a 120px disc with translate3d+scale costs ~57KB VRAM and 0ms readback,
+ * avoiding iOS WebKit's 400-900ms startViewTransition IOSurface freeze on iPhones & iPads.
+ */
+function ensureBloomNode() {
+  let node = document.getElementById(BLOOM_ID);
+  if (!node) {
+    node = document.createElement("div");
+    node.id = BLOOM_ID;
+    node.setAttribute("aria-hidden", "true");
+    Object.assign(node.style, {
+      position: "fixed",
+      top: "0",
+      left: "0",
+      width: `${BLOOM_BASE_SIZE}px`,
+      height: `${BLOOM_BASE_SIZE}px`,
+      borderRadius: "50%",
+      pointerEvents: "none",
+      zIndex: "99999",
+      opacity: "0",
+      transform: "translate3d(-9999px, -9999px, 0) scale(0.01)",
+      willChange: "transform, opacity",
+      contain: "strict",
+      visibility: "hidden",
+    });
+    document.body.appendChild(node);
+  }
+  return node;
+}
+
 export const ThemeProvider = ({ children }) => {
   const [theme, setThemeState] = useState(readStoredTheme);
+  const effectiveThemeRef = useRef(theme);
   const cleanupTimerRef = useRef(null);
+  const swapTimerRef = useRef(null);
   const activeTransitionRef = useRef(null);
+  const bloomAnimRef = useRef(null);
   const lastSwitchTimeRef = useRef(0);
 
   useLayoutEffect(() => {
+    effectiveThemeRef.current = theme;
     applyThemeToDocument(theme);
   }, [theme]);
 
+  useEffect(() => {
+    // Pre-warm the tiny GPU bloom layer on touch/tablet devices so the very first tap has 0ms latency
+    if (isSmartphoneOrTablet()) {
+      ensureBloomNode();
+    }
+    return () => {
+      window.clearTimeout(cleanupTimerRef.current);
+      window.clearTimeout(swapTimerRef.current);
+      try {
+        bloomAnimRef.current?.cancel?.();
+      } catch {
+        // ignore
+      }
+      const existing = document.getElementById(BLOOM_ID);
+      if (existing) existing.remove();
+    };
+  }, []);
+
   /**
    * Lightweight 200ms theme crossfade fallback for browsers without
-   * View Transitions (e.g. older iOS Safari < 18 or Firefox Mobile).
+   * View Transitions (e.g. Firefox desktop).
    */
   const runNormalThemeFade = useCallback((nextTheme) => {
     const root = document.documentElement;
@@ -128,13 +184,101 @@ export const ThemeProvider = ({ children }) => {
     }, 240);
   }, []);
 
+  /**
+   * Zero-latency GPU circular bloom for smartphones, iPads & tablets.
+   * Starts animating on Frame 0 (0ms tap delay) via pure compositor transform+opacity,
+   * swaps the theme cleanly under cover at peak expansion, then dissolves smoothly.
+   */
+  const runInstantTouchBloom = useCallback((nextTheme, x, y) => {
+    window.clearTimeout(swapTimerRef.current);
+    window.clearTimeout(cleanupTimerRef.current);
+    try {
+      bloomAnimRef.current?.cancel?.();
+    } catch {
+      // ignore
+    }
+
+    const node = ensureBloomNode();
+    const toDark = nextTheme === "dark";
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+    const half = BLOOM_BASE_SIZE / 2;
+    const tx = Math.round(x - half);
+    const ty = Math.round(y - half);
+    const targetScale = Math.max(1, (endRadius / half) * 1.06);
+
+    node.style.background = toDark ? "#070b14" : "#fafafa";
+    node.style.visibility = "visible";
+
+    // Phase 1: Instant 0ms GPU circular expand out from tapped button (195ms)
+    const expandAnim = node.animate(
+      [
+        {
+          transform: `translate3d(${tx}px, ${ty}px, 0) scale(0.05)`,
+          opacity: 0.96,
+        },
+        {
+          transform: `translate3d(${tx}px, ${ty}px, 0) scale(${targetScale.toFixed(3)})`,
+          opacity: 1,
+        },
+      ],
+      {
+        duration: 195,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "forwards",
+      },
+    );
+    bloomAnimRef.current = expandAnim;
+
+    // Flip document theme cleanly once the circular wave covers the viewport (~165ms)
+    swapTimerRef.current = window.setTimeout(() => {
+      applyThemeToDocument(nextTheme);
+      startTransition(() => {
+        setThemeState(nextTheme);
+      });
+    }, 165);
+
+    // Phase 2: Smooth 155ms GPU opacity dissolve revealing the crisp new theme
+    expandAnim.finished
+      .then(() => {
+        const fadeAnim = node.animate(
+          [
+            {
+              transform: `translate3d(${tx}px, ${ty}px, 0) scale(${targetScale.toFixed(3)})`,
+              opacity: 1,
+            },
+            {
+              transform: `translate3d(${tx}px, ${ty}px, 0) scale(${targetScale.toFixed(3)})`,
+              opacity: 0,
+            },
+          ],
+          {
+            duration: 155,
+            easing: "ease-out",
+            fill: "forwards",
+          },
+        );
+        bloomAnimRef.current = fadeAnim;
+        return fadeAnim.finished;
+      })
+      .then(() => {
+        node.style.visibility = "hidden";
+        node.style.opacity = "0";
+        node.style.transform = "translate3d(-9999px, -9999px, 0) scale(0.01)";
+      })
+      .catch(() => {});
+  }, []);
+
   const changeTheme = useCallback(
     (nextTheme, event) => {
-      if (nextTheme === theme) return;
+      if (nextTheme === effectiveThemeRef.current) return;
 
       const now = Date.now();
-      if (now - lastSwitchTimeRef.current < 160) return;
+      if (now - lastSwitchTimeRef.current < 140) return;
       lastSwitchTimeRef.current = now;
+      effectiveThemeRef.current = nextTheme;
 
       const root = document.documentElement;
       const prefersReducedMotion =
@@ -143,9 +287,20 @@ export const ThemeProvider = ({ children }) => {
 
       if (prefersReducedMotion) {
         window.clearTimeout(cleanupTimerRef.current);
+        window.clearTimeout(swapTimerRef.current);
         root.classList.remove("theme-vt-collapse", "theme-transitioning");
         applyThemeToDocument(nextTheme);
         setThemeState(nextTheme);
+        return;
+      }
+
+      const { x, y } = getTransitionOrigin(event);
+      const isTouchOrTablet = isSmartphoneOrTablet();
+
+      // Smartphone, iPad & Tablet: 0ms-latency GPU circular bloom (bypasses iOS WebKit's
+      // slow 400-900ms startViewTransition IOSurface snapshot stall on WebGL pages).
+      if (isTouchOrTablet) {
+        runInstantTouchBloom(nextTheme, x, y);
         return;
       }
 
@@ -154,10 +309,9 @@ export const ThemeProvider = ({ children }) => {
         return;
       }
 
-      const { x, y } = getTransitionOrigin(event);
+      // Desktop: GPU-composited directional View Transition circular reveal/collapse
       const toDark = nextTheme === "dark";
-      const isTouchOrTablet = isSmartphoneOrTablet();
-      const useCollapse = !isTouchOrTablet && toDark;
+      const useCollapse = toDark;
 
       try {
         activeTransitionRef.current?.skipTransition?.();
@@ -178,8 +332,6 @@ export const ThemeProvider = ({ children }) => {
 
       let transition;
       try {
-        // Only flip root classes synchronously inside startViewTransition (sub-1ms).
-        // Zero <style> injection, zero universal * recalc, zero flushSync blocking.
         transition = document.startViewTransition(() => {
           applyThemeToDocument(nextTheme);
         });
@@ -191,13 +343,10 @@ export const ThemeProvider = ({ children }) => {
 
       activeTransitionRef.current = transition;
 
-      // Sync React state without blocking the View Transition snapshot capture.
       startTransition(() => {
         setThemeState(nextTheme);
       });
 
-      // Pure GPU-composited Web Animation (exact ShadowingKhmer 360ms outward
-      // circular bloom on smartphones/iPads/tablets; 500ms directional on desktop).
       transition.ready
         .then(() => {
           const clipExpand = [
@@ -209,7 +358,7 @@ export const ThemeProvider = ({ children }) => {
               clipPath: useCollapse ? clipExpand.slice().reverse() : clipExpand,
             },
             {
-              duration: isTouchOrTablet ? 360 : 500,
+              duration: 500,
               easing: "cubic-bezier(0.22, 1, 0.36, 1)",
               fill: "both",
               pseudoElement: useCollapse
@@ -229,12 +378,13 @@ export const ThemeProvider = ({ children }) => {
           }
         });
     },
-    [runNormalThemeFade, theme],
+    [runInstantTouchBloom, runNormalThemeFade],
   );
 
   const toggleTheme = useCallback(
-    (event) => changeTheme(theme === "dark" ? "light" : "dark", event),
-    [changeTheme, theme],
+    (event) =>
+      changeTheme(effectiveThemeRef.current === "dark" ? "light" : "dark", event),
+    [changeTheme],
   );
 
   const setTheme = useCallback(

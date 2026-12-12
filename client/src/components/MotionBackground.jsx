@@ -43,9 +43,10 @@ export default function MotionBackground() {
       className="portfolio-motion-bg fixed inset-0 z-0 pointer-events-none overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* 1. Pre-cached Binary Matrix SVG Tiles (Light & Dark) — 0 DOM text reflow */}
+      {/* 1. Pre-cached Binary Matrix SVG Tiles (Light & Dark) — kept mounted via opacity
+             so iOS Safari never evicts or re-decodes the SVG tile on theme switch */}
       <div
-        className="absolute inset-0 block dark:hidden opacity-90"
+        className="absolute inset-0 opacity-90 dark:opacity-0"
         style={{
           backgroundImage: LIGHT_TILE_BG,
           backgroundRepeat: "repeat",
@@ -53,7 +54,7 @@ export default function MotionBackground() {
         }}
       />
       <div
-        className="absolute inset-0 hidden dark:block opacity-90"
+        className="absolute inset-0 opacity-0 dark:opacity-90"
         style={{
           backgroundImage: DARK_TILE_BG,
           backgroundRepeat: "repeat",
@@ -63,14 +64,14 @@ export default function MotionBackground() {
 
       {/* 2. Pure CSS Radial-Gradient Ambient Glows (0 Gaussian blur passes) */}
       <div
-        className="absolute inset-0 block dark:hidden"
+        className="absolute inset-0 opacity-100 dark:opacity-0"
         style={{
           background:
             "radial-gradient(620px circle at 8% 6%, rgba(125,211,252,0.22), transparent 62%), radial-gradient(520px circle at 92% 38%, rgba(252,211,77,0.16), transparent 62%), radial-gradient(640px circle at 32% 96%, rgba(165,180,252,0.18), transparent 64%), linear-gradient(180deg, transparent 0%, transparent 65%, rgba(248,250,252,0.62) 100%)",
         }}
       />
       <div
-        className="absolute inset-0 hidden dark:block"
+        className="absolute inset-0 opacity-0 dark:opacity-100"
         style={{
           background:
             "radial-gradient(620px circle at 8% 6%, rgba(37,99,235,0.18), transparent 62%), radial-gradient(520px circle at 92% 38%, rgba(245,158,11,0.10), transparent 62%), radial-gradient(640px circle at 32% 96%, rgba(79,70,229,0.16), transparent 64%), linear-gradient(180deg, transparent 0%, transparent 62%, rgba(7,11,20,0.78) 100%)",
