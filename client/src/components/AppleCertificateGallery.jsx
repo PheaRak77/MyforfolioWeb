@@ -191,7 +191,7 @@ const AppleCertificateGallery = memo(function AppleCertificateGallery({
                   }
                 }}
                 aria-label={`View certificate: ${cert.course}`}
-                className={`group relative flex-shrink-0 snap-center w-[84vw] max-w-[370px] sm:max-w-none sm:w-[430px] lg:w-[490px] xl:w-[550px] h-[250px] sm:h-[290px] lg:h-[320px] xl:h-[345px] rounded-xl sm:rounded-2xl overflow-hidden cursor-pointer bg-slate-900 shadow-lg shadow-black/10 dark:shadow-black/40 border border-black/[0.06] dark:border-white/[0.1] transition-transform duration-300 active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                className={`group relative flex-shrink-0 snap-center w-[84vw] max-w-[370px] sm:max-w-none sm:w-[430px] lg:w-[490px] xl:w-[550px] h-[268px] sm:h-[310px] lg:h-[342px] xl:h-[369px] rounded-xl sm:rounded-2xl overflow-hidden cursor-pointer bg-slate-900 shadow-lg shadow-black/10 dark:shadow-black/40 border border-black/[0.06] dark:border-white/[0.1] transition-transform duration-300 active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                   isActive ? "ring-1 ring-black/10 dark:ring-white/20" : ""
                 }`}
               >
