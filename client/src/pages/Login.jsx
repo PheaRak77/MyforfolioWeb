@@ -215,8 +215,7 @@ const Login = () => {
                       setIdentifier(e.target.value);
                       clearFieldError("identifier");
                     }}
-                    className="w-full px-4 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-[15px] focus:outline-none"
-                    placeholder="name@example.com"
+                    className="w-full px-4 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white text-base sm:text-[15px] focus:outline-none"
                   />
                 </div>
 
@@ -249,8 +248,7 @@ const Login = () => {
                       setPassword(e.target.value);
                       clearFieldError("password");
                     }}
-                    className="w-full pl-4 pr-11 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-[15px] focus:outline-none"
-                    placeholder="Enter password"
+                    className="w-full pl-4 pr-11 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white text-base sm:text-[15px] focus:outline-none"
                   />
                   <button
                     type="button"

@@ -454,8 +454,7 @@ const ForgotPassword = () => {
                       setIdentifier(e.target.value);
                       clearFieldError("identifier");
                     }}
-                    className="w-full px-4 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-[15px] focus:outline-none"
-                    placeholder="name@example.com"
+                    className="w-full px-4 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white text-base sm:text-[15px] focus:outline-none"
                   />
                 </div>
                 <AppleFieldError
@@ -602,8 +601,7 @@ const ForgotPassword = () => {
                         setNewPassword(e.target.value);
                         clearFieldError("newPassword");
                       }}
-                      className="w-full pl-4 pr-14 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-[15px] focus:outline-none"
-                      placeholder="At least 6 characters"
+                      className="w-full pl-4 pr-14 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white text-base sm:text-[15px] focus:outline-none"
                     />
                     <button
                       type="button"
@@ -635,8 +633,7 @@ const ForgotPassword = () => {
                         setConfirmPassword(e.target.value);
                         clearFieldError("confirmPassword");
                       }}
-                      className="w-full px-4 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-[15px] focus:outline-none"
-                      placeholder="Re-enter new password"
+                      className="w-full px-4 pb-3 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white text-base sm:text-[15px] focus:outline-none"
                     />
                   </div>
                 </div>

@@ -131,7 +131,7 @@ const Register = () => {
   const fieldLabelClass =
     "block px-4 pt-2.5 text-[11px] font-medium text-[#6e6e73] dark:text-slate-400";
   const fieldInputClass =
-    "w-full px-4 pb-2.5 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-[15px] focus:outline-none";
+    "w-full px-4 pb-2.5 pt-0.5 bg-transparent text-[#1d1d1f] dark:text-white text-base sm:text-[15px] focus:outline-none";
 
   return (
     <div className="min-h-[100dvh] bg-[#fafafa] dark:bg-[#070b14] text-[#1d1d1f] dark:text-[#f5f5f7] flex flex-col pt-safe-top pb-safe-bottom selection:bg-[#0071e3] selection:text-white">
@@ -268,7 +268,6 @@ const Register = () => {
                     value={form.name}
                     onChange={handleChange}
                     className={fieldInputClass}
-                    placeholder="Enter your full name"
                   />
                 </div>
 
@@ -299,7 +298,6 @@ const Register = () => {
                     value={form.email}
                     onChange={handleChange}
                     className={fieldInputClass}
-                    placeholder="name@example.com"
                   />
                 </div>
               </div>
@@ -320,7 +318,6 @@ const Register = () => {
                   value={form.phone}
                   onChange={handleChange}
                   className={fieldInputClass}
-                  placeholder="088 577 5771"
                 />
               </div>
 
@@ -376,7 +373,6 @@ const Register = () => {
                     value={form.password}
                     onChange={handleChange}
                     className={`${fieldInputClass} pr-11`}
-                    placeholder="At least 6 characters"
                   />
                   <button
                     type="button"
@@ -451,7 +447,6 @@ const Register = () => {
                     value={form.confirmPassword}
                     onChange={handleChange}
                     className={`${fieldInputClass} pr-11`}
-                    placeholder="Re-enter password"
                   />
                   <button
                     type="button"
