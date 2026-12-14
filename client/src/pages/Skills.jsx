@@ -226,7 +226,7 @@ const Skills = () => {
           {/* Page Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-black/[0.07] dark:border-white/[0.08] pb-6">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0066cc] dark:text-[#2997ff]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-emerald-600 dark:text-emerald-400">
                 Admin Studio
               </p>
               <h1 className="mt-1 text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#1d1d1f] dark:text-white">
@@ -237,17 +237,21 @@ const Skills = () => {
                 icons.
               </p>
             </div>
-            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.07] border border-black/[0.07] dark:border-white/[0.1] text-[#1d1d1f] dark:text-slate-200 text-xs font-semibold tabular-nums shadow-sm">
+            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-emerald-500/12 dark:bg-emerald-500/20 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold tabular-nums shadow-sm">
               {skills.length} Total {skills.length === 1 ? "Skill" : "Skills"}
             </span>
           </div>
 
           <div className="grid lg:grid-cols-12 gap-6 lg:gap-8">
             {/* Create / Edit Form */}
-            <div className="lg:col-span-5 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.68)] p-6 sm:p-8 h-fit">
+            <div className="lg:col-span-5 relative overflow-hidden rounded-[28px] bg-white/95 dark:bg-[#0e121b]/94 border border-emerald-500/15 dark:border-emerald-400/20 shadow-[0_14px_40px_-20px_rgba(5,150,105,0.16)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.7)] p-6 sm:p-8 h-fit">
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 via-teal-500 to-[#0071e3]"
+              />
               <div className="flex items-center justify-between gap-3 mb-6">
                 <h2 className="text-xl font-bold tracking-[-0.02em] text-[#1d1d1f] dark:text-white flex items-center gap-2.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#0071e3]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                   <span>{editingId ? "Edit Skill" : "Add New Skill"}</span>
                 </h2>
                 {editingId && (
@@ -430,7 +434,7 @@ const Skills = () => {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="flex-1 h-12 px-5 rounded-2xl bg-[#0071e3] hover:bg-[#0077ed] active:scale-[0.99] text-white font-medium text-sm disabled:opacity-65 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="flex-1 h-12 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-[#0071e3] hover:from-emerald-500 hover:to-[#0077ed] active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-emerald-600/25 disabled:opacity-65 transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {saving ? (
                       <>
@@ -476,7 +480,7 @@ const Skills = () => {
                   {skills.map((skill) => (
                     <div
                       key={skill.id}
-                      className="rounded-[24px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] hover:border-black/[0.15] dark:hover:border-white/[0.18] p-5 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.1)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.65)] flex flex-col justify-between group transition-all"
+                      className="rounded-[24px] bg-white/95 dark:bg-[#0e121b]/94 border border-black/[0.08] dark:border-white/[0.1] hover:border-emerald-500/40 dark:hover:border-emerald-400/40 p-5 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.68)] flex flex-col justify-between group transition-all"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-3 mb-2">
@@ -508,11 +512,11 @@ const Skills = () => {
 
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[#6e6e73] dark:text-slate-300">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/12 dark:bg-emerald-500/18 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                                   {skill.category}
                                 </span>
                                 {skill.is_featured && (
-                                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#0071e3]/10 text-[#0066cc] dark:text-[#2997ff]">
+                                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
                                     ★
                                   </span>
                                 )}
@@ -523,15 +527,15 @@ const Skills = () => {
                             </div>
                           </div>
 
-                          <span className="text-sm font-bold text-[#1d1d1f] dark:text-white tabular-nums font-mono flex-shrink-0">
+                          <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums font-mono flex-shrink-0">
                             {skill.percentage}%
                           </span>
                         </div>
 
-                        {/* Monochrome Apple Progress Bar */}
-                        <div className="w-full bg-black/[0.07] dark:bg-white/[0.09] rounded-full h-[6px] overflow-hidden my-3">
+                        {/* Vibrant Progress Bar */}
+                        <div className="w-full bg-black/[0.07] dark:bg-white/[0.09] rounded-full h-[7px] overflow-hidden my-3">
                           <div
-                            className="bg-[#1d1d1f] dark:bg-white h-full rounded-full transition-all duration-500"
+                            className="bg-gradient-to-r from-[#0071e3] via-indigo-500 to-emerald-400 h-full rounded-full transition-all duration-500"
                             style={{ width: `${skill.percentage}%` }}
                           />
                         </div>

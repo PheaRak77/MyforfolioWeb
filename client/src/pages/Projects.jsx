@@ -285,7 +285,7 @@ const Projects = () => {
                 Create, edit, and publish your portfolio project showcases.
               </p>
             </div>
-            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.07] border border-black/[0.07] dark:border-white/[0.1] text-[#1d1d1f] dark:text-slate-200 text-xs font-semibold tabular-nums shadow-sm">
+            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-[#0071e3]/12 dark:bg-[#0071e3]/20 border border-[#0071e3]/25 text-[#0066cc] dark:text-[#60a5fa] text-xs font-bold tabular-nums shadow-sm">
               {projects.length} Total {projects.length === 1 ? "Project" : "Projects"}
             </span>
           </div>
@@ -301,7 +301,11 @@ const Projects = () => {
 
           <div className="grid lg:grid-cols-12 gap-6 lg:gap-8">
             {/* Create / Edit Form */}
-            <div className="lg:col-span-5 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.68)] p-6 sm:p-8 h-fit">
+            <div className="lg:col-span-5 relative overflow-hidden rounded-[28px] bg-white/95 dark:bg-[#0e121b]/94 border border-[#0071e3]/15 dark:border-[#60a5fa]/20 shadow-[0_14px_40px_-20px_rgba(0,113,227,0.16)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.7)] p-6 sm:p-8 h-fit">
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#0071e3] via-indigo-500 to-sky-400"
+              />
               <div className="flex items-center justify-between gap-3 mb-6">
                 <h2 className="text-xl font-bold tracking-[-0.02em] text-[#1d1d1f] dark:text-white flex items-center gap-2.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#0071e3]" />
@@ -515,7 +519,7 @@ const Projects = () => {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="flex-1 h-12 px-5 rounded-2xl bg-[#0071e3] hover:bg-[#0077ed] active:scale-[0.99] text-white font-medium text-sm disabled:opacity-65 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="flex-1 h-12 px-5 rounded-2xl bg-gradient-to-r from-[#0071e3] to-indigo-600 hover:from-[#0077ed] hover:to-indigo-500 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-[#0071e3]/25 disabled:opacity-65 transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {saving ? (
                       <>
@@ -563,7 +567,7 @@ const Projects = () => {
                   {projects.map((project) => (
                     <div
                       key={project.id}
-                      className="rounded-[24px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] hover:border-black/[0.15] dark:hover:border-white/[0.18] p-5 sm:p-6 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.1)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.65)] flex flex-col md:flex-row gap-5 justify-between group transition-all"
+                      className="rounded-[24px] bg-white/95 dark:bg-[#0e121b]/94 border border-black/[0.08] dark:border-white/[0.1] hover:border-[#0071e3]/40 dark:hover:border-[#60a5fa]/40 p-5 sm:p-6 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.68)] flex flex-col md:flex-row gap-5 justify-between group transition-all"
                     >
                       {project.images && project.images.length > 0 && (
                         <div className="w-full md:w-44 h-36 md:h-32 rounded-2xl bg-[#f5f5f7] dark:bg-black/40 border border-black/[0.06] dark:border-white/[0.08] overflow-hidden flex-shrink-0">
@@ -587,7 +591,7 @@ const Projects = () => {
                             {project.title}
                           </h3>
                           {project.is_featured && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#0071e3]/10 text-[#0066cc] dark:text-[#2997ff] text-[10px] font-bold flex-shrink-0">
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#0071e3]/14 border border-[#0071e3]/25 text-[#0066cc] dark:text-[#60a5fa] text-[10px] font-bold flex-shrink-0">
                               ★ Featured
                             </span>
                           )}
@@ -602,7 +606,7 @@ const Projects = () => {
                             {project.tech_stack.map((tech) => (
                               <span
                                 key={tech}
-                                className="px-2.5 py-0.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.07] text-[#1d1d1f] dark:text-slate-300 text-[11px] font-medium border border-black/[0.05] dark:border-white/[0.08]"
+                                className="px-2.5 py-0.5 rounded-full bg-[#0071e3]/[0.08] dark:bg-[#0071e3]/[0.16] text-[#0066cc] dark:text-[#93c5fd] text-[11px] font-semibold border border-[#0071e3]/15 dark:border-[#60a5fa]/20"
                               >
                                 {tech}
                               </span>

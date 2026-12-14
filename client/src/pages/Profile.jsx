@@ -119,7 +119,7 @@ const Profile = () => {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-black/[0.07] dark:border-white/[0.08] pb-6">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0066cc] dark:text-[#2997ff]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-amber-600 dark:text-amber-400">
                 Admin Studio
               </p>
               <h1 className="mt-1 text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#1d1d1f] dark:text-white">
@@ -129,7 +129,7 @@ const Profile = () => {
                 Customize your display name, avatar photo, and contact details.
               </p>
             </div>
-            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.07] border border-black/[0.07] dark:border-white/[0.1] text-[#1d1d1f] dark:text-slate-200 text-xs font-semibold uppercase tracking-wider shadow-sm">
+            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-amber-500/14 dark:bg-amber-500/20 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider shadow-sm">
               {user?.role || "Admin"} Account
             </span>
           </div>
@@ -158,7 +158,11 @@ const Profile = () => {
           )}
 
           {/* Profile Card */}
-          <div className="rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.68)] p-6 sm:p-10">
+          <div className="relative overflow-hidden rounded-[28px] bg-white/95 dark:bg-[#0e121b]/94 border border-amber-500/15 dark:border-amber-400/20 shadow-[0_14px_40px_-20px_rgba(217,119,6,0.14)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.7)] p-6 sm:p-10">
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-amber-500 via-orange-400 to-[#0071e3]"
+            />
             <form onSubmit={handleSubmit} noValidate className="space-y-6">
               {/* Avatar Section */}
               <div>
@@ -170,7 +174,7 @@ const Profile = () => {
                         src={form.profile_image}
                         alt="Profile preview"
                         variant="profile"
-                        className="w-24 h-24 rounded-full object-cover ring-4 ring-white dark:ring-white/10 shadow-lg"
+                        className="w-24 h-24 rounded-full object-cover ring-4 ring-[#0071e3]/25 dark:ring-[#60a5fa]/30 shadow-lg"
                         fallback={
                           <div className="w-24 h-24 rounded-full bg-[#1d1d1f] dark:bg-white text-white dark:text-[#1d1d1f] flex items-center justify-center text-3xl font-bold shadow-lg">
                             {form.name?.charAt(0)?.toUpperCase() || "A"}
@@ -190,7 +194,7 @@ const Profile = () => {
                   </div>
 
                   <div className="flex-1 space-y-2 text-center sm:text-left">
-                    <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1d1d1f] hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#1d1d1f] text-xs font-semibold cursor-pointer transition-colors">
+                    <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold shadow-sm shadow-[#0071e3]/25 cursor-pointer transition-colors">
                       <span>
                         {uploading ? "Uploading…" : "Choose New Photo"}
                       </span>
@@ -276,7 +280,7 @@ const Profile = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="h-12 px-8 rounded-full bg-[#0071e3] hover:bg-[#0077ed] active:scale-[0.99] text-white font-medium disabled:opacity-65 transition-all text-sm flex items-center gap-2 cursor-pointer"
+                  className="h-12 px-8 rounded-full bg-gradient-to-r from-[#0071e3] to-indigo-600 hover:from-[#0077ed] hover:to-indigo-500 active:scale-[0.99] text-white font-semibold shadow-md shadow-[#0071e3]/25 disabled:opacity-65 transition-all text-sm flex items-center gap-2 cursor-pointer"
                 >
                   {saving ? (
                     <>

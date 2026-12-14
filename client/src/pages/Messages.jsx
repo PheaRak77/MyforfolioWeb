@@ -108,7 +108,7 @@ const Messages = () => {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-black/[0.07] dark:border-white/[0.08] pb-6">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0066cc] dark:text-[#2997ff]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-sky-600 dark:text-sky-400">
                 Admin Studio
               </p>
               <h1 className="mt-1 text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#1d1d1f] dark:text-white">
@@ -121,7 +121,7 @@ const Messages = () => {
             </div>
 
             <div className="flex items-center gap-2.5 self-start sm:self-auto">
-              <span className="px-4 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.07] border border-black/[0.07] dark:border-white/[0.1] text-[#1d1d1f] dark:text-slate-200 text-xs font-semibold tabular-nums shadow-sm">
+              <span className="px-4 py-1.5 rounded-full bg-sky-500/12 dark:bg-sky-500/20 border border-sky-500/25 text-sky-700 dark:text-sky-300 text-xs font-bold tabular-nums shadow-sm">
                 {messages.length}{" "}
                 {messages.length === 1 ? "Message" : "Messages"}
               </span>
@@ -196,11 +196,11 @@ const Messages = () => {
                 return (
                   <article
                     key={msg.id}
-                    className="rounded-[26px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] hover:border-black/[0.15] dark:hover:border-white/[0.18] p-5 sm:p-6 space-y-4 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.1)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.65)] transition-all"
+                    className="rounded-[26px] bg-white/95 dark:bg-[#0e121b]/94 border border-black/[0.08] dark:border-white/[0.1] hover:border-sky-500/40 dark:hover:border-sky-400/40 p-5 sm:p-6 space-y-4 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.68)] transition-all"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                       <div className="flex items-start gap-3 min-w-0">
-                        <span className="w-10 h-10 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-sm font-bold flex items-center justify-center flex-shrink-0">
+                        <span className="w-10 h-10 rounded-full bg-sky-500/14 border border-sky-500/25 text-sky-700 dark:text-sky-300 text-sm font-bold flex items-center justify-center flex-shrink-0">
                           {(msg.name || msg.email || "V")
                             .charAt(0)
                             .toUpperCase()}
@@ -247,7 +247,7 @@ const Messages = () => {
                       </button>
                       <a
                         href={mailtoHref}
-                        className="px-4 py-2 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-medium transition-colors"
+                        className="px-4 py-2 rounded-full bg-gradient-to-r from-[#0071e3] to-sky-500 hover:from-[#0077ed] hover:to-sky-400 text-white text-xs font-semibold shadow-sm shadow-[#0071e3]/25 transition-all"
                       >
                         Reply via Email
                       </a>

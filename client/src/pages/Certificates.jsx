@@ -227,7 +227,7 @@ const Certificates = () => {
           {/* Page Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-black/[0.07] dark:border-white/[0.08] pb-6">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0066cc] dark:text-[#2997ff]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-violet-600 dark:text-violet-400">
                 Admin Studio
               </p>
               <h1 className="mt-1 text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#1d1d1f] dark:text-white">
@@ -237,7 +237,7 @@ const Certificates = () => {
                 Upload credentials, completed courses, and verified achievements.
               </p>
             </div>
-            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.07] border border-black/[0.07] dark:border-white/[0.1] text-[#1d1d1f] dark:text-slate-200 text-xs font-semibold tabular-nums shadow-sm">
+            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-violet-500/12 dark:bg-violet-500/20 border border-violet-500/25 text-violet-700 dark:text-violet-300 text-xs font-bold tabular-nums shadow-sm">
               {certificates.length} Total{" "}
               {certificates.length === 1 ? "Certificate" : "Certificates"}
             </span>
@@ -256,10 +256,14 @@ const Certificates = () => {
 
           <div className="grid lg:grid-cols-12 gap-6 lg:gap-8">
             {/* Create / Edit Form */}
-            <div className="lg:col-span-5 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.68)] p-6 sm:p-8 h-fit">
+            <div className="lg:col-span-5 relative overflow-hidden rounded-[28px] bg-white/95 dark:bg-[#0e121b]/94 border border-violet-500/15 dark:border-violet-400/20 shadow-[0_14px_40px_-20px_rgba(124,58,237,0.16)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.7)] p-6 sm:p-8 h-fit">
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-violet-600 via-indigo-500 to-[#0071e3]"
+              />
               <div className="flex items-center justify-between gap-3 mb-6">
                 <h2 className="text-xl font-bold tracking-[-0.02em] text-[#1d1d1f] dark:text-white flex items-center gap-2.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#0071e3]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-violet-600" />
                   <span>
                     {editingId ? "Edit Certificate" : "Add New Certificate"}
                   </span>
@@ -409,7 +413,7 @@ const Certificates = () => {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="flex-1 h-12 px-5 rounded-2xl bg-[#0071e3] hover:bg-[#0077ed] active:scale-[0.99] text-white font-medium text-sm disabled:opacity-65 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="flex-1 h-12 px-5 rounded-2xl bg-gradient-to-r from-violet-600 to-[#0071e3] hover:from-violet-500 hover:to-[#0077ed] active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-violet-600/25 disabled:opacity-65 transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {saving ? (
                       <>
@@ -457,7 +461,7 @@ const Certificates = () => {
                   {certificates.map((cert) => (
                     <div
                       key={cert.id}
-                      className="rounded-[24px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] hover:border-black/[0.15] dark:hover:border-white/[0.18] p-5 sm:p-6 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.1)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.65)] flex flex-col md:flex-row gap-5 justify-between group transition-all"
+                      className="rounded-[24px] bg-white/95 dark:bg-[#0e121b]/94 border border-black/[0.08] dark:border-white/[0.1] hover:border-violet-500/40 dark:hover:border-violet-400/40 p-5 sm:p-6 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.68)] flex flex-col md:flex-row gap-5 justify-between group transition-all"
                     >
                       {cert.image && (
                         <div className="w-full md:w-44 h-36 md:h-32 rounded-2xl bg-[#f5f5f7] dark:bg-black/40 border border-black/[0.06] dark:border-white/[0.08] overflow-hidden flex-shrink-0">
@@ -482,7 +486,7 @@ const Certificates = () => {
 
                         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
                           {cert.instructor && (
-                            <span className="font-semibold text-[#0066cc] dark:text-[#2997ff]">
+                            <span className="font-semibold text-violet-600 dark:text-violet-400">
                               {cert.instructor}
                             </span>
                           )}

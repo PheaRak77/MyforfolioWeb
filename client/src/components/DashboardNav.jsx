@@ -83,7 +83,7 @@ const DashboardNav = () => {
                   badgeSize="sm"
                   nameClassName="font-bold text-sm text-[#1d1d1f] dark:text-white truncate max-w-[130px] sm:max-w-[175px]"
                 />
-                <span className="hidden sm:inline-flex text-[10px] uppercase font-bold tracking-[0.06em] px-2 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/[0.1] text-[#1d1d1f] dark:text-slate-200">
+                <span className="hidden sm:inline-flex text-[10px] uppercase font-bold tracking-[0.06em] px-2.5 py-0.5 rounded-full bg-[#0071e3]/12 dark:bg-[#0071e3]/22 border border-[#0071e3]/25 text-[#0066cc] dark:text-[#60a5fa]">
                   {user?.role || "Admin"}
                 </span>
               </div>
@@ -108,8 +108,8 @@ const DashboardNav = () => {
                   onTouchStart={() => prefetchRoute(link.to)}
                   className={`px-3.5 py-1.5 rounded-full transition-all ${
                     isActive
-                      ? "bg-white dark:bg-white/[0.18] text-[#1d1d1f] dark:text-white shadow-sm"
-                      : "hover:bg-black/[0.04] dark:hover:bg-white/[0.08] hover:text-[#1d1d1f] dark:hover:text-white"
+                      ? "bg-[#0071e3] text-white shadow-sm shadow-[#0071e3]/30"
+                      : "hover:bg-[#0071e3]/10 hover:text-[#0066cc] dark:hover:text-[#60a5fa]"
                   }`}
                 >
                   {link.label}
@@ -124,7 +124,7 @@ const DashboardNav = () => {
               href={getLivePortfolioUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-medium shadow-sm active:scale-95 transition-all"
+              className="hidden md:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#0071e3] to-indigo-600 hover:from-[#0077ed] hover:to-indigo-500 text-white text-xs font-semibold shadow-md shadow-[#0071e3]/25 active:scale-95 transition-all"
             >
               <span>Live Portfolio</span>
               <span aria-hidden="true">↗</span>
