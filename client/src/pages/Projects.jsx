@@ -242,7 +242,7 @@ const Projects = () => {
   };
 
   const inputBase =
-    "w-full px-4 py-3 rounded-2xl bg-[#f5f5f7]/80 dark:bg-white/[0.04] border text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:ring-[3px] transition-all";
+    "w-full px-4 py-3 rounded-2xl bg-[#f5f5f7]/80 dark:bg-[#0b101d]/80 border text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:ring-[3px] transition-all";
   const labelBase =
     "block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6e6e73] dark:text-slate-400 mb-1.5";
 
@@ -285,7 +285,7 @@ const Projects = () => {
                 Create, edit, and publish your portfolio project showcases.
               </p>
             </div>
-            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-[#0071e3]/12 dark:bg-[#0071e3]/20 border border-[#0071e3]/25 text-[#0066cc] dark:text-[#60a5fa] text-xs font-bold tabular-nums shadow-sm">
+            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-[#0071e3]/15 dark:bg-[#0071e3]/20 border border-[#0071e3]/25 dark:border-[#60a5fa]/30 text-[#0066cc] dark:text-[#60a5fa] text-xs font-bold tabular-nums shadow-sm">
               {projects.length} Total {projects.length === 1 ? "Project" : "Projects"}
             </span>
           </div>
@@ -301,7 +301,7 @@ const Projects = () => {
 
           <div className="grid lg:grid-cols-12 gap-6 lg:gap-8">
             {/* Create / Edit Form */}
-            <div className="lg:col-span-5 relative overflow-hidden rounded-[28px] bg-white/95 dark:bg-[#0e121b]/94 border border-[#0071e3]/15 dark:border-[#60a5fa]/20 shadow-[0_14px_40px_-20px_rgba(0,113,227,0.16)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.7)] p-6 sm:p-8 h-fit">
+            <div className="lg:col-span-5 relative overflow-hidden rounded-[28px] bg-white/95 dark:bg-[#101727]/95 border border-[#0071e3]/15 dark:border-[#60a5fa]/25 shadow-[0_14px_40px_-20px_rgba(0,113,227,0.16)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04] p-6 sm:p-8 h-fit">
               <span
                 aria-hidden="true"
                 className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#0071e3] via-indigo-500 to-sky-400"
@@ -549,7 +549,7 @@ const Projects = () => {
             {/* Projects List */}
             <div className="lg:col-span-7 space-y-4">
               {loading ? (
-                <div className="p-14 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] flex flex-col items-center gap-3 text-[#6e6e73] dark:text-slate-400">
+                <div className="p-14 rounded-[28px] bg-white/95 dark:bg-[#0f1626]/95 border border-black/[0.07] dark:border-white/[0.11] flex flex-col items-center gap-3 text-[#6e6e73] dark:text-slate-400">
                   <AppleSpinner
                     size={34}
                     duration={1.6}
@@ -558,7 +558,7 @@ const Projects = () => {
                   <p className="text-sm font-medium">Loading projects…</p>
                 </div>
               ) : projects.length === 0 ? (
-                <div className="p-14 text-center rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] text-[#6e6e73] dark:text-slate-400 text-sm">
+                <div className="p-14 text-center rounded-[28px] bg-white/95 dark:bg-[#0f1626]/95 border border-black/[0.07] dark:border-white/[0.11] text-[#6e6e73] dark:text-slate-400 text-sm">
                   No projects added yet. Create your first project using the
                   form.
                 </div>
@@ -567,7 +567,7 @@ const Projects = () => {
                   {projects.map((project) => (
                     <div
                       key={project.id}
-                      className="rounded-[24px] bg-white/95 dark:bg-[#0e121b]/94 border border-black/[0.08] dark:border-white/[0.1] hover:border-[#0071e3]/40 dark:hover:border-[#60a5fa]/40 p-5 sm:p-6 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.68)] flex flex-col md:flex-row gap-5 justify-between group transition-all"
+                      className="rounded-[24px] bg-white/95 dark:bg-[#101727]/95 border border-black/[0.08] dark:border-white/[0.12] hover:border-[#0071e3]/40 dark:hover:border-[#60a5fa]/45 p-5 sm:p-6 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.12)] dark:shadow-[0_18px_46px_-18px_rgba(0,0,0,0.75)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04] flex flex-col md:flex-row gap-5 justify-between group transition-all"
                     >
                       {project.images && project.images.length > 0 && (
                         <div className="w-full md:w-44 h-36 md:h-32 rounded-2xl bg-[#f5f5f7] dark:bg-black/40 border border-black/[0.06] dark:border-white/[0.08] overflow-hidden flex-shrink-0">
@@ -591,7 +591,7 @@ const Projects = () => {
                             {project.title}
                           </h3>
                           {project.is_featured && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#0071e3]/14 border border-[#0071e3]/25 text-[#0066cc] dark:text-[#60a5fa] text-[10px] font-bold flex-shrink-0">
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#0071e3]/15 dark:bg-[#0071e3]/20 border border-[#0071e3]/25 dark:border-[#60a5fa]/30 text-[#0066cc] dark:text-[#60a5fa] text-[10px] font-bold flex-shrink-0">
                               ★ Featured
                             </span>
                           )}

@@ -121,7 +121,7 @@ const Messages = () => {
             </div>
 
             <div className="flex items-center gap-2.5 self-start sm:self-auto">
-              <span className="px-4 py-1.5 rounded-full bg-sky-500/12 dark:bg-sky-500/20 border border-sky-500/25 text-sky-700 dark:text-sky-300 text-xs font-bold tabular-nums shadow-sm">
+              <span className="px-4 py-1.5 rounded-full bg-sky-500/15 dark:bg-sky-500/20 border border-sky-500/25 dark:border-sky-400/30 text-sky-700 dark:text-sky-300 text-xs font-bold tabular-nums shadow-sm">
                 {messages.length}{" "}
                 {messages.length === 1 ? "Message" : "Messages"}
               </span>
@@ -156,13 +156,13 @@ const Messages = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search messages…"
-              className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.08] dark:border-white/[0.1] text-base sm:text-sm text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 focus:outline-none focus:border-[#0071e3] dark:focus:border-[#2997ff] focus:ring-[3px] focus:ring-[#0071e3]/15 transition-all"
+              className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white/95 dark:bg-[#101727]/95 border border-black/[0.08] dark:border-white/[0.12] text-base sm:text-sm text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 focus:outline-none focus:border-[#0071e3] dark:focus:border-[#2997ff] focus:ring-[3px] focus:ring-[#0071e3]/15 transition-all"
             />
           </div>
 
           {/* Messages List */}
           {loading ? (
-            <div className="p-14 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] flex flex-col items-center gap-3 text-[#6e6e73] dark:text-slate-400">
+            <div className="p-14 rounded-[28px] bg-white/95 dark:bg-[#0f1626]/95 border border-black/[0.07] dark:border-white/[0.11] flex flex-col items-center gap-3 text-[#6e6e73] dark:text-slate-400">
               <AppleSpinner
                 size={34}
                 duration={1.6}
@@ -171,7 +171,7 @@ const Messages = () => {
               <p className="text-sm font-medium">Loading messages…</p>
             </div>
           ) : filteredMessages.length === 0 ? (
-            <div className="rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] p-14 text-center space-y-2">
+            <div className="rounded-[28px] bg-white/95 dark:bg-[#0f1626]/95 border border-black/[0.07] dark:border-white/[0.11] p-14 text-center space-y-2">
               <p className="text-lg font-bold text-[#1d1d1f] dark:text-white">
                 {messages.length === 0
                   ? "No messages yet"
@@ -196,11 +196,11 @@ const Messages = () => {
                 return (
                   <article
                     key={msg.id}
-                    className="rounded-[26px] bg-white/95 dark:bg-[#0e121b]/94 border border-black/[0.08] dark:border-white/[0.1] hover:border-sky-500/40 dark:hover:border-sky-400/40 p-5 sm:p-6 space-y-4 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.68)] transition-all"
+                    className="rounded-[26px] bg-white/95 dark:bg-[#101727]/95 border border-black/[0.08] dark:border-white/[0.12] hover:border-sky-500/40 dark:hover:border-sky-400/45 p-5 sm:p-6 space-y-4 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.12)] dark:shadow-[0_18px_46px_-18px_rgba(0,0,0,0.75)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04] transition-all"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                       <div className="flex items-start gap-3 min-w-0">
-                        <span className="w-10 h-10 rounded-full bg-sky-500/14 border border-sky-500/25 text-sky-700 dark:text-sky-300 text-sm font-bold flex items-center justify-center flex-shrink-0">
+                        <span className="w-10 h-10 rounded-full bg-sky-500/15 dark:bg-sky-500/20 border border-sky-500/25 dark:border-sky-400/30 text-sky-700 dark:text-sky-300 text-sm font-bold flex items-center justify-center flex-shrink-0">
                           {(msg.name || msg.email || "V")
                             .charAt(0)
                             .toUpperCase()}

@@ -478,7 +478,7 @@ const Home = () => {
                 className={`px-3.5 py-1.5 rounded-full transition-all ${
                   activeSection === item.id
                     ? "bg-white/95 dark:bg-white/20 text-neutral-950 dark:text-white shadow-sm"
-                    : "hover:bg-white/75 dark:hover:bg-white/12 hover:text-neutral-950 dark:hover:text-white"
+                    : "hover:bg-white/75 dark:hover:bg-white/15 hover:text-neutral-950 dark:hover:text-white"
                 }`}
               >
                 {item.label}

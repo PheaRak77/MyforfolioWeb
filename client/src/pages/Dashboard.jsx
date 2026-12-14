@@ -184,7 +184,7 @@ function ActivityChart({ data, loading }) {
                   cx={p.x}
                   cy={p.y}
                   r="4.5"
-                  className="fill-white dark:fill-[#0e121b]"
+                  className="fill-white dark:fill-[#0f1626]"
                   stroke="#0071e3"
                   strokeWidth="2.6"
                 />
@@ -192,7 +192,7 @@ function ActivityChart({ data, loading }) {
                   cx={c.x}
                   cy={c.y}
                   r="4.2"
-                  className="fill-white dark:fill-[#0e121b]"
+                  className="fill-white dark:fill-[#0f1626]"
                   stroke="#8b5cf6"
                   strokeWidth="2.4"
                 />
@@ -321,7 +321,7 @@ const Dashboard = () => {
       link: "/projects",
       btnText: "Manage",
       iconClass:
-        "bg-[#0071e3]/12 border-[#0071e3]/25 text-[#0071e3] dark:bg-[#0071e3]/20 dark:text-[#60a5fa] group-hover:bg-[#0071e3] group-hover:text-white",
+        "bg-[#0071e3]/15 border-[#0071e3]/25 text-[#0071e3] dark:bg-[#0071e3]/20 dark:border-[#60a5fa]/30 dark:text-[#60a5fa] group-hover:bg-[#0071e3] group-hover:text-white",
       borderHover: "hover:border-[#0071e3]/45 dark:hover:border-[#60a5fa]/45",
       linkClass: "text-[#0066cc] dark:text-[#60a5fa]",
       topBar: "from-[#0071e3] to-sky-400",
@@ -348,7 +348,7 @@ const Dashboard = () => {
       link: "/certificates",
       btnText: "Manage",
       iconClass:
-        "bg-violet-500/12 border-violet-500/25 text-violet-600 dark:bg-violet-500/20 dark:text-violet-400 group-hover:bg-violet-600 group-hover:text-white",
+        "bg-violet-500/15 border-violet-500/25 text-violet-600 dark:bg-violet-500/20 dark:border-violet-400/30 dark:text-violet-300 group-hover:bg-violet-600 group-hover:text-white",
       borderHover: "hover:border-violet-500/45 dark:hover:border-violet-400/45",
       linkClass: "text-violet-600 dark:text-violet-400",
       topBar: "from-violet-600 to-indigo-400",
@@ -375,7 +375,7 @@ const Dashboard = () => {
       link: "/skills",
       btnText: "Manage",
       iconClass:
-        "bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white",
+        "bg-emerald-500/15 border-emerald-500/25 text-emerald-600 dark:bg-emerald-500/20 dark:border-emerald-400/30 dark:text-emerald-300 group-hover:bg-emerald-600 group-hover:text-white",
       borderHover: "hover:border-emerald-500/45 dark:hover:border-emerald-400/45",
       linkClass: "text-emerald-600 dark:text-emerald-400",
       topBar: "from-emerald-500 to-teal-400",
@@ -403,7 +403,7 @@ const Dashboard = () => {
       btnText: "Open Inbox",
       badgeDot: stats.messages > 0,
       iconClass:
-        "bg-sky-500/12 border-sky-500/25 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400 group-hover:bg-sky-600 group-hover:text-white",
+        "bg-sky-500/15 border-sky-500/25 text-sky-600 dark:bg-sky-500/20 dark:border-sky-400/30 dark:text-sky-300 group-hover:bg-sky-600 group-hover:text-white",
       borderHover: "hover:border-sky-500/45 dark:hover:border-sky-400/45",
       linkClass: "text-sky-600 dark:text-sky-400",
       topBar: "from-sky-500 to-cyan-400",
@@ -431,7 +431,7 @@ const Dashboard = () => {
       link: "/profile",
       btnText: "Edit Profile",
       iconClass:
-        "bg-amber-500/14 border-amber-500/30 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400 group-hover:bg-amber-500 group-hover:text-white",
+        "bg-amber-500/15 border-amber-500/30 text-amber-600 dark:bg-amber-500/20 dark:border-amber-400/30 dark:text-amber-300 group-hover:bg-amber-500 group-hover:text-white",
       borderHover: "hover:border-amber-500/45 dark:hover:border-amber-400/45",
       linkClass: "text-amber-600 dark:text-amber-400",
       topBar: "from-amber-500 to-orange-400",
@@ -463,14 +463,14 @@ const Dashboard = () => {
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10 space-y-6 sm:space-y-8 pb-16">
           {/* APPLE STUDIO HERO WELCOME CARD */}
-          <section className="relative overflow-hidden rounded-[28px] sm:rounded-[32px] bg-gradient-to-br from-white via-[#f8fbff] to-[#f3f5ff] dark:from-[#0e1320] dark:via-[#0f1629] dark:to-[#13182e] border border-[#0071e3]/15 dark:border-[#60a5fa]/20 shadow-[0_20px_60px_-24px_rgba(0,113,227,0.18)] dark:shadow-[0_24px_70px_-24px_rgba(0,0,0,0.75)] p-6 sm:p-9 lg:p-10">
+          <section className="relative overflow-hidden rounded-[28px] sm:rounded-[32px] bg-gradient-to-br from-white via-[#f8fbff] to-[#f3f5ff] dark:from-[#0e1526] dark:via-[#11192e] dark:to-[#151e38] border border-[#0071e3]/15 dark:border-[#60a5fa]/25 shadow-[0_20px_60px_-24px_rgba(0,113,227,0.18)] dark:shadow-[0_24px_70px_-24px_rgba(0,0,0,0.8)] p-6 sm:p-9 lg:p-10">
             <div
               aria-hidden="true"
               className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#0071e3] via-indigo-500 to-sky-400"
             />
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/14 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold tracking-[0.08em] uppercase">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-500/30 dark:border-emerald-400/35 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold tracking-[0.08em] uppercase">
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -589,7 +589,7 @@ const Dashboard = () => {
                   to={card.link}
                   onMouseEnter={() => prefetchRoute(card.link)}
                   onTouchStart={() => prefetchRoute(card.link)}
-                  className={`group relative overflow-hidden rounded-[24px] bg-white/95 dark:bg-[#0e121b]/94 border border-black/[0.08] dark:border-white/[0.1] ${card.borderHover} shadow-[0_12px_34px_-18px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.68)] p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 active:scale-[0.985] ${
+                  className={`group relative overflow-hidden rounded-[24px] bg-white/95 dark:bg-[#101727]/95 border border-black/[0.08] dark:border-white/[0.12] ${card.borderHover} shadow-[0_12px_34px_-18px_rgba(0,0,0,0.12)] dark:shadow-[0_18px_46px_-18px_rgba(0,0,0,0.75)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04] p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 active:scale-[0.985] ${
                     idx === cards.length - 1 ? "col-span-2 lg:col-span-1" : ""
                   }`}
                 >
@@ -604,7 +604,7 @@ const Dashboard = () => {
                       >
                         {card.icon}
                         {card.badgeDot && (
-                          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-sky-500 ring-2 ring-white dark:ring-[#0e121b]" />
+                          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-sky-500 ring-2 ring-white dark:ring-[#101727]" />
                         )}
                       </span>
 
@@ -655,7 +655,7 @@ const Dashboard = () => {
             aria-labelledby="analytics-heading"
           >
             {/* Publishing Activity Chart */}
-            <div className="xl:col-span-3 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.68)] p-6 sm:p-8 overflow-hidden">
+            <div className="xl:col-span-3 rounded-[28px] bg-white/95 dark:bg-[#0f1626]/95 border border-black/[0.07] dark:border-white/[0.11] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04] p-6 sm:p-8 overflow-hidden">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0066cc] dark:text-[#2997ff]">
@@ -689,7 +689,7 @@ const Dashboard = () => {
             </div>
 
             {/* Top Skills Capability Overview (Monochrome Apple Style) */}
-            <div className="xl:col-span-2 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.68)] p-6 sm:p-8">
+            <div className="xl:col-span-2 rounded-[28px] bg-white/95 dark:bg-[#0f1626]/95 border border-black/[0.07] dark:border-white/[0.11] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04] p-6 sm:p-8">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-emerald-600 dark:text-emerald-400">
@@ -767,7 +767,7 @@ const Dashboard = () => {
           {/* BOTTOM ROW: RECENT MESSAGES PREVIEW + QUICK CREATE STUDIO */}
           <section className="grid lg:grid-cols-12 gap-5 sm:gap-6">
             {/* Recent Visitor Messages */}
-            <div className="lg:col-span-7 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.68)] p-6 sm:p-8 flex flex-col justify-between">
+            <div className="lg:col-span-7 rounded-[28px] bg-white/95 dark:bg-[#0f1626]/95 border border-black/[0.07] dark:border-white/[0.11] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04] p-6 sm:p-8 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-4 mb-5">
                   <div>
@@ -815,7 +815,7 @@ const Dashboard = () => {
                           className="py-3.5 first:pt-0 last:pb-0 flex items-start justify-between gap-4 group"
                         >
                           <div className="flex items-start gap-3 min-w-0">
-                            <span className="w-9 h-9 rounded-full bg-sky-500/14 border border-sky-500/25 text-sky-700 dark:text-sky-300 text-xs font-bold flex items-center justify-center flex-shrink-0">
+                            <span className="w-9 h-9 rounded-full bg-sky-500/15 dark:bg-sky-500/20 border border-sky-500/25 dark:border-sky-400/30 text-sky-700 dark:text-sky-300 text-xs font-bold flex items-center justify-center flex-shrink-0">
                               {(msg.name || msg.email || "V")
                                 .charAt(0)
                                 .toUpperCase()}
@@ -847,7 +847,7 @@ const Dashboard = () => {
             </div>
 
             {/* Apple Settings-Style Quick Create Card */}
-            <div className="lg:col-span-5 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.68)] p-6 sm:p-8">
+            <div className="lg:col-span-5 rounded-[28px] bg-white/95 dark:bg-[#0f1626]/95 border border-black/[0.07] dark:border-white/[0.11] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04] p-6 sm:p-8">
               <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-violet-600 dark:text-violet-400">
                 Shortcuts
               </p>
@@ -855,35 +855,35 @@ const Dashboard = () => {
                 Quick actions
               </h2>
 
-              <div className="rounded-2xl bg-[#f5f5f7]/80 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.08] overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+              <div className="rounded-2xl bg-[#f5f5f7]/80 dark:bg-[#0b101d]/80 border border-black/[0.05] dark:border-white/[0.1] overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]">
                 {[
                   {
                     to: "/projects",
                     title: "Add New Project",
                     sub: "Publish showcase & demo links",
                     badge:
-                      "bg-[#0071e3]/12 border-[#0071e3]/25 text-[#0071e3] dark:text-[#60a5fa] group-hover:bg-[#0071e3] group-hover:text-white",
+                      "bg-[#0071e3]/15 border-[#0071e3]/25 text-[#0071e3] dark:bg-[#0071e3]/20 dark:border-[#60a5fa]/30 dark:text-[#60a5fa] group-hover:bg-[#0071e3] group-hover:text-white",
                   },
                   {
                     to: "/certificates",
                     title: "Add Certificate",
                     sub: "Upload verified credential image",
                     badge:
-                      "bg-violet-500/12 border-violet-500/25 text-violet-600 dark:text-violet-400 group-hover:bg-violet-600 group-hover:text-white",
+                      "bg-violet-500/15 border-violet-500/25 text-violet-600 dark:bg-violet-500/20 dark:border-violet-400/30 dark:text-violet-300 group-hover:bg-violet-600 group-hover:text-white",
                   },
                   {
                     to: "/skills",
                     title: "Add New Skill",
                     sub: "Set proficiency & tech icon",
                     badge:
-                      "bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white",
+                      "bg-emerald-500/15 border-emerald-500/25 text-emerald-600 dark:bg-emerald-500/20 dark:border-emerald-400/30 dark:text-emerald-300 group-hover:bg-emerald-600 group-hover:text-white",
                   },
                   {
                     to: "/profile",
                     title: "Update Identity",
                     sub: "Edit avatar, name & contact info",
                     badge:
-                      "bg-amber-500/14 border-amber-500/30 text-amber-600 dark:text-amber-400 group-hover:bg-amber-500 group-hover:text-white",
+                      "bg-amber-500/15 border-amber-500/30 text-amber-600 dark:bg-amber-500/20 dark:border-amber-400/30 dark:text-amber-300 group-hover:bg-amber-500 group-hover:text-white",
                   },
                 ].map((action) => (
                   <Link

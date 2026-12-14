@@ -83,7 +83,7 @@ const DashboardNav = () => {
                   badgeSize="sm"
                   nameClassName="font-bold text-sm text-[#1d1d1f] dark:text-white truncate max-w-[130px] sm:max-w-[175px]"
                 />
-                <span className="hidden sm:inline-flex text-[10px] uppercase font-bold tracking-[0.06em] px-2.5 py-0.5 rounded-full bg-[#0071e3]/12 dark:bg-[#0071e3]/22 border border-[#0071e3]/25 text-[#0066cc] dark:text-[#60a5fa]">
+                <span className="hidden sm:inline-flex text-[10px] uppercase font-bold tracking-[0.06em] px-2.5 py-0.5 rounded-full bg-[#0071e3]/15 dark:bg-[#0071e3]/25 border border-[#0071e3]/25 dark:border-[#60a5fa]/35 text-[#0066cc] dark:text-[#60a5fa]">
                   {user?.role || "Admin"}
                 </span>
               </div>
@@ -136,7 +136,7 @@ const DashboardNav = () => {
             <button
               type="button"
               onClick={handleLogout}
-              className="hidden lg:inline-flex items-center px-3.5 py-1.5 rounded-full bg-black/[0.05] hover:bg-red-500/12 dark:bg-white/[0.08] dark:hover:bg-red-500/18 text-[#1d1d1f] hover:text-[#d70015] dark:text-slate-200 dark:hover:text-[#ff453a] text-xs font-semibold transition-colors active:scale-95 cursor-pointer"
+              className="hidden lg:inline-flex items-center px-3.5 py-1.5 rounded-full bg-black/[0.05] hover:bg-red-500/15 dark:bg-white/[0.08] dark:hover:bg-red-500/20 text-[#1d1d1f] hover:text-[#d70015] dark:text-slate-200 dark:hover:text-[#ff453a] text-xs font-semibold transition-colors active:scale-95 cursor-pointer"
               title="Sign Out"
             >
               Sign Out

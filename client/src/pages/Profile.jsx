@@ -104,7 +104,7 @@ const Profile = () => {
   };
 
   const inputBase =
-    "w-full px-4 py-3 rounded-2xl bg-[#f5f5f7]/80 dark:bg-white/[0.04] border text-[#1d1d1f] dark:text-white text-base sm:text-sm focus:outline-none focus:ring-[3px] transition-all";
+    "w-full px-4 py-3 rounded-2xl bg-[#f5f5f7]/80 dark:bg-[#0b101d]/80 border text-[#1d1d1f] dark:text-white text-base sm:text-sm focus:outline-none focus:ring-[3px] transition-all";
   const labelBase =
     "block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6e6e73] dark:text-slate-400 mb-1.5";
 
@@ -129,7 +129,7 @@ const Profile = () => {
                 Customize your display name, avatar photo, and contact details.
               </p>
             </div>
-            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-amber-500/14 dark:bg-amber-500/20 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider shadow-sm">
+            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-amber-500/15 dark:bg-amber-500/20 border border-amber-500/30 dark:border-amber-400/35 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider shadow-sm">
               {user?.role || "Admin"} Account
             </span>
           </div>
@@ -158,7 +158,7 @@ const Profile = () => {
           )}
 
           {/* Profile Card */}
-          <div className="relative overflow-hidden rounded-[28px] bg-white/95 dark:bg-[#0e121b]/94 border border-amber-500/15 dark:border-amber-400/20 shadow-[0_14px_40px_-20px_rgba(217,119,6,0.14)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.7)] p-6 sm:p-10">
+          <div className="relative overflow-hidden rounded-[28px] bg-white/95 dark:bg-[#101727]/95 border border-amber-500/15 dark:border-amber-400/25 shadow-[0_14px_40px_-20px_rgba(217,119,6,0.14)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04] p-6 sm:p-10">
             <span
               aria-hidden="true"
               className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-amber-500 via-orange-400 to-[#0071e3]"
@@ -167,7 +167,7 @@ const Profile = () => {
               {/* Avatar Section */}
               <div>
                 <label className={labelBase}>Profile Avatar</label>
-                <div className="flex flex-col sm:flex-row items-center gap-6 p-5 rounded-2xl bg-[#f5f5f7]/80 dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.08]">
+                <div className="flex flex-col sm:flex-row items-center gap-6 p-5 rounded-2xl bg-[#f5f5f7]/80 dark:bg-[#0b101d]/80 border border-black/[0.06] dark:border-white/[0.1]">
                   <div className="relative">
                     {form.profile_image ? (
                       <PortfolioImage

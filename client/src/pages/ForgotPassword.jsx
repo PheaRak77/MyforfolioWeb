@@ -308,7 +308,7 @@ const ForgotPassword = () => {
                       isActive
                         ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
                         : isDone
-                          ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                           : "bg-black/[0.05] dark:bg-white/[0.07] text-[#6e6e73] dark:text-slate-400"
                     }`}
                   >

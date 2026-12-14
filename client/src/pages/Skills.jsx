@@ -193,7 +193,7 @@ const Skills = () => {
   };
 
   const inputBase =
-    "w-full px-4 py-3 rounded-2xl bg-[#f5f5f7]/80 dark:bg-white/[0.04] border text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:ring-[3px] transition-all";
+    "w-full px-4 py-3 rounded-2xl bg-[#f5f5f7]/80 dark:bg-[#0b101d]/80 border text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:ring-[3px] transition-all";
   const labelBase =
     "block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6e6e73] dark:text-slate-400 mb-1.5";
 
@@ -237,14 +237,14 @@ const Skills = () => {
                 icons.
               </p>
             </div>
-            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-emerald-500/12 dark:bg-emerald-500/20 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold tabular-nums shadow-sm">
+            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-500/25 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold tabular-nums shadow-sm">
               {skills.length} Total {skills.length === 1 ? "Skill" : "Skills"}
             </span>
           </div>
 
           <div className="grid lg:grid-cols-12 gap-6 lg:gap-8">
             {/* Create / Edit Form */}
-            <div className="lg:col-span-5 relative overflow-hidden rounded-[28px] bg-white/95 dark:bg-[#0e121b]/94 border border-emerald-500/15 dark:border-emerald-400/20 shadow-[0_14px_40px_-20px_rgba(5,150,105,0.16)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.7)] p-6 sm:p-8 h-fit">
+            <div className="lg:col-span-5 relative overflow-hidden rounded-[28px] bg-white/95 dark:bg-[#101727]/95 border border-emerald-500/15 dark:border-emerald-400/25 shadow-[0_14px_40px_-20px_rgba(5,150,105,0.16)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04] p-6 sm:p-8 h-fit">
               <span
                 aria-hidden="true"
                 className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 via-teal-500 to-[#0071e3]"
@@ -462,7 +462,7 @@ const Skills = () => {
             {/* Skills List */}
             <div className="lg:col-span-7 space-y-4">
               {loading ? (
-                <div className="p-14 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] flex flex-col items-center gap-3 text-[#6e6e73] dark:text-slate-400">
+                <div className="p-14 rounded-[28px] bg-white/95 dark:bg-[#0f1626]/95 border border-black/[0.07] dark:border-white/[0.11] flex flex-col items-center gap-3 text-[#6e6e73] dark:text-slate-400">
                   <AppleSpinner
                     size={34}
                     duration={1.6}
@@ -471,7 +471,7 @@ const Skills = () => {
                   <p className="text-sm font-medium">Loading skills…</p>
                 </div>
               ) : skills.length === 0 ? (
-                <div className="p-14 text-center rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] text-[#6e6e73] dark:text-slate-400 text-sm">
+                <div className="p-14 text-center rounded-[28px] bg-white/95 dark:bg-[#0f1626]/95 border border-black/[0.07] dark:border-white/[0.11] text-[#6e6e73] dark:text-slate-400 text-sm">
                   No skills added yet. Fill out the form to add your first
                   skill.
                 </div>
@@ -480,7 +480,7 @@ const Skills = () => {
                   {skills.map((skill) => (
                     <div
                       key={skill.id}
-                      className="rounded-[24px] bg-white/95 dark:bg-[#0e121b]/94 border border-black/[0.08] dark:border-white/[0.1] hover:border-emerald-500/40 dark:hover:border-emerald-400/40 p-5 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.68)] flex flex-col justify-between group transition-all"
+                      className="rounded-[24px] bg-white/95 dark:bg-[#101727]/95 border border-black/[0.08] dark:border-white/[0.12] hover:border-emerald-500/40 dark:hover:border-emerald-400/45 p-5 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.12)] dark:shadow-[0_18px_46px_-18px_rgba(0,0,0,0.75)] dark:ring-1 dark:ring-inset dark:ring-white/[0.04] flex flex-col justify-between group transition-all"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-3 mb-2">
@@ -512,7 +512,7 @@ const Skills = () => {
 
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/12 dark:bg-emerald-500/18 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 dark:border-emerald-400/30">
                                   {skill.category}
                                 </span>
                                 {skill.is_featured && (

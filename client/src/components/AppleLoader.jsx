@@ -103,11 +103,11 @@ export const AuthLoadingOverlay = memo(function AuthLoadingOverlay({
     <div
       role="status"
       aria-live="polite"
-      className="absolute inset-0 z-30 rounded-[28px] bg-white/95 dark:bg-[#0e121b]/94 backdrop-blur-xl flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-200"
+      className="absolute inset-0 z-30 rounded-[28px] bg-white/95 dark:bg-[#0f1626]/95 backdrop-blur-xl flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-200"
     >
       <div className="relative w-16 h-16 flex items-center justify-center">
         {isSuccess ? (
-          <div className="w-16 h-16 rounded-full bg-emerald-500/12 dark:bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center animate-in zoom-in-95 duration-300">
+          <div className="w-16 h-16 rounded-full bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center animate-in zoom-in-95 duration-300">
             <svg
               className="w-8 h-8 text-emerald-600 dark:text-emerald-400"
               viewBox="0 0 24 24"

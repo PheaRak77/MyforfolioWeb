@@ -45,7 +45,7 @@ export default function NetworkStatus() {
     return (
       <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[9999] animate-slide-down max-w-[92vw] w-auto">
         <div className="flex items-center gap-3.5 px-5 py-3 rounded-2xl bg-white/95 dark:bg-[#111520]/95 text-[#1d1d1f] dark:text-white border border-black/[0.08] dark:border-white/[0.12] shadow-2xl">
-          <div className="relative flex items-center justify-center w-8 h-8 rounded-xl bg-red-500/12 text-[#d70015] dark:text-[#ff453a] shrink-0">
+          <div className="relative flex items-center justify-center w-8 h-8 rounded-xl bg-red-500/15 text-[#d70015] dark:text-[#ff453a] shrink-0">
             <svg
               className="w-5 h-5"
               fill="none"
