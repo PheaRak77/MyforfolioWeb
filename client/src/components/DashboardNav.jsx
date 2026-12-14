@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getLivePortfolioUrl } from "../config/site";
@@ -7,80 +7,185 @@ import VerifiedBadge, { VerifiedName } from "./VerifiedBadge";
 import ThemeToggle from "./ThemeToggle";
 import { prefetchRoute } from "../utils/prefetchRoute";
 
+const NAV_LINKS = [
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/projects", label: "Projects" },
+  { to: "/certificates", label: "Certificates" },
+  { to: "/skills", label: "Skills" },
+  { to: "/messages", label: "Messages" },
+  { to: "/profile", label: "Profile" },
+];
+
 const DashboardNav = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
   const handleLogout = () => {
+    setMobileMenuOpen(false);
     logout();
     navigate("/");
   };
 
-  const navLinks = [
-    { to: "/dashboard", label: "Dashboard" },
-    { to: "/projects", label: "Projects" },
-    { to: "/certificates", label: "Certificates" },
-    { to: "/skills", label: "Skills" },
-    { to: "/messages", label: "Messages" },
-    { to: "/profile", label: "Profile" },
-  ];
-
   return (
-    <header className="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-xl border-b border-slate-800/80 shadow-lg shadow-black/20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
-        {/* User Info / Logo */}
-        <div className="flex items-center gap-3">
-          <div className="relative flex-shrink-0">
-            {user?.profile_image ? (
-              <PortfolioImage
-                src={user.profile_image}
-                alt={user.name}
-                className="w-10 h-10 rounded-full object-cover ring-2 ring-blue-500/50 shadow-md shadow-blue-500/20"
-                fallback={
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center font-bold text-white shadow-md text-sm">
-                    {user?.name?.charAt(0)?.toUpperCase() || "A"}
-                  </div>
-                }
-              />
-            ) : (
-              <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center font-bold text-white shadow-md text-sm">
-                {user?.name?.charAt(0)?.toUpperCase() || "A"}
-              </div>
-            )}
-            <span className="absolute -bottom-0.5 -right-0.5 z-10 ring-2 ring-slate-900 rounded-full">
-              <VerifiedBadge size="xs" />
-            </span>
-          </div>
-
-          <div>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <VerifiedName
-                name={user?.name || "Yorn Pheareak"}
-                badgeSize="md"
-                nameClassName="font-bold text-sm text-white"
-              />
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400">
-                {user?.role || "Admin"}
+    <>
+      <header className="sticky top-0 z-40 apple-nav-blur liquid-glass-nav border-b border-black/[0.06] dark:border-white/[0.08]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+          {/* Brand / Admin Profile */}
+          <Link
+            to="/dashboard"
+            className="flex items-center gap-3 min-w-0 group"
+          >
+            <div className="relative flex-shrink-0">
+              {user?.profile_image ? (
+                <PortfolioImage
+                  src={user.profile_image}
+                  alt={user.name || "Admin"}
+                  variant="avatar"
+                  priority
+                  sizes="40px"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover ring-2 ring-white dark:ring-slate-900 shadow-sm"
+                  fallback={
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#1d1d1f] dark:bg-white text-white dark:text-[#1d1d1f] flex items-center justify-center font-bold text-sm">
+                      {user?.name?.charAt(0)?.toUpperCase() || "A"}
+                    </div>
+                  }
+                />
+              ) : (
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#1d1d1f] dark:bg-white text-white dark:text-[#1d1d1f] flex items-center justify-center font-bold text-sm">
+                  {user?.name?.charAt(0)?.toUpperCase() || "A"}
+                </div>
+              )}
+              <span className="absolute -bottom-0.5 -right-0.5 z-10 ring-2 ring-white dark:ring-[#0b101d] rounded-full">
+                <VerifiedBadge size="xs" />
               </span>
             </div>
-            <p className="text-xs text-slate-400 font-mono truncate max-w-[150px] sm:max-w-[200px]">
-              {user?.email}
-            </p>
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <VerifiedName
+                  name={user?.name || "Yorn Pheareak"}
+                  badgeSize="sm"
+                  nameClassName="font-bold text-sm text-[#1d1d1f] dark:text-white truncate max-w-[130px] sm:max-w-[175px]"
+                />
+                <span className="hidden sm:inline-flex text-[10px] uppercase font-bold tracking-[0.06em] px-2 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/[0.1] text-[#1d1d1f] dark:text-slate-200">
+                  {user?.role || "Admin"}
+                </span>
+              </div>
+              <p className="text-[11px] text-[#6e6e73] dark:text-slate-400 truncate max-w-[155px] sm:max-w-[200px]">
+                {user?.email || "Admin Studio"}
+              </p>
+            </div>
+          </Link>
+
+          {/* Center Floating Apple Pill Nav (Desktop lg+) */}
+          <nav
+            aria-label="Dashboard navigation"
+            className="hidden lg:flex items-center gap-1 px-1.5 py-1 rounded-full liquid-glass-pill text-xs font-semibold text-[#6e6e73] dark:text-slate-300"
+          >
+            {NAV_LINKS.map((link) => {
+              const isActive = location.pathname === link.to;
+              return (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onMouseEnter={() => prefetchRoute(link.to)}
+                  onTouchStart={() => prefetchRoute(link.to)}
+                  className={`px-3.5 py-1.5 rounded-full transition-all ${
+                    isActive
+                      ? "bg-white dark:bg-white/[0.18] text-[#1d1d1f] dark:text-white shadow-sm"
+                      : "hover:bg-black/[0.04] dark:hover:bg-white/[0.08] hover:text-[#1d1d1f] dark:hover:text-white"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Right Actions: Live Portfolio, ThemeToggle, Logout, Apple 2-Line Menu */}
+          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+            <a
+              href={getLivePortfolioUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-medium shadow-sm active:scale-95 transition-all"
+            >
+              <span>Live Portfolio</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+
+            <ThemeToggle variant="flat" size="sm" className="sm:hidden" />
+            <ThemeToggle size="sm" className="hidden sm:flex" />
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="hidden lg:inline-flex items-center px-3.5 py-1.5 rounded-full bg-black/[0.05] hover:bg-red-500/12 dark:bg-white/[0.08] dark:hover:bg-red-500/18 text-[#1d1d1f] hover:text-[#d70015] dark:text-slate-200 dark:hover:text-[#ff453a] text-xs font-semibold transition-colors active:scale-95 cursor-pointer"
+              title="Sign Out"
+            >
+              Sign Out
+            </button>
+
+            {/* Apple-Style Minimal 2-Line Menu Button */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full flex flex-col items-center justify-center gap-[5px] text-[#1d1d1f] dark:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.08] focus:outline-none transition-colors active:scale-90"
+              aria-label="Toggle Dashboard Menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              <span
+                className={`w-[18px] h-[1.5px] bg-current rounded-full transform transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] origin-center ${
+                  mobileMenuOpen ? "rotate-45 translate-y-[3.25px]" : ""
+                }`}
+              />
+              <span
+                className={`w-[18px] h-[1.5px] bg-current rounded-full transform transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] origin-center ${
+                  mobileMenuOpen ? "-rotate-45 -translate-y-[3.25px]" : ""
+                }`}
+              />
+            </button>
           </div>
         </div>
+      </header>
 
-        {/* Desktop Navigation Actions */}
-        <nav className="hidden md:flex items-center gap-1.5 sm:gap-2">
-          <a
-            href={getLivePortfolioUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3.5 py-2 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-semibold hover:bg-blue-500 hover:text-white transition-all flex items-center gap-1.5 shadow-sm hover:shadow-blue-500/25"
+      {/* Apple.com Full-Screen Mobile Admin Menu Sheet */}
+      <div
+        role="dialog"
+        aria-modal={mobileMenuOpen ? "true" : undefined}
+        aria-label="Dashboard Navigation"
+        aria-hidden={!mobileMenuOpen}
+        className={`lg:hidden fixed inset-0 z-50 bg-white dark:bg-[#0b0d12] apple-menu-sheet ${
+          mobileMenuOpen ? "apple-menu-open" : "apple-menu-closed"
+        }`}
+      >
+        <div className="pt-safe-top px-5 sm:px-8 h-16 flex items-center justify-end gap-3">
+          <ThemeToggle variant="flat" size="sm" />
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            tabIndex={mobileMenuOpen ? 0 : -1}
+            aria-label="Close Dashboard Menu"
+            className="w-10 h-10 -mr-2 rounded-full flex items-center justify-center text-[#1d1d1f] dark:text-[#f5f5f7] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors active:scale-90"
           >
             <svg
-              className="w-3.5 h-3.5"
+              className="w-6 h-6"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -88,111 +193,75 @@ const DashboardNav = () => {
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                strokeWidth={2}
-                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                strokeWidth={1.6}
+                d="M6 18L18 6M6 6l12 12"
               />
             </svg>
-            <span>Live Portfolio</span>
-          </a>
-
-          {navLinks.map((link) => {
-            const isActive = location.pathname === link.to;
-            return (
-              <Link
-                key={link.to}
-                to={link.to}
-                onMouseEnter={() => prefetchRoute(link.to)}
-                onTouchStart={() => prefetchRoute(link.to)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
-                  isActive
-                    ? "bg-slate-800 text-white border border-slate-700 shadow-inner"
-                    : "text-slate-400 hover:text-white hover:bg-slate-800/60"
-                }`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-
-          <ThemeToggle size="sm" />
-
-          <button
-            onClick={handleLogout}
-            className="ml-1 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500 hover:text-white text-xs font-semibold transition-all"
-            title="Logout"
-          >
-            Logout
           </button>
-        </nav>
+        </div>
 
-        {/* Mobile Hamburger Toggle Button */}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700 focus:outline-none transition-all"
-          aria-label="Toggle Dashboard Menu"
-        >
-          {mobileMenuOpen ? (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          ) : (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          )}
-        </button>
-      </div>
+        <nav className="h-[calc(100dvh-4rem)] overflow-y-auto px-10 sm:px-14 pt-4 pb-12 pb-safe-bottom flex flex-col">
+          <ul className="flex flex-col space-y-1">
+            {NAV_LINKS.map((link, idx) => {
+              const isActive = location.pathname === link.to;
+              return (
+                <li
+                  key={link.to}
+                  style={{
+                    transitionDelay: mobileMenuOpen
+                      ? `${55 + idx * 32}ms`
+                      : "0ms",
+                  }}
+                  className={`apple-menu-item ${
+                    mobileMenuOpen ? "apple-menu-item-in" : ""
+                  }`}
+                >
+                  <Link
+                    to={link.to}
+                    tabIndex={mobileMenuOpen ? 0 : -1}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`group flex items-center justify-between py-2 text-[28px] sm:text-[32px] font-semibold tracking-[-0.02em] leading-[1.3] transition-colors ${
+                      isActive
+                        ? "text-[#0071e3] dark:text-[#2997ff]"
+                        : "text-[#333336] dark:text-[#e5e5ea] hover:text-black dark:hover:text-white"
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                    <span
+                      aria-hidden="true"
+                      className="text-xl text-neutral-400 dark:text-neutral-500"
+                    >
+                      ›
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
 
-      {/* Mobile Dropdown Menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-slate-900/95 backdrop-blur-xl border-b border-slate-800 px-4 pt-2 pb-6 space-y-3 shadow-2xl animate-in slide-in-from-top-2 duration-200">
-          <div className="flex flex-col space-y-1 text-sm font-medium">
+          <div className="mt-8 pt-6 border-t border-black/[0.08] dark:border-white/[0.1] flex flex-wrap items-center gap-3">
             <a
               href={getLivePortfolioUrl()}
               target="_blank"
               rel="noopener noreferrer"
+              tabIndex={mobileMenuOpen ? 0 : -1}
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3.5 py-2.5 rounded-xl bg-blue-500/10 text-blue-400 font-semibold text-xs flex items-center justify-between"
+              className="px-5 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-sm font-medium transition-colors"
             >
-              <span>View Live Portfolio</span>
-              <span>&nearr;</span>
+              View Live Portfolio ↗
             </a>
-
-            {navLinks.map((link) => {
-              const isActive = location.pathname === link.to;
-              return (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-between ${
-                    isActive
-                      ? "bg-slate-800 text-white border border-slate-700"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800"
-                  }`}
-                >
-                  <span>{link.label}</span>
-                  <span className="text-slate-500">&rarr;</span>
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="pt-2 border-t border-slate-800">
             <button
-              onClick={() => {
-                handleLogout();
-                setMobileMenuOpen(false);
-              }}
-              className="w-full py-2.5 px-4 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white text-xs font-semibold transition-all text-center"
+              type="button"
+              tabIndex={mobileMenuOpen ? 0 : -1}
+              onClick={handleLogout}
+              className="px-5 py-2.5 rounded-full bg-black/[0.06] dark:bg-white/[0.09] text-[#d70015] dark:text-[#ff453a] text-sm font-medium transition-colors"
             >
-              Logout
+              Sign Out
             </button>
           </div>
-        </div>
-      )}
-    </header>
+        </nav>
+      </div>
+    </>
   );
 };
 

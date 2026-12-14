@@ -2,27 +2,45 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
 import DashboardNav from "../components/DashboardNav";
+import MotionBackground from "../components/MotionBackground";
+import { AppleSpinner } from "../components/AppleLoader";
 import { getLivePortfolioUrl } from "../config/site";
 import { useAuth } from "../context/AuthContext";
 import { isLegacyDiskUrl } from "../utils/imageUrl";
 import { hasLegacyProjectImages } from "../utils/projectImages";
+import { getSkillIconUrl } from "../utils/skillIcons";
 import VerifiedBadge, { isVerifiedUser } from "../components/VerifiedBadge";
+import { prefetchRoute } from "../utils/prefetchRoute";
 
 const MONTH_FORMATTER = new Intl.DateTimeFormat("en", { month: "short" });
+const DATE_FORMATTER = new Intl.DateTimeFormat("en", {
+  month: "short",
+  day: "numeric",
+});
 
 function buildActivityData(projects, certificates) {
   const months = Array.from({ length: 6 }, (_, index) => {
     const date = new Date();
     date.setDate(1);
     date.setMonth(date.getMonth() - (5 - index));
-    return { label: MONTH_FORMATTER.format(date), year: date.getFullYear(), month: date.getMonth(), projects: 0, certificates: 0 };
+    return {
+      label: MONTH_FORMATTER.format(date),
+      year: date.getFullYear(),
+      month: date.getMonth(),
+      projects: 0,
+      certificates: 0,
+    };
   });
 
   const addItems = (items, key) => {
     items.forEach((item) => {
       const date = item.created_at ? new Date(item.created_at) : null;
       if (date && !Number.isNaN(date.getTime())) {
-        const bucket = months.find((entry) => entry.year === date.getFullYear() && entry.month === date.getMonth());
+        const bucket = months.find(
+          (entry) =>
+            entry.year === date.getFullYear() &&
+            entry.month === date.getMonth(),
+        );
         if (bucket) bucket[key] += 1;
       }
     });
@@ -33,49 +51,152 @@ function buildActivityData(projects, certificates) {
   return months;
 }
 
+/**
+ * Generates a smooth monotone-like cubic SVG path through data points.
+ */
+function buildSmoothPath(pts) {
+  if (pts.length === 0) return "";
+  if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 0; i < pts.length - 1; i += 1) {
+    const p0 = pts[i];
+    const p1 = pts[i + 1];
+    const cx = (p0.x + p1.x) / 2;
+    d += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
+  }
+  return d;
+}
+
 function ActivityChart({ data, loading }) {
   const width = 620;
-  const height = 220;
-  const padding = { top: 22, right: 16, bottom: 32, left: 12 };
-  const max = Math.max(1, ...data.flatMap((item) => [item.projects, item.certificates]));
+  const height = 225;
+  const padding = { top: 24, right: 18, bottom: 32, left: 18 };
+  const max = Math.max(
+    1,
+    ...data.flatMap((item) => [item.projects, item.certificates]),
+  );
   const graphWidth = width - padding.left - padding.right;
   const graphHeight = height - padding.top - padding.bottom;
-  const point = (value, index) => ({
-    x: padding.left + (graphWidth / Math.max(data.length - 1, 1)) * index,
-    y: padding.top + graphHeight - (value / max) * graphHeight,
-  });
-  const toPoints = (key) => data.map((item, index) => {
-    const { x, y } = point(item[key], index);
-    return `${x},${y}`;
-  }).join(" ");
+  const baselineY = height - padding.bottom;
+
+  const projectPts = data.map((item, idx) => ({
+    x: padding.left + (graphWidth / Math.max(data.length - 1, 1)) * idx,
+    y: padding.top + graphHeight - (item.projects / max) * graphHeight,
+    val: item.projects,
+    label: item.label,
+  }));
+
+  const certPts = data.map((item, idx) => ({
+    x: padding.left + (graphWidth / Math.max(data.length - 1, 1)) * idx,
+    y: padding.top + graphHeight - (item.certificates / max) * graphHeight,
+    val: item.certificates,
+    label: item.label,
+  }));
+
+  const projectLine = buildSmoothPath(projectPts);
+  const certLine = buildSmoothPath(certPts);
+  const projectArea =
+    projectPts.length > 0
+      ? `${projectLine} L ${projectPts[projectPts.length - 1].x} ${baselineY} L ${projectPts[0].x} ${baselineY} Z`
+      : "";
 
   return (
-    <div className="relative h-56 sm:h-64 mt-5" aria-label="Content publishing activity chart">
+    <div
+      className="relative h-56 sm:h-64 mt-5"
+      aria-label="Content publishing activity chart"
+    >
       {loading ? (
-        <div className="h-full animate-pulse rounded-2xl bg-slate-800/50" />
+        <div className="h-full rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] flex items-center justify-center">
+          <AppleSpinner
+            size={30}
+            duration={1.6}
+            className="text-[#1d1d1f] dark:text-white"
+          />
+        </div>
       ) : (
-        <svg className="w-full h-full overflow-visible" viewBox={`0 0 ${width} ${height}`} role="img">
+        <svg
+          className="w-full h-full overflow-visible"
+          viewBox={`0 0 ${width} ${height}`}
+          role="img"
+        >
           <defs>
-            <linearGradient id="project-area" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
+            <linearGradient
+              id="apple-project-area"
+              x1="0"
+              x2="0"
+              y1="0"
+              y2="1"
+            >
+              <stop offset="0%" stopColor="#0071e3" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#0071e3" stopOpacity="0" />
             </linearGradient>
           </defs>
+
           {[0, 0.5, 1].map((step) => {
             const y = padding.top + graphHeight * step;
-            return <line key={step} x1={padding.left} x2={width - padding.right} y1={y} y2={y} stroke="#334155" strokeOpacity="0.65" strokeDasharray="4 5" />;
+            return (
+              <line
+                key={step}
+                x1={padding.left}
+                x2={width - padding.right}
+                y1={y}
+                y2={y}
+                stroke="currentColor"
+                className="text-black/[0.08] dark:text-white/[0.1]"
+                strokeDasharray="3 5"
+              />
+            );
           })}
-          <polygon points={`${padding.left},${height - padding.bottom} ${toPoints("projects")} ${width - padding.right},${height - padding.bottom}`} fill="url(#project-area)" />
-          <polyline points={toPoints("projects")} fill="none" stroke="#60a5fa" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <polyline points={toPoints("certificates")} fill="none" stroke="#c084fc" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          {data.map((item, index) => {
-            const projectPoint = point(item.projects, index);
-            const certificatePoint = point(item.certificates, index);
+
+          {projectArea && <path d={projectArea} fill="url(#apple-project-area)" />}
+
+          <path
+            d={projectLine}
+            fill="none"
+            stroke="#0071e3"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path
+            d={certLine}
+            fill="none"
+            stroke="currentColor"
+            className="text-[#1d1d1f]/65 dark:text-white/75"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeDasharray="6 4"
+          />
+
+          {data.map((item, idx) => {
+            const p = projectPts[idx];
+            const c = certPts[idx];
             return (
               <g key={item.label}>
-                <circle cx={projectPoint.x} cy={projectPoint.y} r="4" fill="#0f172a" stroke="#60a5fa" strokeWidth="2.5" />
-                <circle cx={certificatePoint.x} cy={certificatePoint.y} r="4" fill="#0f172a" stroke="#c084fc" strokeWidth="2.5" />
-                <text x={projectPoint.x} y={height - 8} textAnchor="middle" fill="#64748b" fontSize="12" fontWeight="600">{item.label}</text>
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r="4.2"
+                  className="fill-white dark:fill-[#0e121b]"
+                  stroke="#0071e3"
+                  strokeWidth="2.5"
+                />
+                <circle
+                  cx={c.x}
+                  cy={c.y}
+                  r="3.8"
+                  className="fill-white dark:fill-[#0e121b] stroke-[#1d1d1f]/75 dark:stroke-white/80"
+                  strokeWidth="2.2"
+                />
+                <text
+                  x={p.x}
+                  y={height - 8}
+                  textAnchor="middle"
+                  className="fill-[#6e6e73] dark:fill-slate-400"
+                  fontSize="12"
+                  fontWeight="600"
+                >
+                  {item.label}
+                </text>
               </g>
             );
           })}
@@ -95,7 +216,12 @@ const Dashboard = () => {
     brokenImages: 0,
   });
   const [loading, setLoading] = useState(true);
-  const [content, setContent] = useState({ projects: [], certificates: [], skills: [] });
+  const [content, setContent] = useState({
+    projects: [],
+    certificates: [],
+    skills: [],
+    messages: [],
+  });
 
   useEffect(() => {
     const fetchCounts = async () => {
@@ -109,27 +235,41 @@ const Dashboard = () => {
           api.get("/contact/messages"),
         ]);
 
-        const projects = pRes.status === "fulfilled" ? pRes.value.data?.projects || [] : [];
-        const certificates = cRes.status === "fulfilled" ? cRes.value.data?.certificates || [] : [];
-        const profileUser = profileRes.status === "fulfilled" ? profileRes.value.data?.user : null;
+        const projects =
+          pRes.status === "fulfilled" ? pRes.value.data?.projects || [] : [];
+        const certificates =
+          cRes.status === "fulfilled"
+            ? cRes.value.data?.certificates || []
+            : [];
+        const skills =
+          sRes.status === "fulfilled" ? sRes.value.data?.skills || [] : [];
+        const messages =
+          msgRes.status === "fulfilled" ? msgRes.value.data?.messages || [] : [];
+        const profileUser =
+          profileRes.status === "fulfilled" ? profileRes.value.data?.user : null;
 
         const brokenProjects = projects.filter((p) =>
           hasLegacyProjectImages(p.images),
         ).length;
-        const brokenCerts = certificates.filter((c) => isLegacyDiskUrl(c.image)).length;
-        const brokenProfile = isLegacyDiskUrl(profileUser?.profile_image) ? 1 : 0;
+        const brokenCerts = certificates.filter((c) =>
+          isLegacyDiskUrl(c.image),
+        ).length;
+        const brokenProfile = isLegacyDiskUrl(profileUser?.profile_image)
+          ? 1
+          : 0;
 
         setStats({
           projects: projects.length,
           certificates: certificates.length,
-          skills: sRes.status === "fulfilled" ? sRes.value.data?.skills?.length || 0 : 0,
-          messages: msgRes.status === "fulfilled" ? msgRes.value.data?.messages?.length || 0 : 0,
+          skills: skills.length,
+          messages: messages.length,
           brokenImages: brokenProjects + brokenCerts + brokenProfile,
         });
         setContent({
           projects,
           certificates,
-          skills: sRes.status === "fulfilled" ? sRes.value.data?.skills || [] : [],
+          skills,
+          messages,
         });
       } catch (err) {
         console.error("Failed to load dashboard stats:", err);
@@ -143,299 +283,587 @@ const Dashboard = () => {
 
   const activityData = useMemo(
     () => buildActivityData(content.projects, content.certificates),
-    [content.certificates, content.projects]
+    [content.certificates, content.projects],
   );
 
   const topSkills = useMemo(
-    () => [...content.skills]
-      .sort((first, second) => Number(second.percentage || 0) - Number(first.percentage || 0))
-      .slice(0, 5),
-    [content.skills]
+    () =>
+      [...content.skills]
+        .sort(
+          (first, second) =>
+            Number(second.percentage || 0) - Number(first.percentage || 0),
+        )
+        .slice(0, 5),
+    [content.skills],
   );
+
+  const recentMessages = useMemo(
+    () => content.messages.slice(0, 3),
+    [content.messages],
+  );
+
+  const totalPublished = stats.projects + stats.certificates + stats.skills;
 
   const cards = [
     {
       title: "Projects",
       count: stats.projects,
-      desc: "Manage portfolio project showcases, images, and live demo links.",
+      desc: "Showcases, galleries & live links.",
       link: "/projects",
-      btnText: "Manage Projects",
-      gradient: "from-blue-600 to-indigo-600",
-      accent: "text-blue-400",
-      bgLight: "bg-blue-500/10",
-      border: "border-blue-500/20",
+      btnText: "Manage",
       icon: (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.85}
+            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+          />
         </svg>
       ),
     },
     {
       title: "Certificates",
       count: stats.certificates,
-      desc: "Add verified credentials, course completion records, and certificates.",
+      desc: "Verified credentials & courses.",
       link: "/certificates",
-      btnText: "Manage Certificates",
-      gradient: "from-indigo-600 to-purple-600",
-      accent: "text-purple-400",
-      bgLight: "bg-purple-500/10",
-      border: "border-purple-500/20",
+      btnText: "Manage",
       icon: (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.85}
+            d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"
+          />
         </svg>
       ),
     },
     {
-      title: "Technical Skills",
+      title: "Skills",
       count: stats.skills,
-      desc: "Organize languages, frameworks, percentages, and tech icons.",
+      desc: "Stack, percentages & tech icons.",
       link: "/skills",
-      btnText: "Manage Skills",
-      gradient: "from-emerald-600 to-teal-600",
-      accent: "text-emerald-400",
-      bgLight: "bg-emerald-500/10",
-      border: "border-emerald-500/20",
+      btnText: "Manage",
       icon: (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.85}
+            d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
+          />
         </svg>
       ),
     },
     {
       title: "Messages",
       count: stats.messages,
-      desc: "Read and reply to visitor inquiries sent via your contact form.",
+      desc: "Visitor contact inquiries.",
       link: "/messages",
-      btnText: "View Messages",
-      gradient: "from-cyan-600 to-blue-600",
-      accent: "text-cyan-400",
-      bgLight: "bg-cyan-500/10",
-      border: "border-cyan-500/20",
+      btnText: "Open Inbox",
+      badgeDot: stats.messages > 0,
       icon: (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.85}
+            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+          />
         </svg>
       ),
     },
     {
-      title: "Profile & Identity",
+      title: "Profile",
       count: "Verified",
-      desc: "Update your name, avatar image, contact phone, and account details.",
+      isLabel: true,
+      desc: "Avatar, bio, phone & identity.",
       link: "/profile",
       btnText: "Edit Profile",
-      gradient: "from-amber-600 to-orange-600",
-      accent: "text-amber-400",
-      bgLight: "bg-amber-500/10",
-      border: "border-amber-500/20",
       icon: (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.85}
+            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+          />
         </svg>
       ),
     },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-blue-600 selection:text-white">
-      <DashboardNav />
+    <div className="min-h-[100dvh] bg-[#fafafa] dark:bg-[#070b14] text-[#1d1d1f] dark:text-[#f5f5f7] relative overflow-x-clip selection:bg-[#0071e3] selection:text-white">
+      {/* Same GPU-cached Binary Matrix Background as Live Portfolio */}
+      <MotionBackground />
 
-      {/* Main Dashboard Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        {/* Welcome Banner */}
-        <div className="relative rounded-3xl bg-gradient-to-r from-slate-900 via-slate-900/90 to-slate-800/80 border border-slate-800/80 p-8 sm:p-10 shadow-2xl overflow-hidden">
-          <div className="absolute top-0 right-0 -translate-y-12 translate-x-12 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold uppercase tracking-wider mb-3">
-                <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-                Admin Workspace
-              </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
-                <span>Welcome, {user?.name || "Admin"}</span>
-                {isVerifiedUser(user) && <VerifiedBadge size="lg" />}
-              </h1>
-              <p className="text-slate-400 text-sm sm:text-base mt-2 max-w-xl leading-relaxed">
-                Control and customize your public developer portfolio. Changes you save here are instantly visible to visitors.
-              </p>
-            </div>
+      <div className="relative z-10">
+        <DashboardNav />
 
-            <div className="flex flex-wrap items-center gap-3">
-              <a
-                href={getLivePortfolioUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-3 rounded-xl bg-blue-600 text-white font-semibold shadow-lg shadow-blue-500/25 hover:bg-blue-500 hover:shadow-blue-500/40 hover:-translate-y-0.5 transition-all text-sm flex items-center gap-2"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                View Live Portfolio
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {!loading && stats.brokenImages > 0 && (
-          <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200">
-            <p className="font-semibold text-amber-300 mb-2">
-              {stats.brokenImages} image{stats.brokenImages > 1 ? "s" : ""} need re-upload
-            </p>
-            <p className="text-sm text-amber-200/80 mb-4">
-              Old images were stored on Render&apos;s temporary disk and no longer load. Re-upload each image in Admin — new uploads are saved permanently in the database and work on all browsers.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Link to="/certificates" className="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-200 text-xs font-semibold hover:bg-amber-500/30">
-                Fix Certificates
-              </Link>
-              <Link to="/projects" className="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-200 text-xs font-semibold hover:bg-amber-500/30">
-                Fix Projects
-              </Link>
-              <Link to="/profile" className="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-200 text-xs font-semibold hover:bg-amber-500/30">
-                Fix Profile Photo
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* Overview Stats & Management Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
-          {cards.map((card) => (
-            <div
-              key={card.title}
-              className="rounded-3xl bg-slate-900/70 border border-slate-800 hover:border-slate-700/80 shadow-lg hover:shadow-xl transition-all duration-300 p-6 flex flex-col justify-between group"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-4 mb-4">
-                  <div className={`w-12 h-12 rounded-2xl ${card.bgLight} ${card.border} border ${card.accent} flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform duration-300`}>
-                    {card.icon}
-                  </div>
-                  <span className="text-2xl font-extrabold text-white font-mono">
-                    {loading ? "..." : card.count}
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10 space-y-6 sm:space-y-8 pb-16">
+          {/* APPLE STUDIO HERO WELCOME CARD */}
+          <section className="rounded-[28px] sm:rounded-[32px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] shadow-[0_20px_60px_-24px_rgba(0,0,0,0.12)] dark:shadow-[0_24px_70px_-24px_rgba(0,0,0,0.7)] p-6 sm:p-9 lg:p-10">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold tracking-[0.08em] uppercase">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                   </span>
+                  <span>Admin Studio · Live Sync</span>
                 </div>
 
-                <h2 className="text-xl font-bold text-white group-hover:text-blue-400 transition-colors">
-                  {card.title}
-                </h2>
-                <p className="text-slate-400 text-xs mt-1.5 leading-relaxed">
-                  {card.desc}
+                <h1 className="text-[28px] sm:text-4xl lg:text-[42px] font-bold tracking-[-0.03em] leading-[1.12] text-[#1d1d1f] dark:text-white flex items-center gap-2.5 flex-wrap">
+                  <span>Welcome, {user?.name || "Admin"}</span>
+                  {isVerifiedUser(user) && <VerifiedBadge size="lg" />}
+                </h1>
+
+                <p className="text-sm sm:text-[15px] text-[#6e6e73] dark:text-slate-400 max-w-xl leading-relaxed">
+                  Manage your projects, verified certificates, skills, and
+                  visitor messages. Every update publishes immediately to{" "}
+                  <span className="font-medium text-[#1d1d1f] dark:text-slate-200">
+                    ypheareak.site
+                  </span>
+                  .
                 </p>
               </div>
 
-              <div className="pt-6 mt-4 border-t border-slate-800/80">
-                <Link
-                  to={card.link}
-                  className={`w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-gradient-to-r hover:${card.gradient} text-slate-200 hover:text-white text-xs font-semibold text-center block border border-slate-700/60 hover:border-transparent transition-all duration-200 shadow-sm`}
+              {/* Apple 2-Pill CTA Pair */}
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href={getLivePortfolioUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-11 px-6 rounded-full bg-[#0071e3] hover:bg-[#0077ed] active:scale-[0.98] text-white text-sm font-medium tracking-[-0.01em] transition-all inline-flex items-center gap-2 shadow-sm"
                 >
-                  {card.btnText} &rarr;
+                  <span>View Live Portfolio</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <Link
+                  to="/profile"
+                  onMouseEnter={() => prefetchRoute("/profile")}
+                  className="h-11 px-5 rounded-full border border-black/[0.12] dark:border-white/[0.16] hover:bg-black/[0.04] dark:hover:bg-white/[0.07] active:scale-[0.98] text-[#1d1d1f] dark:text-white text-sm font-medium transition-all inline-flex items-center gap-1.5"
+                >
+                  <span>Edit Profile</span>
+                  <span aria-hidden="true" className="text-base leading-none">
+                    ›
+                  </span>
                 </Link>
               </div>
             </div>
-          ))}
-        </div>
 
-        {/* Portfolio Analytics */}
-        <section className="grid xl:grid-cols-5 gap-6" aria-labelledby="analytics-heading">
-          <div className="xl:col-span-3 rounded-3xl bg-slate-900/70 border border-slate-800 shadow-xl shadow-black/10 p-5 sm:p-7 overflow-hidden">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2 text-blue-400 mb-2">
-                  <span className="w-2 h-2 rounded-full bg-blue-400 shadow-[0_0_12px_rgba(96,165,250,0.9)]" />
-                  <span className="text-[11px] font-bold uppercase tracking-[0.16em]">Portfolio analytics</span>
-                </div>
-                <h2 id="analytics-heading" className="text-xl font-bold text-white">Publishing activity</h2>
-                <p className="mt-1 text-sm text-slate-400">Projects and certificates added over the last six months.</p>
+            {/* Subtle Apple Metric Ribbon */}
+            <div className="mt-6 pt-5 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center gap-x-8 gap-y-3 text-xs sm:text-[13px]">
+              <div className="flex items-center gap-2">
+                <span className="text-[#6e6e73] dark:text-slate-400">
+                  Published Items
+                </span>
+                <span className="font-bold tabular-nums text-[#1d1d1f] dark:text-white">
+                  {loading ? "—" : totalPublished}
+                </span>
               </div>
-              <div className="flex items-center gap-4 text-xs font-semibold shrink-0">
-                <span className="flex items-center gap-1.5 text-slate-300"><i className="w-2.5 h-2.5 rounded-full bg-blue-400" /> Projects</span>
-                <span className="flex items-center gap-1.5 text-slate-300"><i className="w-2.5 h-2.5 rounded-full bg-purple-400" /> Certificates</span>
+              <div className="flex items-center gap-2">
+                <span className="text-[#6e6e73] dark:text-slate-400">
+                  Inbox Inquiries
+                </span>
+                <span className="font-bold tabular-nums text-[#1d1d1f] dark:text-white">
+                  {loading ? "—" : stats.messages}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[#6e6e73] dark:text-slate-400">
+                  Status
+                </span>
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                  Online &amp; Verified
+                </span>
               </div>
             </div>
-            <ActivityChart data={activityData} loading={loading} />
-          </div>
+          </section>
 
-          <div className="xl:col-span-2 rounded-3xl bg-slate-900/70 border border-slate-800 shadow-xl shadow-black/10 p-5 sm:p-7">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400">Capability overview</p>
-                <h2 className="mt-2 text-xl font-bold text-white">Top skills</h2>
+          {/* Legacy Image Warning (if any) */}
+          {!loading && stats.brokenImages > 0 && (
+            <div className="rounded-[24px] bg-amber-50/95 dark:bg-amber-500/10 border border-amber-300/60 dark:border-amber-500/30 p-5 sm:p-6">
+              <p className="font-semibold text-amber-900 dark:text-amber-300 text-sm mb-1.5">
+                {stats.brokenImages} image{stats.brokenImages > 1 ? "s" : ""}{" "}
+                need re-upload
+              </p>
+              <p className="text-xs sm:text-sm text-amber-800/80 dark:text-amber-200/80 mb-4">
+                Old images stored on temporary disk no longer load. Re-upload
+                them below to save permanently.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  to="/certificates"
+                  className="px-3.5 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 text-xs font-semibold transition-colors"
+                >
+                  Fix Certificates ›
+                </Link>
+                <Link
+                  to="/projects"
+                  className="px-3.5 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 text-xs font-semibold transition-colors"
+                >
+                  Fix Projects ›
+                </Link>
+                <Link
+                  to="/profile"
+                  className="px-3.5 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 text-xs font-semibold transition-colors"
+                >
+                  Fix Profile Photo ›
+                </Link>
               </div>
-              <Link to="/skills" className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors">Manage →</Link>
             </div>
+          )}
 
-            <div className="mt-6 space-y-4">
-              {loading ? [...Array(4)].map((_, index) => (
-                <div key={index} className="animate-pulse space-y-2">
-                  <div className="flex justify-between"><span className="h-3 w-24 rounded bg-slate-800" /><span className="h-3 w-8 rounded bg-slate-800" /></div>
-                  <div className="h-2 rounded-full bg-slate-800" />
-                </div>
-              )) : topSkills.length ? topSkills.map((skill) => {
-                const percentage = Math.max(0, Math.min(100, Number(skill.percentage || 0)));
-                return (
-                  <div key={skill.id || skill.name}>
-                    <div className="flex items-center justify-between gap-3 text-sm mb-2">
-                      <span className="font-semibold text-slate-200 truncate">{skill.name}</span>
-                      <span className="font-mono text-xs text-slate-400">{percentage}%</span>
+          {/* APPLE STORE BENTO KPI CARDS */}
+          <section aria-label="Portfolio sections">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-5">
+              {cards.map((card, idx) => (
+                <Link
+                  key={card.title}
+                  to={card.link}
+                  onMouseEnter={() => prefetchRoute(card.link)}
+                  onTouchStart={() => prefetchRoute(card.link)}
+                  className={`group rounded-[24px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] hover:border-black/[0.15] dark:hover:border-white/[0.2] shadow-[0_12px_34px_-18px_rgba(0,0,0,0.1)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.65)] p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 active:scale-[0.985] ${
+                    idx === cards.length - 1 ? "col-span-2 lg:col-span-1" : ""
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-5">
+                      <span className="relative w-11 h-11 rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.07] border border-black/[0.05] dark:border-white/[0.08] text-[#1d1d1f] dark:text-white flex items-center justify-center group-hover:bg-[#1d1d1f] group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-[#1d1d1f] transition-colors">
+                        {card.icon}
+                        {card.badgeDot && (
+                          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#0071e3] ring-2 ring-white dark:ring-[#0e121b]" />
+                        )}
+                      </span>
+
+                      <span
+                        className={`font-bold tracking-tight tabular-nums text-[#1d1d1f] dark:text-white ${
+                          card.isLabel ? "text-base sm:text-lg" : "text-2xl sm:text-3xl"
+                        }`}
+                      >
+                        {loading && !card.isLabel ? (
+                          <AppleSpinner
+                            size={20}
+                            duration={1.6}
+                            className="text-[#6e6e73] dark:text-slate-400"
+                          />
+                        ) : (
+                          card.count
+                        )}
+                      </span>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
-                      <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 shadow-[0_0_12px_rgba(45,212,191,0.42)] transition-all duration-700" style={{ width: `${percentage}%` }} />
-                    </div>
+
+                    <h2 className="text-[17px] sm:text-lg font-bold tracking-[-0.015em] text-[#1d1d1f] dark:text-white">
+                      {card.title}
+                    </h2>
+                    <p className="text-[#6e6e73] dark:text-slate-400 text-xs mt-1 leading-relaxed">
+                      {card.desc}
+                    </p>
                   </div>
-                );
-              }) : (
-                <div className="py-7 text-center rounded-2xl border border-dashed border-slate-700 text-sm text-slate-500">Add skills to see your capability chart.</div>
-              )}
+
+                  <div className="pt-4 mt-5 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between text-xs font-semibold text-[#0066cc] dark:text-[#2997ff]">
+                    <span>{card.btnText}</span>
+                    <span
+                      aria-hidden="true"
+                      className="text-base leading-none transition-transform group-hover:translate-x-0.5"
+                    >
+                      ›
+                    </span>
+                  </div>
+                </Link>
+              ))}
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Quick Action Shortcuts */}
-        <div className="rounded-3xl bg-slate-900/50 border border-slate-800/60 p-6 sm:p-8 space-y-4">
-          <h2 className="text-lg font-bold text-white">Quick Actions</h2>
-          <div className="grid sm:grid-cols-3 gap-4">
-            <Link
-              to="/projects"
-              className="p-4 rounded-2xl bg-slate-800/60 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition-all flex items-center gap-3 group"
-            >
-              <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
-                +
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-white">Add New Project</p>
-                <p className="text-xs text-slate-400">Publish to portfolio</p>
-              </div>
-            </Link>
+          {/* APPLE KEYNOTE ANALYTICS + TOP SKILLS */}
+          <section
+            className="grid xl:grid-cols-5 gap-5 sm:gap-6"
+            aria-labelledby="analytics-heading"
+          >
+            {/* Publishing Activity Chart */}
+            <div className="xl:col-span-3 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.68)] p-6 sm:p-8 overflow-hidden">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0066cc] dark:text-[#2997ff]">
+                    Portfolio Analytics
+                  </p>
+                  <h2
+                    id="analytics-heading"
+                    className="mt-1.5 text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#1d1d1f] dark:text-white"
+                  >
+                    Publishing activity
+                  </h2>
+                  <p className="mt-1 text-xs sm:text-sm text-[#6e6e73] dark:text-slate-400">
+                    Projects and certificates published over the last six
+                    months.
+                  </p>
+                </div>
 
-            <Link
-              to="/skills"
-              className="p-4 rounded-2xl bg-slate-800/60 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition-all flex items-center gap-3 group"
-            >
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-colors">
-                +
+                <div className="flex items-center gap-4 text-xs font-semibold shrink-0">
+                  <span className="flex items-center gap-1.5 text-[#1d1d1f] dark:text-slate-200">
+                    <i className="w-2.5 h-2.5 rounded-full bg-[#0071e3]" />
+                    Projects
+                  </span>
+                  <span className="flex items-center gap-1.5 text-[#6e6e73] dark:text-slate-300">
+                    <i className="w-2.5 h-2.5 rounded-full bg-[#1d1d1f]/65 dark:bg-white/75" />
+                    Certificates
+                  </span>
+                </div>
               </div>
-              <div>
-                <p className="text-sm font-semibold text-white">Add New Skill</p>
-                <p className="text-xs text-slate-400">Set percentage & icon</p>
-              </div>
-            </Link>
 
-            <Link
-              to="/certificates"
-              className="p-4 rounded-2xl bg-slate-800/60 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition-all flex items-center gap-3 group"
-            >
-              <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center group-hover:bg-purple-500 group-hover:text-white transition-colors">
-                +
+              <ActivityChart data={activityData} loading={loading} />
+            </div>
+
+            {/* Top Skills Capability Overview (Monochrome Apple Style) */}
+            <div className="xl:col-span-2 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.68)] p-6 sm:p-8">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#6e6e73] dark:text-slate-400">
+                    Capability Overview
+                  </p>
+                  <h2 className="mt-1.5 text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#1d1d1f] dark:text-white">
+                    Top skills
+                  </h2>
+                </div>
+                <Link
+                  to="/skills"
+                  onMouseEnter={() => prefetchRoute("/skills")}
+                  className="text-xs font-semibold text-[#0066cc] dark:text-[#2997ff] hover:underline inline-flex items-center gap-0.5 mt-1"
+                >
+                  <span>Manage</span>
+                  <span aria-hidden="true" className="text-base leading-none">
+                    ›
+                  </span>
+                </Link>
               </div>
+
+              <div className="mt-6 space-y-4">
+                {loading ? (
+                  <div className="py-12 flex justify-center">
+                    <AppleSpinner
+                      size={28}
+                      duration={1.6}
+                      className="text-[#1d1d1f] dark:text-white"
+                    />
+                  </div>
+                ) : topSkills.length > 0 ? (
+                  topSkills.map((skill) => {
+                    const percentage = Math.max(
+                      0,
+                      Math.min(100, Number(skill.percentage || 0)),
+                    );
+                    const iconUrl = getSkillIconUrl(skill.name);
+                    return (
+                      <div key={skill.id || skill.name}>
+                        <div className="flex items-center justify-between gap-3 text-sm mb-2">
+                          <span className="inline-flex items-center gap-2 font-semibold text-[#1d1d1f] dark:text-slate-100 truncate">
+                            {iconUrl && (
+                              <img
+                                src={iconUrl}
+                                alt=""
+                                aria-hidden="true"
+                                className="w-4 h-4 object-contain dark:invert opacity-85 flex-shrink-0"
+                                referrerPolicy="no-referrer"
+                              />
+                            )}
+                            <span className="truncate">{skill.name}</span>
+                          </span>
+                          <span className="font-mono text-xs font-semibold tabular-nums text-[#6e6e73] dark:text-slate-400">
+                            {percentage}%
+                          </span>
+                        </div>
+                        <div className="h-[6px] rounded-full bg-black/[0.07] dark:bg-white/[0.09] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#1d1d1f] dark:bg-white transition-all duration-700"
+                            style={{ width: `${percentage}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="py-8 text-center rounded-2xl border border-dashed border-black/10 dark:border-white/15 text-sm text-[#6e6e73] dark:text-slate-400">
+                    Add skills to view your capability chart.
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* BOTTOM ROW: RECENT MESSAGES PREVIEW + QUICK CREATE STUDIO */}
+          <section className="grid lg:grid-cols-12 gap-5 sm:gap-6">
+            {/* Recent Visitor Messages */}
+            <div className="lg:col-span-7 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.68)] p-6 sm:p-8 flex flex-col justify-between">
               <div>
-                <p className="text-sm font-semibold text-white">Add Certificate</p>
-                <p className="text-xs text-slate-400">Upload credential image</p>
+                <div className="flex items-center justify-between gap-4 mb-5">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#6e6e73] dark:text-slate-400">
+                      Inbox
+                    </p>
+                    <h2 className="mt-1 text-xl font-bold tracking-[-0.02em] text-[#1d1d1f] dark:text-white">
+                      Recent messages
+                    </h2>
+                  </div>
+                  <Link
+                    to="/messages"
+                    onMouseEnter={() => prefetchRoute("/messages")}
+                    className="text-xs font-semibold text-[#0066cc] dark:text-[#2997ff] hover:underline inline-flex items-center gap-0.5"
+                  >
+                    <span>View all</span>
+                    <span aria-hidden="true" className="text-base leading-none">
+                      ›
+                    </span>
+                  </Link>
+                </div>
+
+                {loading ? (
+                  <div className="py-10 flex justify-center">
+                    <AppleSpinner
+                      size={26}
+                      duration={1.6}
+                      className="text-[#1d1d1f] dark:text-white"
+                    />
+                  </div>
+                ) : recentMessages.length > 0 ? (
+                  <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+                    {recentMessages.map((msg) => {
+                      const created = msg.created_at
+                        ? new Date(msg.created_at)
+                        : null;
+                      const formattedDate =
+                        created && !Number.isNaN(created.getTime())
+                          ? DATE_FORMATTER.format(created)
+                          : "";
+                      return (
+                        <Link
+                          key={msg.id}
+                          to="/messages"
+                          className="py-3.5 first:pt-0 last:pb-0 flex items-start justify-between gap-4 group"
+                        >
+                          <div className="flex items-start gap-3 min-w-0">
+                            <span className="w-9 h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                              {(msg.name || msg.email || "V")
+                                .charAt(0)
+                                .toUpperCase()}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-[#1d1d1f] dark:text-white group-hover:text-[#0071e3] dark:group-hover:text-[#2997ff] transition-colors truncate">
+                                {msg.name || "Visitor"}
+                              </p>
+                              <p className="text-xs text-[#6e6e73] dark:text-slate-400 truncate mt-0.5">
+                                {msg.subject || msg.message || msg.email}
+                              </p>
+                            </div>
+                          </div>
+                          {formattedDate && (
+                            <span className="text-[11px] font-medium text-[#86868b] dark:text-slate-500 flex-shrink-0 mt-0.5">
+                              {formattedDate}
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="py-10 text-center rounded-2xl bg-[#f5f5f7]/70 dark:bg-white/[0.03] border border-dashed border-black/10 dark:border-white/10 text-sm text-[#6e6e73] dark:text-slate-400">
+                    No visitor messages yet.
+                  </div>
+                )}
               </div>
-            </Link>
-          </div>
-        </div>
-      </main>
+            </div>
+
+            {/* Apple Settings-Style Quick Create Card */}
+            <div className="lg:col-span-5 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.68)] p-6 sm:p-8">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#6e6e73] dark:text-slate-400">
+                Shortcuts
+              </p>
+              <h2 className="mt-1 text-xl font-bold tracking-[-0.02em] text-[#1d1d1f] dark:text-white mb-5">
+                Quick actions
+              </h2>
+
+              <div className="rounded-2xl bg-[#f5f5f7]/80 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.08] overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+                {[
+                  {
+                    to: "/projects",
+                    title: "Add New Project",
+                    sub: "Publish showcase & demo links",
+                  },
+                  {
+                    to: "/certificates",
+                    title: "Add Certificate",
+                    sub: "Upload verified credential image",
+                  },
+                  {
+                    to: "/skills",
+                    title: "Add New Skill",
+                    sub: "Set proficiency & tech icon",
+                  },
+                  {
+                    to: "/profile",
+                    title: "Update Identity",
+                    sub: "Edit avatar, name & contact info",
+                  },
+                ].map((action) => (
+                  <Link
+                    key={action.to}
+                    to={action.to}
+                    onMouseEnter={() => prefetchRoute(action.to)}
+                    className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-black/[0.03] dark:hover:bg-white/[0.06] transition-colors group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-8 h-8 rounded-xl bg-white dark:bg-white/[0.09] border border-black/[0.06] dark:border-white/[0.1] text-[#1d1d1f] dark:text-white flex items-center justify-center text-base font-semibold flex-shrink-0 group-hover:bg-[#0071e3] group-hover:text-white group-hover:border-transparent transition-colors">
+                        +
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[#1d1d1f] dark:text-white truncate">
+                          {action.title}
+                        </p>
+                        <p className="text-[11px] text-[#6e6e73] dark:text-slate-400 truncate">
+                          {action.sub}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="text-lg leading-none text-[#86868b] dark:text-slate-500 group-hover:text-[#0071e3] dark:group-hover:text-[#2997ff] transition-colors"
+                    >
+                      ›
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
     </div>
   );
 };
