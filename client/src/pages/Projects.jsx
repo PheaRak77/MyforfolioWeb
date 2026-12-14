@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import api from "../api/axios";
 import DashboardNav from "../components/DashboardNav";
+import MotionBackground from "../components/MotionBackground";
 import ConfirmModal from "../components/ConfirmModal";
 import Toast from "../components/Toast";
+import AppleFieldError from "../components/AppleFieldError";
+import { AppleSpinner } from "../components/AppleLoader";
 import { uploadMediaImage } from "../utils/imageUploader";
 import {
   hasLegacyProjectImages,
@@ -62,12 +65,12 @@ const Projects = () => {
   const validate = () => {
     const errors = {};
     if (!form.title.trim()) {
-      errors.title = "Project title is required";
+      errors.title = "Enter a project title.";
     } else if (form.title.trim().length < 3) {
-      errors.title = "Project title must be at least 3 characters";
+      errors.title = "Project title must be at least 3 characters.";
     }
     if (!form.description.trim()) {
-      errors.description = "Description is required";
+      errors.description = "Enter a project description.";
     }
     setValidationErrors(errors);
     return Object.keys(errors).length === 0;
@@ -123,9 +126,9 @@ const Projects = () => {
       const msg =
         result.provider === "database"
           ? editingId
-            ? "Image saved to database — click 'Update Project' below to publish!"
-            : "Image saved to database — click 'Publish Project' when ready!"
-          : "Image uploaded — click save to publish!";
+            ? "Image saved — click Update Project to publish."
+            : "Image saved — click Publish Project when ready."
+          : "Image uploaded — click save to publish.";
       setToast({
         type: "success",
         message: msg,
@@ -169,10 +172,16 @@ const Projects = () => {
 
       if (editingId) {
         await api.put(`/projects/${editingId}`, payload);
-        setToast({ type: "success", message: `Project "${form.title}" updated successfully!` });
+        setToast({
+          type: "success",
+          message: `Project "${form.title}" updated successfully!`,
+        });
       } else {
         await api.post("/projects", payload);
-        setToast({ type: "success", message: `Project "${form.title}" published successfully!` });
+        setToast({
+          type: "success",
+          message: `Project "${form.title}" published successfully!`,
+        });
       }
 
       resetForm();
@@ -232,365 +241,417 @@ const Projects = () => {
     }
   };
 
+  const inputBase =
+    "w-full px-4 py-3 rounded-2xl bg-[#f5f5f7]/80 dark:bg-white/[0.04] border text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:ring-[3px] transition-all";
+  const labelBase =
+    "block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6e6e73] dark:text-slate-400 mb-1.5";
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-blue-600 selection:text-white">
-      <DashboardNav />
+    <div className="min-h-[100dvh] bg-[#fafafa] dark:bg-[#070b14] text-[#1d1d1f] dark:text-[#f5f5f7] relative overflow-x-clip selection:bg-[#0071e3] selection:text-white">
+      <MotionBackground />
 
-      {/* Toast Notification */}
-      <Toast
-        type={toast.type}
-        message={toast.message}
-        onClose={() => setToast({ type: "success", message: "" })}
-      />
+      <div className="relative z-10">
+        <DashboardNav />
 
-      {/* Delete Confirmation Modal */}
-      <ConfirmModal
-        isOpen={Boolean(deleteTarget)}
-        title="Delete Project"
-        message={`Are you sure you want to permanently delete "${deleteTarget?.title}"? All images and links associated with it will be removed.`}
-        confirmText="Yes, Delete"
-        cancelText="Cancel"
-        isDanger={true}
-        loading={deleting}
-        onConfirm={confirmDelete}
-        onCancel={() => setDeleteTarget(null)}
-      />
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast({ type: "success", message: "" })}
+        />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
-          <div>
-            <h1 className="text-3xl font-extrabold text-white tracking-tight">
-              Projects Management
-            </h1>
-            <p className="text-slate-400 text-sm mt-1">
-              Create, edit, and publish your portfolio project showcases.
-            </p>
+        <ConfirmModal
+          isOpen={Boolean(deleteTarget)}
+          title="Delete Project"
+          message={`Are you sure you want to permanently delete "${deleteTarget?.title}"? All images and links associated with it will be removed.`}
+          confirmText="Yes, Delete"
+          cancelText="Cancel"
+          isDanger={true}
+          loading={deleting}
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
+
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10 space-y-6 sm:space-y-8 pb-16">
+          {/* Page Header */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-black/[0.07] dark:border-white/[0.08] pb-6">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0066cc] dark:text-[#2997ff]">
+                Admin Studio
+              </p>
+              <h1 className="mt-1 text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#1d1d1f] dark:text-white">
+                Projects
+              </h1>
+              <p className="text-[#6e6e73] dark:text-slate-400 text-sm mt-1">
+                Create, edit, and publish your portfolio project showcases.
+              </p>
+            </div>
+            <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.07] border border-black/[0.07] dark:border-white/[0.1] text-[#1d1d1f] dark:text-slate-200 text-xs font-semibold tabular-nums shadow-sm">
+              {projects.length} Total {projects.length === 1 ? "Project" : "Projects"}
+            </span>
           </div>
-          <span className="self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-semibold">
-            {projects.length} Total Projects
-          </span>
-        </div>
 
-        {(form.images.length === 0 && editingId) ||
-        hasLegacyProjectImages(projects.flatMap((p) => p.images)) ? (
-          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-sm">
-            <strong>Action required:</strong> Some project images were stored on Render&apos;s temporary disk and were lost after a server restart.
-            Edit each project and re-upload images — new uploads are saved permanently in the database.
-          </div>
-        ) : null}
+          {(form.images.length === 0 && editingId) ||
+          hasLegacyProjectImages(projects.flatMap((p) => p.images)) ? (
+            <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300/60 dark:border-amber-500/30 text-amber-900 dark:text-amber-300 text-sm">
+              <strong>Action required:</strong> Some project images were stored
+              on temporary disk. Edit each project and re-upload images to save
+              permanently.
+            </div>
+          ) : null}
 
-        <div className="grid lg:grid-cols-12 gap-8">
-          {/* Create / Edit Form */}
-          <div className="lg:col-span-5 bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl h-fit">
-            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-500" />
-              {editingId ? "Edit Project" : "Create New Project"}
-            </h2>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                  Project Title
-                </label>
-                <input
-                  type="text"
-                  name="title"
-                  value={form.title}
-                  onChange={handleChange}
-                  placeholder="e.g. AI Hand Gesture Recognition"
-                  className={`w-full px-4 py-3 bg-slate-950/60 border rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 transition-all ${
-                    validationErrors.title
-                      ? "border-red-500/80 focus:ring-red-500 bg-red-500/5"
-                      : "border-slate-800 focus:ring-blue-500 focus:border-transparent"
-                  }`}
-                  required
-                />
-                {validationErrors.title && (
-                  <p className="text-red-400 text-xs mt-1 font-medium flex items-center gap-1">
-                    <span>⚠</span> {validationErrors.title}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                  Description
-                </label>
-                <textarea
-                  name="description"
-                  value={form.description}
-                  onChange={handleChange}
-                  rows={4}
-                  placeholder="Describe what this project does and key highlights..."
-                  className={`w-full px-4 py-3 bg-slate-950/60 border rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 transition-all ${
-                    validationErrors.description
-                      ? "border-red-500/80 focus:ring-red-500 bg-red-500/5"
-                      : "border-slate-800 focus:ring-blue-500 focus:border-transparent"
-                  }`}
-                />
-                {validationErrors.description && (
-                  <p className="text-red-400 text-xs mt-1 font-medium flex items-center gap-1">
-                    <span>⚠</span> {validationErrors.description}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                  Tech Stack (comma separated)
-                </label>
-                <input
-                  type="text"
-                  name="tech_stack"
-                  value={form.tech_stack}
-                  onChange={handleChange}
-                  placeholder="React, Node.js, PostgreSQL, Tailwind"
-                  className="w-full px-4 py-3 bg-slate-950/60 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                  Project Images
-                </label>
-                <div className="space-y-2">
-                  <label className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border border-dashed border-slate-700 bg-slate-950/40 hover:bg-slate-950 hover:border-blue-500 text-slate-400 hover:text-blue-400 text-xs font-semibold cursor-pointer transition-all">
-                    <span>{uploading ? "Uploading Image..." : "📁 Upload Screenshot / Image"}</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={uploadImage}
-                      disabled={uploading}
-                      className="hidden"
-                    />
-                  </label>
-                  {form.images.length > 0 && (
-                    <div className="grid grid-cols-2 gap-2">
-                      {form.images.map((img, idx) => (
-                        <div
-                          key={idx}
-                          className="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950 h-24"
-                        >
-                          <PortfolioImage
-                            src={img}
-                            alt={`Preview ${idx + 1}`}
-                            variant="project"
-                            className="w-full h-full object-cover"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setForm((prev) => ({
-                                ...prev,
-                                images: prev.images.filter((_, i) => i !== idx),
-                              }))
-                            }
-                            className="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-500/90 text-white text-xs font-bold"
-                            title="Remove image"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  <p className="text-xs text-slate-500">
-                    {form.images.length} image{form.images.length !== 1 ? "s" : ""} ready
-                    {form.images.some((img) => img.startsWith("data:"))
-                      ? " (stored permanently in database)"
-                      : ""}
-                  </p>
-                </div>
-              </div>
-
-              {/* Links Management */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                    Live Demo / GitHub Links
-                  </label>
-                  <button
-                    type="button"
-                    onClick={addLink}
-                    className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors"
-                  >
-                    + Add Link
-                  </button>
-                </div>
-
-                <div className="space-y-2">
-                  {links.map((link, index) => (
-                    <div key={index} className="flex gap-2">
-                      <input
-                        type="text"
-                        placeholder="Label (e.g. GitHub)"
-                        value={link.label}
-                        onChange={(e) => handleLinkChange(index, "label", e.target.value)}
-                        className="w-1/3 px-3 py-2 bg-slate-950/60 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
-                      <input
-                        type="url"
-                        placeholder="https://..."
-                        value={link.url}
-                        onChange={(e) => handleLinkChange(index, "url", e.target.value)}
-                        className="flex-1 px-3 py-2 bg-slate-950/60 border border-slate-800 rounded-xl text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
-                      {links.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => removeLink(index)}
-                          className="px-2.5 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition-colors text-xs"
-                        >
-                          ✕
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 pt-2">
-                <input
-                  type="checkbox"
-                  id="is_featured"
-                  name="is_featured"
-                  checked={form.is_featured}
-                  onChange={handleChange}
-                  className="w-4 h-4 rounded bg-slate-950 border-slate-800 text-blue-600 focus:ring-blue-500"
-                />
-                <label htmlFor="is_featured" className="text-xs text-slate-300 font-medium">
-                  ★ Highlight as Featured Project
-                </label>
-              </div>
-
-              <div className="flex gap-3 pt-3">
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold shadow-lg shadow-blue-500/25 disabled:opacity-60 transition-all text-sm"
-                >
-                  {saving
-                    ? "Saving..."
-                    : editingId
-                      ? "Update Project"
-                      : "Publish Project"}
-                </button>
-
+          <div className="grid lg:grid-cols-12 gap-6 lg:gap-8">
+            {/* Create / Edit Form */}
+            <div className="lg:col-span-5 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] shadow-[0_14px_40px_-20px_rgba(0,0,0,0.1)] dark:shadow-[0_18px_48px_-20px_rgba(0,0,0,0.68)] p-6 sm:p-8 h-fit">
+              <div className="flex items-center justify-between gap-3 mb-6">
+                <h2 className="text-xl font-bold tracking-[-0.02em] text-[#1d1d1f] dark:text-white flex items-center gap-2.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#0071e3]" />
+                  <span>{editingId ? "Edit Project" : "Create New Project"}</span>
+                </h2>
                 {editingId && (
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="px-4 py-3 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors text-sm"
+                    className="text-xs font-semibold text-[#6e6e73] hover:text-[#1d1d1f] dark:text-slate-400 dark:hover:text-white transition-colors"
                   >
-                    Cancel
+                    Reset
                   </button>
                 )}
               </div>
-            </form>
-          </div>
 
-          {/* Projects List */}
-          <div className="lg:col-span-7 space-y-4">
-            {loading ? (
-              <div className="p-12 text-center bg-slate-900/60 border border-slate-800 rounded-3xl text-slate-400">
-                <div className="w-8 h-8 mx-auto border-2 border-blue-500 border-t-transparent rounded-full animate-spin mb-3" />
-                <p>Loading projects...</p>
-              </div>
-            ) : projects.length === 0 ? (
-              <div className="p-12 text-center bg-slate-900/60 border border-slate-800 rounded-3xl text-slate-500">
-                No projects added yet. Create your first project using the form on the left!
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {projects.map((project) => (
-                  <div
-                    key={project.id}
-                    className="bg-slate-900/70 border border-slate-800 hover:border-slate-700 rounded-2xl p-6 shadow-lg flex flex-col md:flex-row gap-5 justify-between group transition-all"
-                  >
-                    {project.images && project.images.length > 0 && (
-                      <div className="w-full md:w-44 h-32 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden flex-shrink-0">
-                        <PortfolioImage
-                          src={project.images[0]}
-                          alt={project.title}
-                          variant="project"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          fallback={
-                            <div className="w-full h-full flex items-center justify-center text-xs text-amber-400 p-2 text-center">
-                              Re-upload image
-                            </div>
-                          }
-                        />
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                <div>
+                  <label htmlFor="proj-title" className={labelBase}>
+                    Project Title
+                  </label>
+                  <input
+                    id="proj-title"
+                    type="text"
+                    name="title"
+                    value={form.title}
+                    onChange={handleChange}
+                    className={`${inputBase} ${
+                      validationErrors.title
+                        ? "border-[#d70015] dark:border-[#ff453a] bg-[#fff5f5] dark:bg-[#ff453a]/[0.07] focus:ring-[#d70015]/15"
+                        : "border-[#d2d2d7] dark:border-white/[0.14] focus:border-[#0071e3] dark:focus:border-[#2997ff] focus:ring-[#0071e3]/15"
+                    }`}
+                  />
+                  <AppleFieldError message={validationErrors.title} />
+                </div>
+
+                <div>
+                  <label htmlFor="proj-desc" className={labelBase}>
+                    Description
+                  </label>
+                  <textarea
+                    id="proj-desc"
+                    name="description"
+                    value={form.description}
+                    onChange={handleChange}
+                    rows={4}
+                    className={`${inputBase} ${
+                      validationErrors.description
+                        ? "border-[#d70015] dark:border-[#ff453a] bg-[#fff5f5] dark:bg-[#ff453a]/[0.07] focus:ring-[#d70015]/15"
+                        : "border-[#d2d2d7] dark:border-white/[0.14] focus:border-[#0071e3] dark:focus:border-[#2997ff] focus:ring-[#0071e3]/15"
+                    }`}
+                  />
+                  <AppleFieldError message={validationErrors.description} />
+                </div>
+
+                <div>
+                  <label htmlFor="proj-stack" className={labelBase}>
+                    Tech Stack (Comma Separated)
+                  </label>
+                  <input
+                    id="proj-stack"
+                    type="text"
+                    name="tech_stack"
+                    value={form.tech_stack}
+                    onChange={handleChange}
+                    className={`${inputBase} border-[#d2d2d7] dark:border-white/[0.14] focus:border-[#0071e3] dark:focus:border-[#2997ff] focus:ring-[#0071e3]/15`}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelBase}>Project Images</label>
+                  <div className="space-y-2.5">
+                    <label className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-2xl border border-dashed border-[#d2d2d7] dark:border-white/[0.18] bg-[#f5f5f7]/70 dark:bg-white/[0.03] hover:border-[#0071e3] dark:hover:border-[#2997ff] text-[#1d1d1f] dark:text-slate-200 hover:text-[#0071e3] dark:hover:text-[#2997ff] text-xs font-semibold cursor-pointer transition-colors">
+                      {uploading ? (
+                        <>
+                          <AppleSpinner size={15} />
+                          <span>Uploading Image…</span>
+                        </>
+                      ) : (
+                        <>
+                          <svg
+                            className="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={1.9}
+                              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                            />
+                          </svg>
+                          <span>Upload Screenshot / Image</span>
+                        </>
+                      )}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={uploadImage}
+                        disabled={uploading}
+                        className="hidden"
+                      />
+                    </label>
+
+                    {form.images.length > 0 && (
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {form.images.map((img, idx) => (
+                          <div
+                            key={idx}
+                            className="relative rounded-2xl overflow-hidden border border-black/[0.08] dark:border-white/[0.1] bg-[#f5f5f7] dark:bg-black/40 h-24"
+                          >
+                            <PortfolioImage
+                              src={img}
+                              alt={`Preview ${idx + 1}`}
+                              variant="project"
+                              className="w-full h-full object-cover"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setForm((prev) => ({
+                                  ...prev,
+                                  images: prev.images.filter(
+                                    (_, i) => i !== idx,
+                                  ),
+                                }))
+                              }
+                              className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 hover:bg-[#d70015] text-white text-xs font-bold flex items-center justify-center transition-colors"
+                              title="Remove image"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
                       </div>
                     )}
+                    <p className="text-[11px] text-[#6e6e73] dark:text-slate-500">
+                      {form.images.length} image
+                      {form.images.length !== 1 ? "s" : ""} ready
+                    </p>
+                  </div>
+                </div>
 
-                    <div className="flex-1 space-y-3">
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-lg font-bold text-white group-hover:text-blue-400 transition-colors">
-                          {project.title}
-                        </h3>
-                        {project.is_featured && (
-                          <span className="px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-[10px] font-bold">
-                            ★ Featured
-                          </span>
+                {/* Links Management */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6e6e73] dark:text-slate-400">
+                      Live Demo / GitHub Links
+                    </label>
+                    <button
+                      type="button"
+                      onClick={addLink}
+                      className="text-xs font-semibold text-[#0066cc] dark:text-[#2997ff] hover:underline"
+                    >
+                      + Add Link
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    {links.map((link, index) => (
+                      <div key={index} className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="Label"
+                          value={link.label}
+                          onChange={(e) =>
+                            handleLinkChange(index, "label", e.target.value)
+                          }
+                          className="w-1/3 px-3 py-2.5 rounded-xl bg-[#f5f5f7]/80 dark:bg-white/[0.04] border border-[#d2d2d7] dark:border-white/[0.14] text-[#1d1d1f] dark:text-white placeholder-[#86868b] text-xs focus:outline-none focus:border-[#0071e3]"
+                        />
+                        <input
+                          type="url"
+                          placeholder="https://"
+                          value={link.url}
+                          onChange={(e) =>
+                            handleLinkChange(index, "url", e.target.value)
+                          }
+                          className="flex-1 px-3 py-2.5 rounded-xl bg-[#f5f5f7]/80 dark:bg-white/[0.04] border border-[#d2d2d7] dark:border-white/[0.14] text-[#1d1d1f] dark:text-white placeholder-[#86868b] text-xs focus:outline-none focus:border-[#0071e3]"
+                        />
+                        {links.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeLink(index)}
+                            className="px-2.5 rounded-xl bg-red-500/10 text-[#d70015] dark:text-[#ff453a] hover:bg-[#d70015] hover:text-white transition-colors text-xs"
+                            aria-label="Remove link"
+                          >
+                            ×
+                          </button>
                         )}
                       </div>
+                    ))}
+                  </div>
+                </div>
 
-                      <p className="text-slate-400 text-xs leading-relaxed line-clamp-2">
-                        {project.description || "No description provided."}
-                      </p>
+                <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    id="is_featured"
+                    name="is_featured"
+                    checked={form.is_featured}
+                    onChange={handleChange}
+                    className="w-4 h-4 rounded accent-[#0071e3]"
+                  />
+                  <span className="text-xs font-medium text-[#1d1d1f] dark:text-slate-300">
+                    ★ Highlight as Featured Project
+                  </span>
+                </label>
 
-                      {project.tech_stack && project.tech_stack.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {project.tech_stack.map((tech) => (
-                            <span
-                              key={tech}
-                              className="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px] font-medium border border-slate-700/60"
-                            >
-                              {tech}
+                <div className="flex gap-2.5 pt-2">
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="flex-1 h-12 px-5 rounded-2xl bg-[#0071e3] hover:bg-[#0077ed] active:scale-[0.99] text-white font-medium text-sm disabled:opacity-65 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    {saving ? (
+                      <>
+                        <AppleSpinner size={16} className="text-white" />
+                        <span>Saving…</span>
+                      </>
+                    ) : (
+                      <span>
+                        {editingId ? "Update Project" : "Publish Project"}
+                      </span>
+                    )}
+                  </button>
+
+                  {editingId && (
+                    <button
+                      type="button"
+                      onClick={resetForm}
+                      className="px-4 h-12 rounded-2xl bg-black/[0.06] hover:bg-black/[0.1] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1d1d1f] dark:text-slate-200 font-medium text-sm transition-colors"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </form>
+            </div>
+
+            {/* Projects List */}
+            <div className="lg:col-span-7 space-y-4">
+              {loading ? (
+                <div className="p-14 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] flex flex-col items-center gap-3 text-[#6e6e73] dark:text-slate-400">
+                  <AppleSpinner
+                    size={34}
+                    duration={1.6}
+                    className="text-[#1d1d1f] dark:text-white"
+                  />
+                  <p className="text-sm font-medium">Loading projects…</p>
+                </div>
+              ) : projects.length === 0 ? (
+                <div className="p-14 text-center rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] text-[#6e6e73] dark:text-slate-400 text-sm">
+                  No projects added yet. Create your first project using the
+                  form.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {projects.map((project) => (
+                    <div
+                      key={project.id}
+                      className="rounded-[24px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] hover:border-black/[0.15] dark:hover:border-white/[0.18] p-5 sm:p-6 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.1)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.65)] flex flex-col md:flex-row gap-5 justify-between group transition-all"
+                    >
+                      {project.images && project.images.length > 0 && (
+                        <div className="w-full md:w-44 h-36 md:h-32 rounded-2xl bg-[#f5f5f7] dark:bg-black/40 border border-black/[0.06] dark:border-white/[0.08] overflow-hidden flex-shrink-0">
+                          <PortfolioImage
+                            src={project.images[0]}
+                            alt={project.title}
+                            variant="project"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            fallback={
+                              <div className="w-full h-full flex items-center justify-center text-xs text-amber-500 p-2 text-center">
+                                Re-upload image
+                              </div>
+                            }
+                          />
+                        </div>
+                      )}
+
+                      <div className="flex-1 min-w-0 space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-lg font-bold tracking-[-0.015em] text-[#1d1d1f] dark:text-white leading-snug">
+                            {project.title}
+                          </h3>
+                          {project.is_featured && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#0071e3]/10 text-[#0066cc] dark:text-[#2997ff] text-[10px] font-bold flex-shrink-0">
+                              ★ Featured
                             </span>
-                          ))}
+                          )}
                         </div>
-                      )}
 
-                      {project.links && project.links.length > 0 && (
-                        <div className="flex flex-wrap gap-3 pt-1">
-                          {project.links.map((link, idx) => (
-                            <a
-                              key={idx}
-                              href={link.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs text-blue-400 hover:text-blue-300 font-semibold inline-flex items-center gap-1"
-                            >
-                              <span>{link.label} &rarr;</span>
-                            </a>
-                          ))}
+                        <p className="text-[#6e6e73] dark:text-slate-400 text-xs sm:text-[13px] leading-relaxed line-clamp-2">
+                          {project.description || "No description provided."}
+                        </p>
+
+                        {project.tech_stack && project.tech_stack.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 pt-0.5">
+                            {project.tech_stack.map((tech) => (
+                              <span
+                                key={tech}
+                                className="px-2.5 py-0.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.07] text-[#1d1d1f] dark:text-slate-300 text-[11px] font-medium border border-black/[0.05] dark:border-white/[0.08]"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {project.links && project.links.length > 0 && (
+                          <div className="flex flex-wrap gap-3 pt-0.5">
+                            {project.links.map((link, idx) => (
+                              <a
+                                key={idx}
+                                href={link.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs text-[#0066cc] dark:text-[#2997ff] hover:underline font-medium inline-flex items-center gap-0.5"
+                              >
+                                <span>{link.label}</span>
+                                <span aria-hidden="true">↗</span>
+                              </a>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="flex items-center gap-2 pt-3 border-t border-black/[0.06] dark:border-white/[0.08]">
+                          <button
+                            type="button"
+                            onClick={() => startEdit(project)}
+                            className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-black/[0.06] hover:bg-black/[0.11] dark:bg-white/[0.08] dark:hover:bg-white/[0.15] text-[#1d1d1f] dark:text-white transition-colors"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(project)}
+                            className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-red-500/10 text-[#d70015] dark:text-[#ff453a] hover:bg-[#d70015] hover:text-white transition-colors"
+                          >
+                            Delete
+                          </button>
                         </div>
-                      )}
-
-                      <div className="flex items-center gap-2 pt-3 border-t border-slate-800/80">
-                        <button
-                          onClick={() => startEdit(project)}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => setDeleteTarget(project)}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition-colors"
-                        >
-                          Delete
-                        </button>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 };

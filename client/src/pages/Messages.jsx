@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import api from "../api/axios";
 import DashboardNav from "../components/DashboardNav";
+import MotionBackground from "../components/MotionBackground";
 import ConfirmModal from "../components/ConfirmModal";
 import Toast from "../components/Toast";
+import { AppleSpinner } from "../components/AppleLoader";
 
 const DATE_FORMATTER = new Intl.DateTimeFormat("en", {
   year: "numeric",
@@ -28,7 +30,8 @@ const Messages = () => {
     } catch (err) {
       setToast({
         type: "error",
-        message: err.response?.data?.message || "Failed to load contact messages",
+        message:
+          err.response?.data?.message || "Failed to load contact messages",
       });
     } finally {
       setLoading(false);
@@ -78,155 +81,191 @@ const Messages = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-blue-600 selection:text-white">
-      <DashboardNav />
+    <div className="min-h-[100dvh] bg-[#fafafa] dark:bg-[#070b14] text-[#1d1d1f] dark:text-[#f5f5f7] relative overflow-x-clip selection:bg-[#0071e3] selection:text-white">
+      <MotionBackground />
 
-      <Toast
-        type={toast.type}
-        message={toast.message}
-        onClose={() => setToast({ type: "success", message: "" })}
-      />
+      <div className="relative z-10">
+        <DashboardNav />
 
-      <ConfirmModal
-        isOpen={Boolean(deleteTarget)}
-        title="Delete Message"
-        message={`Are you sure you want to permanently delete the message from "${deleteTarget?.name}"?`}
-        confirmText="Yes, Delete"
-        cancelText="Cancel"
-        loading={deleting}
-        onConfirm={confirmDelete}
-        onCancel={() => setDeleteTarget(null)}
-      />
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast({ type: "success", message: "" })}
+        />
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
-          <div>
-            <h1 className="text-3xl font-extrabold text-white tracking-tight">
-              Visitor Messages
-            </h1>
-            <p className="text-slate-400 text-sm mt-1">
-              Read and reply to messages sent through your portfolio contact form.
-            </p>
+        <ConfirmModal
+          isOpen={Boolean(deleteTarget)}
+          title="Delete Message"
+          message={`Are you sure you want to permanently delete the message from "${deleteTarget?.name}"?`}
+          confirmText="Yes, Delete"
+          cancelText="Cancel"
+          loading={deleting}
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
+
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10 space-y-6 sm:space-y-8 pb-16">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-black/[0.07] dark:border-white/[0.08] pb-6">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0066cc] dark:text-[#2997ff]">
+                Admin Studio
+              </p>
+              <h1 className="mt-1 text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#1d1d1f] dark:text-white">
+                Messages
+              </h1>
+              <p className="text-[#6e6e73] dark:text-slate-400 text-sm mt-1">
+                Read and reply to inquiries sent from your portfolio contact
+                form.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 self-start sm:self-auto">
+              <span className="px-4 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.07] border border-black/[0.07] dark:border-white/[0.1] text-[#1d1d1f] dark:text-slate-200 text-xs font-semibold tabular-nums shadow-sm">
+                {messages.length}{" "}
+                {messages.length === 1 ? "Message" : "Messages"}
+              </span>
+              <button
+                type="button"
+                onClick={fetchMessages}
+                disabled={loading}
+                className="px-4 py-1.5 rounded-full bg-black/[0.06] hover:bg-black/[0.11] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1d1d1f] dark:text-white text-xs font-semibold transition-colors disabled:opacity-50"
+              >
+                {loading ? "Refreshing…" : "Refresh"}
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-semibold">
-              {messages.length} {messages.length === 1 ? "Message" : "Messages"}
-            </span>
-            <button
-              type="button"
-              onClick={fetchMessages}
-              disabled={loading}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-all disabled:opacity-50"
+          {/* Search Bar */}
+          <div className="relative">
+            <svg
+              className="w-4 h-4 text-[#86868b] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
             >
-              {loading ? "Refreshing..." : "Refresh"}
-            </button>
-          </div>
-        </div>
-
-        {/* Search */}
-        <div className="relative">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by sender name, email, subject, or message..."
-            className="w-full px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-          />
-        </div>
-
-        {/* Messages List */}
-        {loading ? (
-          <div className="space-y-4">
-            {[1, 2, 3].map((item) => (
-              <div
-                key={item}
-                className="h-36 rounded-2xl bg-slate-900/70 border border-slate-800 animate-pulse"
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-5.2-5.2m1.7-4.8a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"
               />
-            ))}
+            </svg>
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search messages…"
+              className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.08] dark:border-white/[0.1] text-base sm:text-sm text-[#1d1d1f] dark:text-white placeholder-[#86868b] dark:placeholder-slate-500 focus:outline-none focus:border-[#0071e3] dark:focus:border-[#2997ff] focus:ring-[3px] focus:ring-[#0071e3]/15 transition-all"
+            />
           </div>
-        ) : filteredMessages.length === 0 ? (
-          <div className="rounded-3xl bg-slate-900/60 border border-slate-800 p-12 text-center space-y-2">
-            <p className="text-lg font-bold text-white">
-              {messages.length === 0 ? "No messages yet" : "No matching messages"}
-            </p>
-            <p className="text-sm text-slate-400">
-              {messages.length === 0
-                ? "When visitors submit the Send a Message form on your portfolio, their messages will appear here."
-                : "Try adjusting your search keywords."}
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {filteredMessages.map((msg) => {
-              const formattedDate = msg.created_at
-                ? DATE_FORMATTER.format(new Date(msg.created_at))
-                : "";
-              const mailtoHref = `mailto:${msg.email}?subject=${encodeURIComponent(
-                `Re: ${msg.subject || "Portfolio Inquiry"}`,
-              )}`;
 
-              return (
-                <article
-                  key={msg.id}
-                  className="rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 p-5 sm:p-6 space-y-4 shadow-lg transition-all"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <h2 className="text-lg font-bold text-white">{msg.subject}</h2>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                        <span className="font-semibold text-slate-200">{msg.name}</span>
-                        <span>&bull;</span>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyEmail(msg.email)}
-                          title="Copy email address"
-                          className="text-blue-400 hover:text-blue-300 font-mono transition-colors"
-                        >
-                          {msg.email}
-                        </button>
+          {/* Messages List */}
+          {loading ? (
+            <div className="p-14 rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] flex flex-col items-center gap-3 text-[#6e6e73] dark:text-slate-400">
+              <AppleSpinner
+                size={34}
+                duration={1.6}
+                className="text-[#1d1d1f] dark:text-white"
+              />
+              <p className="text-sm font-medium">Loading messages…</p>
+            </div>
+          ) : filteredMessages.length === 0 ? (
+            <div className="rounded-[28px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] p-14 text-center space-y-2">
+              <p className="text-lg font-bold text-[#1d1d1f] dark:text-white">
+                {messages.length === 0
+                  ? "No messages yet"
+                  : "No matching messages"}
+              </p>
+              <p className="text-sm text-[#6e6e73] dark:text-slate-400">
+                {messages.length === 0
+                  ? "Visitor inquiries submitted through your portfolio contact form will appear here."
+                  : "Try adjusting your search keywords."}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredMessages.map((msg) => {
+                const formattedDate = msg.created_at
+                  ? DATE_FORMATTER.format(new Date(msg.created_at))
+                  : "";
+                const mailtoHref = `mailto:${msg.email}?subject=${encodeURIComponent(
+                  `Re: ${msg.subject || "Portfolio Inquiry"}`,
+                )}`;
+
+                return (
+                  <article
+                    key={msg.id}
+                    className="rounded-[26px] bg-white/94 dark:bg-[#0e121b]/92 border border-black/[0.07] dark:border-white/[0.09] hover:border-black/[0.15] dark:hover:border-white/[0.18] p-5 sm:p-6 space-y-4 shadow-[0_12px_34px_-18px_rgba(0,0,0,0.1)] dark:shadow-[0_16px_42px_-18px_rgba(0,0,0,0.65)] transition-all"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0">
+                        <span className="w-10 h-10 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-sm font-bold flex items-center justify-center flex-shrink-0">
+                          {(msg.name || msg.email || "V")
+                            .charAt(0)
+                            .toUpperCase()}
+                        </span>
+                        <div className="space-y-0.5 min-w-0">
+                          <h2 className="text-lg font-bold text-[#1d1d1f] dark:text-white leading-snug">
+                            {msg.subject}
+                          </h2>
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#6e6e73] dark:text-slate-400">
+                            <span className="font-semibold text-[#1d1d1f] dark:text-slate-200">
+                              {msg.name}
+                            </span>
+                            <span>·</span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyEmail(msg.email)}
+                              title="Copy email address"
+                              className="text-[#0066cc] dark:text-[#2997ff] hover:underline font-medium transition-colors"
+                            >
+                              {msg.email}
+                            </button>
+                          </div>
+                        </div>
                       </div>
+
+                      {formattedDate && (
+                        <span className="text-xs text-[#86868b] dark:text-slate-500 tabular-nums flex-shrink-0">
+                          {formattedDate}
+                        </span>
+                      )}
                     </div>
 
-                    {formattedDate && (
-                      <span className="text-xs text-slate-500 font-mono flex-shrink-0">
-                        {formattedDate}
-                      </span>
-                    )}
-                  </div>
+                    <p className="text-sm text-[#1d1d1f]/85 dark:text-slate-300 whitespace-pre-line leading-relaxed bg-[#f5f5f7]/80 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.08] rounded-2xl p-4">
+                      {msg.message}
+                    </p>
 
-                  <p className="text-sm text-slate-300 whitespace-pre-line leading-relaxed bg-slate-950/70 border border-slate-800/80 rounded-xl p-4">
-                    {msg.message}
-                  </p>
-
-                  <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => handleCopyEmail(msg.email)}
-                      className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-all"
-                    >
-                      Copy Email
-                    </button>
-                    <a
-                      href={mailtoHref}
-                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-all shadow-md shadow-blue-500/20"
-                    >
-                      Reply via Email
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(msg)}
-                      className="px-3.5 py-2 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500 hover:text-white text-xs font-semibold transition-all"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </main>
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleCopyEmail(msg.email)}
+                        className="px-3.5 py-2 rounded-full bg-black/[0.06] hover:bg-black/[0.11] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1d1d1f] dark:text-slate-200 text-xs font-semibold transition-colors"
+                      >
+                        Copy Email
+                      </button>
+                      <a
+                        href={mailtoHref}
+                        className="px-4 py-2 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-medium transition-colors"
+                      >
+                        Reply via Email
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(msg)}
+                        className="px-3.5 py-2 rounded-full bg-red-500/10 text-[#d70015] dark:text-[#ff453a] hover:bg-[#d70015] hover:text-white text-xs font-semibold transition-colors"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 };
